@@ -89,7 +89,12 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     const on = await providers();
     if (!on[provider]) return emailDialog(`Iniciar sesión con ${provider === 'apple' ? 'Apple' : 'Google'} llegará pronto. Mientras tanto, inicia sesión con tu correo.`);
     // I Android-appen åbner web-login (Google/Apple) Chrome i stedet for appen, så her logger man ind med e-mail-kode.
-    if (androidApp) return emailDialog(`Iniciar sesión con ${provider === 'apple' ? 'Apple' : 'Google'} llegará pronto. Mientras tanto, inicia sesión con tu correo.`);
+    if (androidApp) {
+      if (provider === 'google' && androidNative && plug('Browser')) {
+        try { return await googleNative(); } catch (e) { return emailDialog('El inicio de sesión con Google no ha funcionado. Inicia sesión con tu correo.'); }
+      }
+      return emailDialog(`Iniciar sesión con ${provider === 'apple' ? 'Apple' : 'Google'} llegará pronto. Mientras tanto, inicia sesión con tu correo.`);
+    }
     if (iosApp) {
       // I iPhone-appen bruges altid Apples eget login på telefonen – aldrig web-login (det kræver en web-opsætning hos Apple).
       try { if (provider === 'apple') return await appleNative(); if (provider === 'google' && plug('Browser')) return await googleNative(); }
@@ -108,7 +113,8 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   /* ---------- login i iPhone-appen ---------- */
   const cap = window.Capacitor, iosApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'ios');
   const androidApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'android') || (/Android/.test(navigator.userAgent) && /; wv\)/.test(navigator.userAgent));
-  const plug = n => { try { if (!iosApp || !(cap.isPluginAvailable && cap.isPluginAvailable(n))) return null; return (cap.Plugins && cap.Plugins[n]) || (cap.registerPlugin && cap.registerPlugin(n)) || null; } catch (e) { return null; } };
+  const androidNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'android');
+  const plug = n => { try { if (!(iosApp || androidNative) || !(cap.isPluginAvailable && cap.isPluginAvailable(n))) return null; return (cap.Plugins && cap.Plugins[n]) || (cap.registerPlugin && cap.registerPlugin(n)) || null; } catch (e) { return null; } };
   // Fjern iOS' grå bjælke (pil op/ned + flueben) over tastaturet.
   try { const kb = plug('Keyboard'); if (kb) { kb.setAccessoryBarVisible({ isVisible: false }).catch(() => {}); } } catch (e) {}
   const APP_CB = 'dk.sableandmons.mealmentor://auth';
@@ -130,7 +136,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (error || !data || !data.url) throw error || new Error('no url');
     await plug('Browser').open({ url: data.url, presentationStyle: 'popover' });
   }
-  if (iosApp && plug('App')) ready.then(() => plug('App').addListener('appUrlOpen', async ({ url }) => {
+  if ((iosApp || androidNative) && plug('App')) ready.then(() => plug('App').addListener('appUrlOpen', async ({ url }) => {
     if (!url || url.indexOf(APP_CB) !== 0) return;
     try { plug('Browser') && await plug('Browser').close(); } catch (e) {}
     const q = new URLSearchParams((url.split('#')[1] || '') + '&' + ((url.split('?')[1] || '').split('#')[0]));
