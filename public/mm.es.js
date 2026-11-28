@@ -88,6 +88,8 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (!provider || provider === 'email') return emailDialog();
     const on = await providers();
     if (!on[provider]) return emailDialog(`Iniciar sesión con ${provider === 'apple' ? 'Apple' : 'Google'} llegará pronto. Mientras tanto, inicia sesión con tu correo.`);
+    // I Android-appen åbner web-login (Google/Apple) Chrome i stedet for appen, så her logger man ind med e-mail-kode.
+    if (androidApp) return emailDialog(`Iniciar sesión con ${provider === 'apple' ? 'Apple' : 'Google'} llegará pronto. Mientras tanto, inicia sesión con tu correo.`);
     if (iosApp) {
       // I iPhone-appen bruges altid Apples eget login på telefonen – aldrig web-login (det kræver en web-opsætning hos Apple).
       try { if (provider === 'apple') return await appleNative(); if (provider === 'google' && plug('Browser')) return await googleNative(); }
@@ -105,6 +107,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
 
   /* ---------- login i iPhone-appen ---------- */
   const cap = window.Capacitor, iosApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'ios');
+  const androidApp = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === 'android') || (/Android/.test(navigator.userAgent) && /; wv\)/.test(navigator.userAgent));
   const plug = n => { try { if (!iosApp || !(cap.isPluginAvailable && cap.isPluginAvailable(n))) return null; return (cap.Plugins && cap.Plugins[n]) || (cap.registerPlugin && cap.registerPlugin(n)) || null; } catch (e) { return null; } };
   // Fjern iOS' grå bjælke (pil op/ned + flueben) over tastaturet.
   try { const kb = plug('Keyboard'); if (kb) { kb.setAccessoryBarVisible({ isVisible: false }).catch(() => {}); } } catch (e) {}
@@ -382,7 +385,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
       d.innerHTML = `<div class="mm-gate-in"><img src="/icon-192.png" alt="" width="72" height="72"><h1>Meal Mentor AI</h1>
         <p>${T('Meal Mentor AI es un mentor de alimentación con IA. Haz una foto de tu comida y obtén calorías y proteína, recibe sugerencias de cuándo y cuánto comer, registra el sueño y entrena 10 minutos al día.', 'Meal Mentor AI is an AI food mentor. Snap a photo of your meal to get calories and protein, get suggestions for when and how much to eat, log sleep and train 10 minutes a day.')}</p>
         <p>${T('Inicias sesión con Apple, Google o correo. Solo usamos tu nombre y tu correo para crear tu cuenta. Más información en la política de privacidad.', 'You sign in with Apple, Google or email. We only use your name and email to create your account. Read more in the privacy policy.')}</p>
-        <p>${T('Meal Mentor AI es una app para iPhone y llegará pronto a la App Store.', 'Meal Mentor AI is an iPhone app and is coming soon to the App Store.')}</p>
+        <p>${T('Meal Mentor AI es una app para iPhone y Android. Descárgala en App Store o Google Play. Si iniciaste sesión desde la app, vuelve a la app e inicia sesión con tu correo.', 'Meal Mentor AI is an app for iPhone and Android. Get it on the App Store or Google Play. If you signed in from the app, go back to the app and sign in with your email.')}</p>
         <p class="mm-gate-small"><a href="${window.mmPriv()}">${T('Política de privacidad', 'Privacy policy')}</a> · <a href="${window.mmTerms()}">${T('Términos', 'Terms')}</a> · <a href="mailto:info@mealmentorai.com">info@mealmentorai.com</a></p></div>`;
       document.body.append(d); document.documentElement.classList.add('mm-locked');
     };
@@ -402,7 +405,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     try { if (/[?&]web=1/.test(location.search)) localStorage.setItem('mm-web', '1'); if (/[?&]web=0/.test(location.search)) localStorage.removeItem('mm-web'); } catch (e) {}
     let test = false; try { test = localStorage.getItem('mm-web') === '1'; } catch (e) {}
     if (rc.web) return rcWeb(rc.web);
-    if (!test) lockPage();
+    if (!test && !(/Android/.test(navigator.userAgent) && /; wv\)/.test(navigator.userAgent))) lockPage();
     return null;
   }
 
