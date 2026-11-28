@@ -461,9 +461,9 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     provider = await pick();
     if (!provider) {
       /* Vis hvorfor køb ikke kan startes (hjælper fejlfinding af app-versioner): A1 = appen mangler Capacitor, A2 = mangler købs-pluginet, A3 = mangler nøgle */
-      if (native || /; wv\)/.test(navigator.userAgent)) {
+      {
         const cfg = await cfgP, rc = cfg.rc || {};
-        const code = !native ? 'A1' : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
+        const code = !native ? (/; wv\)/.test(navigator.userAgent) ? 'A1' : 'A0') : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
         const b = document.querySelector('.plans .plan button.go');
         if (b) b.textContent = T('Køb virker ikke i denne version af appen', 'Purchases do not work in this version of the app') + ' (' + code + ')';
       }
