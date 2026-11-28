@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="0b3483de43"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=03b925ea"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=03b925ea"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="e66b345467"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=03b925ea"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=03b925ea"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2401,7 +2401,7 @@ const AUDIO=location.protocol.startsWith('http')&&!/claude|anthropic/.test(locat
   const paint=()=>rows().forEach(r=>{const on=r.dataset.g===cur&&!a.paused;r.classList.toggle('on',r.dataset.g===cur);r.querySelector('.lg-play').textContent=on?'❚❚':'▶';});
   document.getElementById('lg').addEventListener('click',e=>{const r=e.target.closest('.lg-row');if(!r)return;const g=r.dataset.g;
     {const la=$('liftAudio');if(la&&!la.paused)la.pause();}
-    if(cur!==g){cur=g;a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/'+g+'.mp3';a.play().catch(()=>toast('No se pudo reproducir el audio'));}
+    if(cur!==g){cur=g;a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/'+(({en:{morgenloeft:'morning-lift-en',aftenro:'evening-calm-en',bodyscan:'bodyscan-en'},es:{morgenloeft:'morning-lift-es',aftenro:'evening-calm-es',bodyscan:'bodyscan-es'}})[document.documentElement.lang]||{})[g]||g)+'.mp3';a.play().catch(()=>toast('No se pudo reproducir el audio'));}
     else if(a.paused)a.play().catch(()=>{});else a.pause();paint();});
   a.onplay=paint;a.onpause=paint;
   a.ontimeupdate=()=>{const r=rows().find(x=>x.dataset.g===cur);if(r&&a.duration){r.querySelector('.lg-bar i').style.width=(a.currentTime/a.duration*100)+'%';r.querySelector('.lg-time').textContent=fm(a.currentTime)+' / '+fm(a.duration);}};
@@ -2410,7 +2410,7 @@ const AUDIO=location.protocol.startsWith('http')&&!/claude|anthropic/.test(locat
     toast(cur==='morgenloeft'?'¡Genial! Un buen comienzo del día 🌞':cur==='aftenro'?'Que descanses 🌙':'Bien hecho: escáner corporal completado 🌙');a.currentTime=0;paint();};}
 /* Bodyscan fra Soft Motel (lyd) */
 {const a=$('bsaAudio'),fm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-  $('bsaPlay').onclick=()=>{if(!a.src)a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/bodyscan-en.mp3';
+  $('bsaPlay').onclick=()=>{if(!a.src)a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/bodyscan-es.mp3';
     if(a.paused){a.play().catch(()=>toast('No se pudo reproducir el audio'));}else a.pause();};
   a.onplay=()=>{$('bsaPi').textContent='❚❚';$('bsaT').textContent='Pausa';};
   a.onpause=()=>{$('bsaPi').textContent='▶';$('bsaT').textContent=a.currentTime>1?'Continuar':'Empezar escáner corporal';};
@@ -2420,7 +2420,7 @@ function drawLift(){const el=$('lift');if(!el)return;{const a=$('liftAudio');if(
   if(h>=20||h<2){const rk='mm-ro-'+(h<2?addDays(today,-1):today),rs=store.get(rk,null);if(rs==='skip'){el.hidden=true;return;}el.hidden=false;el.className='lift ro';
     if(rs==='done'){el.innerHTML=`<div class="lift-done"><span class="lift-ck">✓</span><div><b>Calma nocturna completada</b><span>Que descanses, hasta mañana.</span></div></div>`;return;}
     el.innerHTML=`<div class="lift-h"><div><small>CALMA NOCTURNA · 5 MIN</small><b>Suelta el día y prepárate para dormir</b></div><button class="lift-x" type="button" data-lift="skip" aria-label="Ikke i aften"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <button class="lift-play" type="button" data-lift="lyd"><span class="lift-pi">▶</span><span><b>Calma nocturna</b><small>5 min de calma para el cuerpo y la mente</small></span></button><audio id="liftAudio" preload="none" src="${AUDIO}/audio/evening-calm-en.mp3"></audio>
+    <button class="lift-play" type="button" data-lift="lyd"><span class="lift-pi">▶</span><span><b>Calma nocturna</b><small>5 min de calma para el cuerpo y la mente</small></span></button><audio id="liftAudio" preload="none" src="${AUDIO}/audio/evening-calm-es.mp3"></audio>
     <button class="lift-ok" type="button" data-lift="done">Estoy lista para dormir ✓</button>`;return;}
   el.className='lift';
   const trained=(D.workouts||[]).some(w=>String(w.t).slice(0,10)===today);
@@ -2428,7 +2428,7 @@ function drawLift(){const el=$('lift');if(!el)return;{const a=$('liftAudio');if(
   el.hidden=false;
   if(st==='done'||trained){el.innerHTML=`<div class="lift-done"><span class="lift-ck">✓</span><div><b>Impulso matinal completado</b><span>Bien hecho: así se empieza un buen día.</span></div></div>`;return;}
   el.innerHTML=`<div class="lift-h"><div><small>IMPULSO MATINAL · 5 MIN</small><b>Empieza el día con algo para ti</b></div><button class="lift-x" type="button" data-lift="skip" aria-label="Ikke i dag"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <button class="lift-play" type="button" data-lift="lyd"><span class="lift-pi">▶</span><span><b>Audio de mañana</b><small>5 min de calma, energía y confianza</small></span></button><audio id="liftAudio" preload="none" src="${AUDIO}/audio/morning-lift-en.mp3"></audio>
+  <button class="lift-play" type="button" data-lift="lyd"><span class="lift-pi">▶</span><span><b>Audio de mañana</b><small>5 min de calma, energía y confianza</small></span></button><audio id="liftAudio" preload="none" src="${AUDIO}/audio/morning-lift-es.mp3"></audio>
   <div class="lift-o"><button type="button" data-lift="morgen"><span class="lift-ic">🤸</span><span><b>Rutina de mañana</b><small>Despierta tu cuerpo</small></span></button><button type="button" data-lift="mobility"><span class="lift-ic">🌿</span><span><b>Movimiento</b><small>Suelta articulaciones y espalda</small></span></button></div>
   <button class="lift-ok" type="button" data-lift="done">He hecho algo bueno por mí ✓</button>`;}
 $('lift').addEventListener('click',e=>{const b=e.target.closest('[data-lift]');if(!b)return;const v=b.dataset.lift,hh=new Date().getHours(),eve=hh>=20||hh<2,k=eve?'mm-ro-'+(hh<2?addDays(today,-1):today):'mm-lift-'+today;

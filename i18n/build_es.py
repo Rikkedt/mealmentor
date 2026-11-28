@@ -126,7 +126,7 @@ def build_html(src):
     # structural fixes
     out = out.replace('<html lang="da">', '<html lang="es">')
     out = out.replace("'da-DK'", "'es-ES'")
-    for a, b in [('morgenloeft.mp3', 'morning-lift-en.mp3'), ('aftenro.mp3', 'evening-calm-en.mp3'), ('bodyscan.mp3', 'bodyscan-en.mp3')]:
+    for a, b in [('morgenloeft.mp3', 'morning-lift-es.mp3'), ('aftenro.mp3', 'evening-calm-es.mp3'), ('bodyscan.mp3', 'bodyscan-es.mp3')]:
         out = out.replace(a, b)
     out = out.replace("return m%1?`${hh}.30`:`${hh}`;", "return m%1?`${hh}:30`:`${hh}:00`;")
     for da, en in [('Morgenmad', 'Desayuno'), ('Frokost', 'Almuerzo'), ('Eftermiddag', 'Merienda'), ('Aftensmad', 'Cena'), ('Aftensnack', 'Tentempié nocturno')]:
