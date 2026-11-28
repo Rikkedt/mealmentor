@@ -459,7 +459,16 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   }
   const start = async () => {
     provider = await pick();
-    if (!provider) return;
+    if (!provider) {
+      /* Vis hvorfor køb ikke kan startes (hjælper fejlfinding af app-versioner): A1 = appen mangler Capacitor, A2 = mangler købs-pluginet, A3 = mangler nøgle */
+      if (native || /; wv\)/.test(navigator.userAgent)) {
+        const cfg = await cfgP, rc = cfg.rc || {};
+        const code = !native ? 'A1' : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
+        const b = document.querySelector('.plans .plan button.go');
+        if (b) b.textContent = T('Køb virker ikke i denne version af appen', 'Purchases do not work in this version of the app') + ' (' + code + ')';
+      }
+      return;
+    }
     window.mmPay = { manage: () => provider.manage(), active: () => provider.active() };
     gate();
     try { cap && cap.Plugins && cap.Plugins.App && cap.Plugins.App.addListener('resume', () => { if (!wall) gate(); }); } catch (e) {}
