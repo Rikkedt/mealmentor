@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="801b5cb5bf"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=03b925ea"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=03b925ea"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="61f3dbc845"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=03b925ea"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=03b925ea"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2401,7 +2401,7 @@ const AUDIO=location.protocol.startsWith('http')&&!/claude|anthropic/.test(locat
   const paint=()=>rows().forEach(r=>{const on=r.dataset.g===cur&&!a.paused;r.classList.toggle('on',r.dataset.g===cur);r.querySelector('.lg-play').textContent=on?'❚❚':'▶';});
   document.getElementById('lg').addEventListener('click',e=>{const r=e.target.closest('.lg-row');if(!r)return;const g=r.dataset.g;
     {const la=$('liftAudio');if(la&&!la.paused)la.pause();}
-    if(cur!==g){cur=g;a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/'+(({en:{morgenloeft:'morning-lift-en',aftenro:'evening-calm-en',bodyscan:'bodyscan-en'},es:{morgenloeft:'morning-lift-es',aftenro:'evening-calm-es',bodyscan:'bodyscan-es'}})[document.documentElement.lang]||{})[g]||g)+'.mp3';a.play().catch(()=>toast('The audio could not be played'));}
+    if(cur!==g){cur=g;a.src=(typeof AUDIO!=='undefined'?AUDIO:'')+'/audio/'+((({en:{morgenloeft:'morning-lift-en',aftenro:'evening-calm-en',bodyscan:'bodyscan-en'},es:{morgenloeft:'morning-lift-es',aftenro:'evening-calm-es',bodyscan:'bodyscan-es'}})[document.documentElement.lang]||{})[g]||g)+'.mp3';a.play().catch(()=>toast('The audio could not be played'));}
     else if(a.paused)a.play().catch(()=>{});else a.pause();paint();});
   a.onplay=paint;a.onpause=paint;
   a.ontimeupdate=()=>{const r=rows().find(x=>x.dataset.g===cur);if(r&&a.duration){r.querySelector('.lg-bar i').style.width=(a.currentTime/a.duration*100)+'%';r.querySelector('.lg-time').textContent=fm(a.currentTime)+' / '+fm(a.duration);}};
