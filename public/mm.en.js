@@ -192,7 +192,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/').then(r => { if (r) r.update(); }).catch(() => {});
   window.mmAuth = { ready, login, logout: async () => { await ready; await sb.auth.signOut(); },
     canApple: () => !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SignInWithApple),
-    deleteAccount: async () => { await ready; const { error } = await sb.rpc('delete_my_account'); if (error) throw error; try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} }, user: () => session && session.user };
+    deleteAccount: async () => { await ready; const { error } = await sb.rpc('delete_my_account'); if (error) throw error; try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} }, user: () => session && session.user, refresh: async () => { await ready; try { const { data } = await sb.auth.refreshSession(); if (data && data.session) session = data.session; } catch (e) {} } };
 
   /* ---------- data ---------- */
   const col = {
@@ -458,7 +458,9 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   async function lockNoStore(code) {
     if (!window.mmAuth || wall) return;
     await window.mmAuth.ready.catch(() => {});
-    const u = window.mmAuth.user(); if (!u) return;
+    if (!window.mmAuth.user()) return;
+    if (window.mmAuth.refresh) await window.mmAuth.refresh(); /* hent nyeste markering som tester */
+    const u = window.mmAuth.user(); if (!u || wall) return;
     if (u.app_metadata && u.app_metadata.tester) return;
     const store = platform === 'android' ? 'Google Play' : 'App Store';
     wall = document.createElement('div'); wall.className = 'mm-gate mm-pay';
