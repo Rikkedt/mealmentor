@@ -788,6 +788,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.qt:focus:not(:focu
 /* forsiden skal ikke kunne scrolle, når indholdet kan være der */
 body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 #v-vej>main.band{padding-bottom:8px}
+.eaten{margin:6px 0 10px}.eaten summary{cursor:pointer;font-size:14px;opacity:.8}.eatl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.eatl button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px}.eatl small{white-space:nowrap;opacity:.75}
 </style>
 </head>
 <body>
@@ -1761,9 +1762,11 @@ function drawLeft(){
   const pTxt=x=>x.prot!=null?` · ${isOA()?'mindst ':''}${nf(isOA()?Math.max(25,x.prot):x.prot)} g protein`:'';
   el.innerHTML=(D.meals.length?'':startCard(true))+`<div class="lgrid">${big('Kalorier tilbage',r.kLeft,'',kp,r.d.kcal,r.t.v)}${r.pt?big('Protein tilbage',r.pLeft,' g',pp,r.d.protein,r.pt):''}</div>
   <p class="lstatus">${parts.map(esc).join(' · ')}</p>
+  ${(()=>{const tm=D.meals.filter(m=>m.t.slice(0,10)===today).sort((a,b)=>a.t.localeCompare(b.t));return tm.length?`<details class="more eaten"><summary>Spist i dag (${tm.length}) · tryk for at rette</summary><ul class="eatl">${tm.map(m=>`<li><button type="button" class="ghost" data-medit="${m.id}"><span>${m.t.slice(11,16)} ${esc(m.titel)}</span><small>${nf(r0(m.kcal))} kcal ✎</small></button></li>`).join('')}</ul></details>`:'';})()}
   ${next?`<div class="sec-h spis-h"><b>SPIS</b><span>${r.d.n} af ${r.pat.typ}</span></div><div class="lnext"><button class="lswap" id="lSwap" type="button" aria-label="Byt forslag" title="Byt forslag"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></button><small>Næste måltid · ${next.late?'snarest':`ca. kl. ${kl(next.h)}`}</small><b>${next.name}: ${foodFor(next.name,next.kcal)}</b><div class="lbar"><i style="width:${kp}%"></i></div><div class="lrow"><span><b>${nf(Math.round(next.kcal/10)*10)} kcal</b>${pTxt(next)}</span><span class="lact"><button class="lcheck" id="lCheck" aria-label="Log ${next.name.toLowerCase()}">✓</button></span></div>${r.slots.length>1?`<span class="lthen">Derefter: ${r.slots.slice(1).map(x=>`${x.name.toLowerCase()} ca. kl. ${kl(x.h)}, ${nf(Math.round(x.kcal/10)*10)} kcal`).join(' · ')}</span>`:''}</div>`:''}
   ${r.missed&&r.missed.length&&!over?r.missed.map(m=>`<div class="lmiss"><span>Har du spist ${m.name.toLowerCase()}?</span><span class="lmiss-b"><button type="button" class="ghost" data-mlog="${m.name}" data-mh="${m.h}">Ja, log den</button><button type="button" class="ghost" data-mskip="${m.name}">Sprang over</button></span></div>`).join(''):''}
 `;
+  el.querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{const m=D.meals.find(x=>x.id===b.dataset.medit);if(m)openMealEdit(m,'edit');});
   el.querySelectorAll('[data-mskip]').forEach(b=>b.onclick=()=>{const k='mm-skip-'+today;store.set(k,[...store.get(k,[]),b.dataset.mskip]);toast('Gemt – forslagene tager højde for det.');drawRecs();});
   el.querySelectorAll('[data-mlog]').forEach(b=>b.onclick=()=>{openForm('fMeal',null,true);const f=$('fMeal'),hh=+b.dataset.mh,ti=f.querySelector('input[type=time]');if(ti)ti.value=String(Math.floor(hh)).padStart(2,'0')+':'+(hh%1?'30':'00');});
   if(next&&$('lSwap'))$('lSwap').onclick=()=>{if(swapN.d!==today)swapN={d:today};swapN[next.name]=(swapN[next.name]||0)+1;store.set('mm-swap',swapN);drawLeft();};
