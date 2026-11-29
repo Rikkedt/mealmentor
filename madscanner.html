@@ -1019,7 +1019,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <button class="ghost" type="button" id="calcBtn">Beregn forslag</button>
 <div id="calcOut" class="small" aria-live="polite"></div>
 </div>
-<div class="row3"><label>kcal/dag<input class="t" type="number" name="kcal" min="1000" step="50" inputmode="numeric"></label><label>Protein g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Spisepause fra kl.<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
+<div class="row3"><label>kcal/dag<input class="t" type="number" name="kcal" min="1000" step="10" inputmode="numeric"></label><label>Protein g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Spisepause fra kl.<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
 <div class="fbtn"><button class="go">Gem</button><span class="ok-msg"></span></div>
 </form></section>
 
@@ -2230,7 +2230,8 @@ $('calcBtn').onclick=()=>{
   if(o.goal==='ned')t+=' Når du trapper ud, er målet at holde vægten, så spis til dit forbrug og hold proteinen oppe.';
   if(r.st)t+=' Kombinér med styrketræning 2–4 gange om ugen.';
   if(isOA()&&!r.st)t+=' Overgangsalderen er regnet med: lidt mere protein og gerne styrketræning 2–3 gange om ugen.';
-  out.innerHTML=t+` Spis ikke under ${nf(r.floor)} kcal om dagen. Tryk Gem.`;
+  out.innerHTML=t+` Spis ikke under ${nf(r.floor)} kcal om dagen.`;
+  f.requestSubmit();out.insertAdjacentHTML('beforeend',' <b>Gemt som dit dagsmål.</b>');
 };
 
 let entFilter='',entLimit=10;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="abbd98a559"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=0c45e9f1"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="36f7cad735"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=0c45e9f1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1019,7 +1019,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <button class="ghost" type="button" id="calcBtn">Calculate suggestion</button>
 <div id="calcOut" class="small" aria-live="polite"></div>
 </div>
-<div class="row3"><label>kcal/day<input class="t" type="number" name="kcal" min="1000" step="50" inputmode="numeric"></label><label>Protein g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Eating break from<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
+<div class="row3"><label>kcal/day<input class="t" type="number" name="kcal" min="1000" step="10" inputmode="numeric"></label><label>Protein g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Eating break from<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
 <div class="fbtn"><button class="go">Save</button><span class="ok-msg"></span></div>
 </form></section>
 
@@ -2230,7 +2230,8 @@ $('calcBtn').onclick=()=>{
   if(o.goal==='ned')t+=' When you taper off, the goal is to keep your weight, so eat what you burn and keep protein up.';
   if(r.st)t+=' Combine with strength training 2–4 times a week.';
   if(isOA()&&!r.st)t+=' Menopause is taken into account: a bit more protein and ideally strength training 2–3 times a week.';
-  out.innerHTML=t+` Do not eat less than ${nf(r.floor)} kcal a day. Tap Save.`;
+  out.innerHTML=t+` Do not eat less than ${nf(r.floor)} kcal a day.`;
+  f.requestSubmit();out.insertAdjacentHTML('beforeend',' <b>Saved as your daily target.</b>');
 };
 
 let entFilter='',entLimit=10;

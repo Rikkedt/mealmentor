@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="abbd98a559"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=0c45e9f1"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="36f7cad735"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=0c45e9f1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1019,7 +1019,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <button class="ghost" type="button" id="calcBtn">Calcular sugerencia</button>
 <div id="calcOut" class="small" aria-live="polite"></div>
 </div>
-<div class="row3"><label>kcal/día<input class="t" type="number" name="kcal" min="1000" step="50" inputmode="numeric"></label><label>Proteína g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Pausa de comidas desde<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
+<div class="row3"><label>kcal/día<input class="t" type="number" name="kcal" min="1000" step="10" inputmode="numeric"></label><label>Proteína g<input class="t" type="number" name="protein" min="0" step="5" inputmode="numeric"></label><label>Pausa de comidas desde<input class="t" type="number" name="late" min="17" max="24" value="20" inputmode="numeric"></label></div>
 <div class="fbtn"><button class="go">Guardar</button><span class="ok-msg"></span></div>
 </form></section>
 
@@ -2230,7 +2230,8 @@ $('calcBtn').onclick=()=>{
   if(o.goal==='ned')t+=' Al dejar la medicación, el objetivo es mantener el peso: come lo que quemas y mantén alta la proteína.';
   if(r.st)t+=' Combínalo con fuerza 2–4 veces por semana.';
   if(isOA()&&!r.st)t+=' Se tiene en cuenta la menopausia: un poco más de proteína y, si es posible, fuerza 2–3 veces por semana.';
-  out.innerHTML=t+` No comas menos de ${nf(r.floor)} kcal al día. Pulsa Guardar.`;
+  out.innerHTML=t+` No comas menos de ${nf(r.floor)} kcal al día.`;
+  f.requestSubmit();out.insertAdjacentHTML('beforeend',' <b>Guardado como tu objetivo diario.</b>');
 };
 
 let entFilter='',entLimit=10;
