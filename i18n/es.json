@@ -1386,5 +1386,15 @@
 "kcal om dagen i snit": "kcal al día de media",
 "søvn under 6½ t": "dormir menos de 6½ h",
 "søvn 6½–7 t": "dormir 6½–7 h",
-"søvn 7 t +": "dormir 7 h o más"
+"søvn 7 t +": "dormir 7 h o más",
+"om året": "al año",
+" om året": " al año",
+" om måneden": " al mes",
+"Årligt": "Anual",
+"Månedligt": "Mensual",
+"Spar 40 %": "Ahorra 40 %",
+"Abonnementet fornyes automatisk hvert år, indtil du opsiger det. ": "La suscripción se renueva automáticamente cada año hasta que la canceles. ",
+"Fra ": "Desde ",
+"Fra 29 kr./md": "Desde 29 DKK/mes",
+"49 kr. om måneden eller 349 kr. om året (29 kr./md)": "49 DKK al mes o 349 DKK al año (29 DKK/mes)"
 }
