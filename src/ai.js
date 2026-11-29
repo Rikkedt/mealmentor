@@ -52,7 +52,7 @@ export async function handleAI(request, env, ctx) {
     const kAll = `${user.id}:${day}`, kPhoto = `${user.id}:${day}:foto`;
     const [nAll, nPhoto] = await Promise.all([env.LIMITS.get(kAll), photo ? env.LIMITS.get(kPhoto) : null]).then(a => a.map(x => +x || 0));
     if (nAll >= (+env.DAILY_LIMIT || 40)) { ac.abort(); return new Response('limit', { status: 429 }); }
-    if (photo && nPhoto >= (+env.PHOTO_LIMIT || 15)) { ac.abort(); return new Response('photo_limit', { status: 429 }); }
+    if (photo && nPhoto >= (+env.PHOTO_LIMIT || 8)) { ac.abort(); return new Response('photo_limit', { status: 429 }); }
     const ttl = { expirationTtl: 172800 };
     const w = Promise.all([env.LIMITS.put(kAll, String(nAll + 1), ttl), photo ? env.LIMITS.put(kPhoto, String(nPhoto + 1), ttl) : null]).catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(w);
