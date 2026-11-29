@@ -453,6 +453,23 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     };
     wall.querySelector('.mm-out').onclick = async e => { e.preventDefault(); if (window.mmAuth) await window.mmAuth.logout(); };
   }
+  /* Appen må ikke kunne bruges uden abonnement. Kan købet ikke hentes (gammel app-version eller fejl hos butikken), låses appen med en forklaring.
+     Konti markeret som testere (app_metadata.tester i Supabase) er undtaget, så appen kan testes, mens butikkerne bliver sat op. */
+  async function lockNoStore(code) {
+    if (!window.mmAuth || wall) return;
+    await window.mmAuth.ready.catch(() => {});
+    const u = window.mmAuth.user(); if (!u) return;
+    if (u.app_metadata && u.app_metadata.tester) return;
+    const store = platform === 'android' ? 'Google Play' : 'App Store';
+    wall = document.createElement('div'); wall.className = 'mm-gate mm-pay';
+    wall.innerHTML = `<div class="mm-gate-in"><img src="/icon-192.png" alt="" width="64" height="64"><h1>Meal Mentor AI</h1>
+      <p>${T('No se puede cargar la suscripción en esta versión de la app. Actualiza la app en', 'The subscription cannot be loaded in this version of the app. Update the app in')} ${store}${T(' y vuelve a abrirla.', ', and open it again.')}</p>
+      <button class="go mm-retry">${T('Reintentar', 'Try again')}</button>
+      <p class="mm-gate-small">(${code}) · <a href="#" class="mm-out">${T('Cerrar sesión', 'Log out')}</a></p></div>`;
+    document.body.append(wall); document.documentElement.classList.add('mm-locked');
+    wall.querySelector('.mm-retry').onclick = () => location.reload();
+    wall.querySelector('.mm-out').onclick = async e => { e.preventDefault(); if (window.mmAuth) await window.mmAuth.logout(); };
+  }
   async function gate() {
     if (!provider || !window.mmAuth) return;
     await window.mmAuth.ready.catch(() => {});
@@ -461,7 +478,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (onb && !onb.hidden) { new MutationObserver((m, o) => { if (onb.hidden) { o.disconnect(); gate(); } }).observe(onb, { attributes: true, attributeFilter: ['hidden'] }); return; }
     if (await provider.active()) return;
     const o = await provider.offer();
-    if (!o) return; /* produktet er ikke klar endnu (fx ikke oprettet i RevenueCat): lad appen være åben */
+    if (!o) { if (native) lockNoStore('B1'); return; } /* tilbuddet kunne ikke hentes fra butikken */
     showWall(o);
   }
   const start = async () => {
@@ -472,8 +489,9 @@ function daErr(e){const m=(e&&e.message)||'';let t;
         const cfg = await cfgP, rc = cfg.rc || {};
         const code = !native ? (/; wv\)/.test(navigator.userAgent) ? 'A1' : 'A0') : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
         const b = document.querySelector('.plans .plan button.go');
-        if (b) b.textContent = T('Køb virker ikke i denne version af appen', 'Purchases do not work in this version of the app') + ' (' + code + ')';
+        if (b) b.textContent = T('Las compras no funcionan en esta versión de la app', 'Purchases do not work in this version of the app') + ' (' + code + ')';
       }
+      if (native || /; wv\)/.test(navigator.userAgent)) lockNoStore(code);
       return;
     }
     window.mmPay = { manage: () => provider.manage(), active: () => provider.active() };
