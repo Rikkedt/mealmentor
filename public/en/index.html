@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="d79de2e087"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=0c45e9f1"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="abbd98a559"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=0c45e9f1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1015,7 +1015,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <b>Calculate your needs</b>
 <div class="row"><label>Sex<select name="sex"><option value="k">Woman</option><option value="m">Man</option></select></label><label>Age<input class="t" type="number" name="age" min="18" max="100" inputmode="numeric"></label></div>
 <div class="row"><label>Height cm<input class="t" type="number" name="cm" min="120" max="220" inputmode="numeric"></label><label>Weight kg<input class="t" type="number" name="wkg" min="30" max="300" step="0.1" inputmode="decimal"></label></div>
-<label>Activity<select name="act"><option value="1.2">Mostly sedentary</option><option value="1.375" selected>Lightly active</option><option value="1.55">Moderately active (3–4 workouts/week)</option><option value="1.725">Very active</option></select></label>
+<input type="hidden" name="act" value="1.375"><div class="row"><label>At work<select name="work"><option value="sid">Mostly sitting</option><option value="staa">Standing and walking a lot</option><option value="fys">Physically hard work</option></select></label><label>In my free time<select name="free"><option value="lidt">A little active (max 2× light exercise/week)</option><option value="mod">Moderate (training 3–4×/week)</option><option value="meget">Very active (hard training 5+×/week)</option></select></label></div><div class="row" id="tabRow"><label>Target weight kg<input class="t" type="number" name="tkg" min="30" max="300" step="0.5" inputmode="decimal"></label><label>Over weeks<input class="t" type="number" name="weeks" min="1" max="104" inputmode="numeric"></label></div>
 <button class="ghost" type="button" id="calcBtn">Calculate suggestion</button>
 <div id="calcOut" class="small" aria-live="polite"></div>
 </div>
@@ -2190,26 +2190,48 @@ $('fDose').onsubmit=e=>{e.preventDefault();const f=e.target;
 $('fSet').onsubmit=e=>{e.preventDefault();const f=e.target;
   if(!+val(f,'kcal')&&+val(f,'age')&&+val(f,'cm')&&+val(f,'wkg'))$('calcBtn').click();
   {const kg=+val(f,'wkg');if(kg>=30&&kg<=300&&kg!==lastWeightBefore(today)){D.weights=D.weights.filter(w=>w.d!==today);D.weights.push({id:uid(),d:today,kg});}}
-  D.settings={...S(),oa:val(f,'oa'),goal:val(f,'goal'),kcal:+val(f,'kcal')||null,protein:+val(f,'protein')||null,late:Math.min(24,Math.max(17,+val(f,'late')||20)),sex:val(f,'sex'),age:+val(f,'age')||null,cm:+val(f,'cm')||null,act:val(f,'act')};save();flash(f,'Saved');};
+  D.settings={...S(),oa:val(f,'oa'),goal:val(f,'goal'),kcal:+val(f,'kcal')||null,protein:+val(f,'protein')||null,late:Math.min(24,Math.max(17,+val(f,'late')||20)),sex:val(f,'sex'),age:+val(f,'age')||null,cm:+val(f,'cm')||null,act:val(f,'act'),work:val(f,'work'),free:val(f,'free'),tkg:+String(val(f,'tkg')).replace(',','.')||null,weeks:+val(f,'weeks')||null};save();{const s2=S(),r=calcEnergy({...s2,kg:lastWeightBefore(today)});if(r&&s2.kcal&&s2.kcal<r.floor){flash(f,'Saved');$('calcOut').innerHTML=`<span class="err">${nf(s2.kcal)} kcal is too little. Below ${nf(r.floor)} kcal you get hungry, lose muscle, and weight loss often stalls.</span>`;return;}}flash(f,'Saved');};
 function drawDiet(){const on=S().diet||[];$('diet').innerHTML=DIETS.map(([v,t])=>`<button type="button" data-diet="${v}" aria-pressed="${on.includes(v)}">${t}</button>`).join('');$('dislike').value=S().dislike||'';}
 function fillSettings(){try{drawDiet();}catch(e){}const f=$('fSet'),s=S();f.elements.oa.value=s.oa||'nej';document.querySelectorAll('.oaonly').forEach(e=>e.hidden=!isOA());f.elements.goal.value=s.goal||'stabil';f.elements.kcal.value=s.kcal||'';f.elements.protein.value=s.protein||'';f.elements.late.value=s.late||20;
-  f.elements.sex.value=s.sex||'k';f.elements.age.value=s.age||'';f.elements.cm.value=s.cm||'';f.elements.act.value=s.act||'1.375';f.elements.wkg.value=lastWeightBefore(today)??'';$('calcOut').textContent='';}
+  f.elements.sex.value=s.sex||'k';f.elements.age.value=s.age||'';f.elements.cm.value=s.cm||'';f.elements.act.value=s.act||'1.375';f.elements.work.value=s.work||'sid';f.elements.free.value=s.free||'lidt';f.elements.tkg.value=s.tkg||'';f.elements.weeks.value=s.weeks||'';tabRowSync();f.elements.wkg.value=lastWeightBefore(today)??'';$('calcOut').textContent='';}
 $('diet').onclick=e=>{const b=e.target.closest('[data-diet]');if(!b)return;let on=[...(S().diet||[])];const v=b.dataset.diet;on=on.includes(v)?on.filter(x=>x!==v):[...on,v];D.settings={...S(),diet:on};save();drawDiet();$('dietMsg').textContent='Saved – the suggestions take it into account.';};
 $('dislike').onchange=()=>{D.settings={...S(),dislike:$('dislike').value.trim().slice(0,200)};save();$('dietMsg').textContent='Saved – the suggestions take it into account.';};
-$('calcBtn').onclick=()=>{
-  const f=$('fSet'),v=n=>val(f,n),out=$('calcOut'),sex=v('sex'),age=+v('age'),cm=+v('cm'),kg=+v('wkg'),act=+v('act'),goal=v('goal');
-  if(!age||!cm||!kg){out.innerHTML='<span class="err">Fill in age, height and weight.</span>';return;}
-  if(age<18){out.innerHTML='<span class="err">The calculator is for adults. Ask a doctor or dietitian.</span>';return;}
-  const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161),tdee=bmr*act,floor=sex==='m'?1500:1200;
-  let kcal=goal==='tab'?Math.max(tdee-500,floor):tdee;kcal=Math.round(kcal/50)*50;
+/* Kalorieberegning: Mifflin-St Jeor × aktivitet (arbejde + fritid). Underskuddet styres af ønsket vægt og tid,
+   men vi spiser aldrig under hvilestofskiftet (BMR) og aldrig under 1200/1500 kcal – for lidt mad giver sult, tab af muskler og lavere forbrænding. */
+const PAL_WORK={sid:1.3,staa:1.45,fys:1.65},PAL_FREE={lidt:0.075,mod:0.175,meget:0.3};
+function calcEnergy({sex,age,cm,kg,work,free,act,goal,tkg,weeks}){
+  if(!age||!cm||!kg||age<18)return null;
+  const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161);
+  const pal=work&&free?(PAL_WORK[work]||1.3)+(PAL_FREE[free]||0.075):(+act||1.375),tdee=bmr*pal;
+  const floor=Math.max(bmr,sex==='m'?1500:1200),maxDef=Math.min(tdee*0.2,550);
+  let def=0,want=0,real=0,clip=false;
+  if(goal==='tab'){
+    want=tkg&&tkg<kg&&weeks>0?(kg-tkg)*7700/(weeks*7):tdee*0.15;
+    def=Math.min(want,maxDef,Math.max(0,tdee-floor));clip=def<want-5;
+    if(tkg&&tkg<kg&&def>0)real=Math.ceil((kg-tkg)*7700/(def*7));
+  }
+  const r10=x=>Math.round(x/10)*10,kcal=r10(tdee-def);
   const m=cm/100,bmi=kg/(m*m),ideal=25*m*m,ref=bmi>30?ideal+0.4*(kg-ideal):kg,st=goal==='styrke';
-  const lo=Math.round(ref*(st?1.6:1.2)/5)*5,hi=Math.round(ref*(st?2.2:1.6)/5)*5,prot=Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5;
-  f.elements.kcal.value=kcal;f.elements.protein.value=prot;
-  out.innerHTML=`Burn approx. <b>${nf(Math.round(tdee/50)*50)} kcal</b> a day. Suggestion: <b>${nf(kcal)} kcal</b>${goal==='tab'?' (−500)':''} and <b>${prot} g protein</b> (${lo}–${hi} g).${st?' Combine with strength training 2–4 times a week.':''}${isOA()&&!st?' Menopause is taken into account: a bit more protein and ideally strength training 2–3 times a week.':''} Tap Save.`;
+  const protein=Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5,lo=Math.round(ref*(st?1.6:1.2)/5)*5,hi=Math.round(ref*(st?2.2:1.6)/5)*5;
+  return {bmr:r10(bmr),pal,tdee:r10(tdee),floor:r10(floor),def:r10(def),kcal,clip,real,protein,lo,hi,st,perWeek:Math.round(def*7/7700*100)/100};
+}
+function calcTargets(o){const r=calcEnergy(o);return r?{kcal:r.kcal,protein:r.protein}:null;}
+const tabRowSync=()=>{const f=$('fSet');$('tabRow').hidden=val(f,'goal')!=='tab';};
+$('fSet').elements.goal.addEventListener('change',tabRowSync);
+$('calcBtn').onclick=()=>{
+  const f=$('fSet'),v=n=>val(f,n),out=$('calcOut');
+  const o={sex:v('sex'),age:+v('age'),cm:+v('cm'),kg:+String(v('wkg')).replace(',','.'),work:v('work'),free:v('free'),goal:v('goal'),tkg:+String(v('tkg')).replace(',','.'),weeks:+v('weeks')};
+  if(!o.age||!o.cm||!o.kg){out.innerHTML='<span class="err">Fill in age, height and weight.</span>';return;}
+  if(o.age<18){out.innerHTML='<span class="err">The calculator is for adults. Ask a doctor or dietitian.</span>';return;}
+  const r=calcEnergy(o);f.elements.act.value=r.pal.toFixed(3);f.elements.kcal.value=r.kcal;f.elements.protein.value=r.protein;
+  let t=`You burn about <b>${nf(r.tdee)} kcal</b> a day (resting metabolism ${nf(r.bmr)} kcal). Suggestion: <b>${nf(r.kcal)} kcal</b> and <b>${r.protein} g protein</b> (${r.lo}–${r.hi} g).`;
+  if(o.goal==='tab')t+=` That is ${nf(r.def)} kcal below what you burn, about ${nf(r.perWeek,2)} kg a week.`+(r.real?` At that pace you reach ${nf(o.tkg,1)} kg in about ${r.real} weeks.`:'');
+  if(r.clip)t+=' <b>We have slowed the pace:</b> if you eat too little, you get hungry, lose muscle and burn less, so weight loss stalls.';
+  if(o.goal==='ned')t+=' When you taper off, the goal is to keep your weight, so eat what you burn and keep protein up.';
+  if(r.st)t+=' Combine with strength training 2–4 times a week.';
+  if(isOA()&&!r.st)t+=' Menopause is taken into account: a bit more protein and ideally strength training 2–3 times a week.';
+  out.innerHTML=t+` Do not eat less than ${nf(r.floor)} kcal a day. Tap Save.`;
 };
-function calcTargets({sex,age,cm,kg,act,goal}){if(!age||!cm||!kg||age<18)return null;const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161),tdee=bmr*act,floor=sex==='m'?1500:1200;
-  let kcal=goal==='tab'?Math.max(tdee-500,floor):tdee;kcal=Math.round(kcal/50)*50;const m=cm/100,bmi=kg/(m*m),ideal=25*m*m,ref=bmi>30?ideal+0.4*(kg-ideal):kg,st=goal==='styrke';
-  return {kcal,protein:Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5};}
 
 let entFilter='',entLimit=10;
 function drawEntries(){
@@ -2552,7 +2574,7 @@ const onb={s:0,p:{}};
 function onbSteps(){const st=S(),R=reminders();return [
  {k:'GET STARTED',h:'Sign in or create an account',s:'Choose how you want to sign in. If you already have an account, you are simply signed in – otherwise we create one for you.',o:[['<svg viewBox="0 0 384 512" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>','Continue with Apple','Fastest on iPhone','apple'],['G','Continue with Google','With your Google account','google'],['✉️','Continue with email','We email you a code','email']],acct:1},
  {k:'YOUR GOAL',h:'What would you prefer?',s:'We use it to set your daily goal for calories and protein.',key:'goal',def:st.goal||'stabil',o:[['⬇️','Lose weight','Calm and healthy pace','tab'],['⚖️','Keep my weight stable on GLP-1','Eat enough – and the right things','stabil'],['📉','Taper off GLP-1','Without regaining weight','ned'],['💪','Stronger and more toned','More protein and training','styrke']]},
- {k:'AKTIVITET',h:'How active are you?',s:'Think of an ordinary week.',key:'act',def:String(st.act||'1.375'),o:[['🪑','Mostly sedentary','Office and some walking','1.2'],['🚶','Lightly active','Walks or training 1–2 times','1.375'],['🏃','Moderately active','Training 3–4 times a week','1.55'],['🔥','Very active','Hard training almost every day','1.725']]},
+ {k:'AKTIVITET',h:'How active are you?',s:'Think of an ordinary week.',key:'act',def:String(st.act||'1.4'),o:[['🪑','Mostly sedentary','Office and some walking','1.3'],['🚶','Lightly active','Walks or training 1–2 times','1.4'],['🏃','Moderately active','Training 3–4 times a week','1.55'],['🔥','Very active','Hard training almost every day','1.7']]},
  {k:'ABOUT YOU',h:'A little about you',s:'Then we can work out your goal for calories and protein. You can always change it under Profile.',body:1},
  {k:'REMINDERS',h:'When may we remind you of something?',s:'The mentor sends them when it suits you best. You can always change it under Profile.',multi:1,def:R,o:[['🍽️','Meals','With suggestions for what you can eat','meal'],['💉','Dose day','The morning of your dose day','dose'],['⏰','Eating break','30 min before it starts','pause'],['🌙','Evening check-in','How did the day go?','checkin']]},
  {k:'TEMA',h:'Choose your look',s:'Light, dark or like your phone.',key:'theme',def:st.theme||'auto',o:[['☀️','Light','White and grey','light'],['🌙','Dark','Graphite – for the evening','dark'],['◐','Automatic','Follows your phone','auto']]}];}

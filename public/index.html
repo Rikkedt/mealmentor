@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="d79de2e087"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=0c45e9f1"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="abbd98a559"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=0c45e9f1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=0c45e9f1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1015,7 +1015,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <b>Beregn dit behov</b>
 <div class="row"><label>Køn<select name="sex"><option value="k">Kvinde</option><option value="m">Mand</option></select></label><label>Alder<input class="t" type="number" name="age" min="18" max="100" inputmode="numeric"></label></div>
 <div class="row"><label>Højde cm<input class="t" type="number" name="cm" min="120" max="220" inputmode="numeric"></label><label>Vægt kg<input class="t" type="number" name="wkg" min="30" max="300" step="0.1" inputmode="decimal"></label></div>
-<label>Aktivitet<select name="act"><option value="1.2">Mest stillesiddende</option><option value="1.375" selected>Let aktiv</option><option value="1.55">Moderat aktiv (3–4 træninger/uge)</option><option value="1.725">Meget aktiv</option></select></label>
+<input type="hidden" name="act" value="1.375"><div class="row"><label>På arbejde<select name="work"><option value="sid">Sidder mest</option><option value="staa">Står og går en del</option><option value="fys">Fysisk hårdt arbejde</option></select></label><label>I fritiden<select name="free"><option value="lidt">Lidt aktiv (højst 2× let motion/uge)</option><option value="mod">Moderat (træning 3–4×/uge)</option><option value="meget">Meget aktiv (hård træning 5+×/uge)</option></select></label></div><div class="row" id="tabRow"><label>Ønsket vægt kg<input class="t" type="number" name="tkg" min="30" max="300" step="0.5" inputmode="decimal"></label><label>Over uger<input class="t" type="number" name="weeks" min="1" max="104" inputmode="numeric"></label></div>
 <button class="ghost" type="button" id="calcBtn">Beregn forslag</button>
 <div id="calcOut" class="small" aria-live="polite"></div>
 </div>
@@ -2190,26 +2190,48 @@ $('fDose').onsubmit=e=>{e.preventDefault();const f=e.target;
 $('fSet').onsubmit=e=>{e.preventDefault();const f=e.target;
   if(!+val(f,'kcal')&&+val(f,'age')&&+val(f,'cm')&&+val(f,'wkg'))$('calcBtn').click();
   {const kg=+val(f,'wkg');if(kg>=30&&kg<=300&&kg!==lastWeightBefore(today)){D.weights=D.weights.filter(w=>w.d!==today);D.weights.push({id:uid(),d:today,kg});}}
-  D.settings={...S(),oa:val(f,'oa'),goal:val(f,'goal'),kcal:+val(f,'kcal')||null,protein:+val(f,'protein')||null,late:Math.min(24,Math.max(17,+val(f,'late')||20)),sex:val(f,'sex'),age:+val(f,'age')||null,cm:+val(f,'cm')||null,act:val(f,'act')};save();flash(f,'Gemt');};
+  D.settings={...S(),oa:val(f,'oa'),goal:val(f,'goal'),kcal:+val(f,'kcal')||null,protein:+val(f,'protein')||null,late:Math.min(24,Math.max(17,+val(f,'late')||20)),sex:val(f,'sex'),age:+val(f,'age')||null,cm:+val(f,'cm')||null,act:val(f,'act'),work:val(f,'work'),free:val(f,'free'),tkg:+String(val(f,'tkg')).replace(',','.')||null,weeks:+val(f,'weeks')||null};save();{const s2=S(),r=calcEnergy({...s2,kg:lastWeightBefore(today)});if(r&&s2.kcal&&s2.kcal<r.floor){flash(f,'Gemt');$('calcOut').innerHTML=`<span class="err">${nf(s2.kcal)} kcal er for lidt. Under ${nf(r.floor)} kcal bliver du sulten, taber muskler, og vægttabet går ofte i stå.</span>`;return;}}flash(f,'Gemt');};
 function drawDiet(){const on=S().diet||[];$('diet').innerHTML=DIETS.map(([v,t])=>`<button type="button" data-diet="${v}" aria-pressed="${on.includes(v)}">${t}</button>`).join('');$('dislike').value=S().dislike||'';}
 function fillSettings(){try{drawDiet();}catch(e){}const f=$('fSet'),s=S();f.elements.oa.value=s.oa||'nej';document.querySelectorAll('.oaonly').forEach(e=>e.hidden=!isOA());f.elements.goal.value=s.goal||'stabil';f.elements.kcal.value=s.kcal||'';f.elements.protein.value=s.protein||'';f.elements.late.value=s.late||20;
-  f.elements.sex.value=s.sex||'k';f.elements.age.value=s.age||'';f.elements.cm.value=s.cm||'';f.elements.act.value=s.act||'1.375';f.elements.wkg.value=lastWeightBefore(today)??'';$('calcOut').textContent='';}
+  f.elements.sex.value=s.sex||'k';f.elements.age.value=s.age||'';f.elements.cm.value=s.cm||'';f.elements.act.value=s.act||'1.375';f.elements.work.value=s.work||'sid';f.elements.free.value=s.free||'lidt';f.elements.tkg.value=s.tkg||'';f.elements.weeks.value=s.weeks||'';tabRowSync();f.elements.wkg.value=lastWeightBefore(today)??'';$('calcOut').textContent='';}
 $('diet').onclick=e=>{const b=e.target.closest('[data-diet]');if(!b)return;let on=[...(S().diet||[])];const v=b.dataset.diet;on=on.includes(v)?on.filter(x=>x!==v):[...on,v];D.settings={...S(),diet:on};save();drawDiet();$('dietMsg').textContent='Gemt – forslagene tager højde for det.';};
 $('dislike').onchange=()=>{D.settings={...S(),dislike:$('dislike').value.trim().slice(0,200)};save();$('dietMsg').textContent='Gemt – forslagene tager højde for det.';};
-$('calcBtn').onclick=()=>{
-  const f=$('fSet'),v=n=>val(f,n),out=$('calcOut'),sex=v('sex'),age=+v('age'),cm=+v('cm'),kg=+v('wkg'),act=+v('act'),goal=v('goal');
-  if(!age||!cm||!kg){out.innerHTML='<span class="err">Udfyld alder, højde og vægt.</span>';return;}
-  if(age<18){out.innerHTML='<span class="err">Beregneren er til voksne. Spørg en læge eller diætist.</span>';return;}
-  const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161),tdee=bmr*act,floor=sex==='m'?1500:1200;
-  let kcal=goal==='tab'?Math.max(tdee-500,floor):tdee;kcal=Math.round(kcal/50)*50;
+/* Kalorieberegning: Mifflin-St Jeor × aktivitet (arbejde + fritid). Underskuddet styres af ønsket vægt og tid,
+   men vi spiser aldrig under hvilestofskiftet (BMR) og aldrig under 1200/1500 kcal – for lidt mad giver sult, tab af muskler og lavere forbrænding. */
+const PAL_WORK={sid:1.3,staa:1.45,fys:1.65},PAL_FREE={lidt:0.075,mod:0.175,meget:0.3};
+function calcEnergy({sex,age,cm,kg,work,free,act,goal,tkg,weeks}){
+  if(!age||!cm||!kg||age<18)return null;
+  const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161);
+  const pal=work&&free?(PAL_WORK[work]||1.3)+(PAL_FREE[free]||0.075):(+act||1.375),tdee=bmr*pal;
+  const floor=Math.max(bmr,sex==='m'?1500:1200),maxDef=Math.min(tdee*0.2,550);
+  let def=0,want=0,real=0,clip=false;
+  if(goal==='tab'){
+    want=tkg&&tkg<kg&&weeks>0?(kg-tkg)*7700/(weeks*7):tdee*0.15;
+    def=Math.min(want,maxDef,Math.max(0,tdee-floor));clip=def<want-5;
+    if(tkg&&tkg<kg&&def>0)real=Math.ceil((kg-tkg)*7700/(def*7));
+  }
+  const r10=x=>Math.round(x/10)*10,kcal=r10(tdee-def);
   const m=cm/100,bmi=kg/(m*m),ideal=25*m*m,ref=bmi>30?ideal+0.4*(kg-ideal):kg,st=goal==='styrke';
-  const lo=Math.round(ref*(st?1.6:1.2)/5)*5,hi=Math.round(ref*(st?2.2:1.6)/5)*5,prot=Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5;
-  f.elements.kcal.value=kcal;f.elements.protein.value=prot;
-  out.innerHTML=`Forbrug ca. <b>${nf(Math.round(tdee/50)*50)} kcal</b> om dagen. Forslag: <b>${nf(kcal)} kcal</b>${goal==='tab'?' (−500)':''} og <b>${prot} g protein</b> (${lo}–${hi} g).${st?' Kombinér med styrketræning 2–4 gange om ugen.':''}${isOA()&&!st?' Overgangsalderen er regnet med: lidt mere protein og gerne styrketræning 2–3 gange om ugen.':''} Tryk Gem.`;
+  const protein=Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5,lo=Math.round(ref*(st?1.6:1.2)/5)*5,hi=Math.round(ref*(st?2.2:1.6)/5)*5;
+  return {bmr:r10(bmr),pal,tdee:r10(tdee),floor:r10(floor),def:r10(def),kcal,clip,real,protein,lo,hi,st,perWeek:Math.round(def*7/7700*100)/100};
+}
+function calcTargets(o){const r=calcEnergy(o);return r?{kcal:r.kcal,protein:r.protein}:null;}
+const tabRowSync=()=>{const f=$('fSet');$('tabRow').hidden=val(f,'goal')!=='tab';};
+$('fSet').elements.goal.addEventListener('change',tabRowSync);
+$('calcBtn').onclick=()=>{
+  const f=$('fSet'),v=n=>val(f,n),out=$('calcOut');
+  const o={sex:v('sex'),age:+v('age'),cm:+v('cm'),kg:+String(v('wkg')).replace(',','.'),work:v('work'),free:v('free'),goal:v('goal'),tkg:+String(v('tkg')).replace(',','.'),weeks:+v('weeks')};
+  if(!o.age||!o.cm||!o.kg){out.innerHTML='<span class="err">Udfyld alder, højde og vægt.</span>';return;}
+  if(o.age<18){out.innerHTML='<span class="err">Beregneren er til voksne. Spørg en læge eller diætist.</span>';return;}
+  const r=calcEnergy(o);f.elements.act.value=r.pal.toFixed(3);f.elements.kcal.value=r.kcal;f.elements.protein.value=r.protein;
+  let t=`Du forbrænder ca. <b>${nf(r.tdee)} kcal</b> om dagen (hvilestofskifte ${nf(r.bmr)} kcal). Forslag: <b>${nf(r.kcal)} kcal</b> og <b>${r.protein} g protein</b> (${r.lo}–${r.hi} g).`;
+  if(o.goal==='tab')t+=` Det er ${nf(r.def)} kcal under dit forbrug, ca. ${nf(r.perWeek,2)} kg om ugen.`+(r.real?` Med det tempo når du ${nf(o.tkg,1)} kg på ca. ${r.real} uger.`:'');
+  if(r.clip)t+=' <b>Vi har gjort tempoet roligere:</b> spiser du for lidt, bliver du sulten, taber muskler og forbrænder mindre, så vægttabet går i stå.';
+  if(o.goal==='ned')t+=' Når du trapper ud, er målet at holde vægten, så spis til dit forbrug og hold proteinen oppe.';
+  if(r.st)t+=' Kombinér med styrketræning 2–4 gange om ugen.';
+  if(isOA()&&!r.st)t+=' Overgangsalderen er regnet med: lidt mere protein og gerne styrketræning 2–3 gange om ugen.';
+  out.innerHTML=t+` Spis ikke under ${nf(r.floor)} kcal om dagen. Tryk Gem.`;
 };
-function calcTargets({sex,age,cm,kg,act,goal}){if(!age||!cm||!kg||age<18)return null;const bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161),tdee=bmr*act,floor=sex==='m'?1500:1200;
-  let kcal=goal==='tab'?Math.max(tdee-500,floor):tdee;kcal=Math.round(kcal/50)*50;const m=cm/100,bmi=kg/(m*m),ideal=25*m*m,ref=bmi>30?ideal+0.4*(kg-ideal):kg,st=goal==='styrke';
-  return {kcal,protein:Math.round(ref*(st?1.8:goal==='tab'||age>=65||isOA()?1.5:1.4)/5)*5};}
 
 let entFilter='',entLimit=10;
 function drawEntries(){
@@ -2552,7 +2574,7 @@ const onb={s:0,p:{}};
 function onbSteps(){const st=S(),R=reminders();return [
  {k:'KOM I GANG',h:'Log ind eller opret konto',s:'Vælg den måde, du vil logge ind på. Har du en konto i forvejen, logger du bare ind – ellers opretter vi den for dig.',o:[['<svg viewBox="0 0 384 512" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>','Fortsæt med Apple','Hurtigst på iPhone','apple'],['G','Fortsæt med Google','Med din Google-konto','google'],['✉️','Fortsæt med e-mail','Vi sender dig en kode på mail','email']],acct:1},
  {k:'DIT MÅL',h:'Hvad vil du helst?',s:'Vi bruger det til at sætte dit daglige mål for kalorier og protein.',key:'goal',def:st.goal||'stabil',o:[['⬇️','Tabe mig','Roligt og sundt tempo','tab'],['⚖️','Holde vægten stabil på GLP-1','Spis nok – og det rigtige','stabil'],['📉','Trappe ud af GLP-1','Uden at tage på igen','ned'],['💪','Stærkere og mere markeret','Mere protein og træning','styrke']]},
- {k:'AKTIVITET',h:'Hvor aktiv er du?',s:'Tænk på en almindelig uge.',key:'act',def:String(st.act||'1.375'),o:[['🪑','Mest stillesiddende','Kontor og lidt gåture','1.2'],['🚶','Let aktiv','Gåture eller træning 1–2 gange','1.375'],['🏃','Moderat aktiv','Træning 3–4 gange om ugen','1.55'],['🔥','Meget aktiv','Hård træning næsten hver dag','1.725']]},
+ {k:'AKTIVITET',h:'Hvor aktiv er du?',s:'Tænk på en almindelig uge.',key:'act',def:String(st.act||'1.4'),o:[['🪑','Mest stillesiddende','Kontor og lidt gåture','1.3'],['🚶','Let aktiv','Gåture eller træning 1–2 gange','1.4'],['🏃','Moderat aktiv','Træning 3–4 gange om ugen','1.55'],['🔥','Meget aktiv','Hård træning næsten hver dag','1.7']]},
  {k:'OM DIG',h:'Lidt om dig',s:'Så kan vi regne dit mål for kalorier og protein ud. Du kan altid ændre det under Profil.',body:1},
  {k:'PÅMINDELSER',h:'Hvornår må vi minde dig om noget?',s:'Mentoren sender dem, når det passer bedst for dig. Du kan altid ændre det under Profil.',multi:1,def:R,o:[['🍽️','Måltider','Med forslag til hvad du kan spise','meal'],['💉','Dosisdag','Morgenen på din dosisdag','dose'],['⏰','Spisepause','30 min før den starter','pause'],['🌙','Aftenens check-in','Hvordan er dagen gået?','checkin']]},
  {k:'TEMA',h:'Vælg dit look',s:'Lyst, mørkt eller som din telefon.',key:'theme',def:st.theme||'auto',o:[['☀️','Lys','Hvid og grå','light'],['🌙','Mørk','Grafit – til aftenen','dark'],['◐','Automatisk','Følger din telefon','auto']]}];}
