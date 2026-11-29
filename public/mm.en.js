@@ -483,23 +483,24 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (!o) { if (native) lockNoStore('B1'); return; } /* tilbuddet kunne ikke hentes fra butikken */
     showWall(o);
   }
+  const btn = () => document.querySelector('.plans .plan button.go');
   const start = async () => {
-    provider = await pick();
+    try { const b0 = btn(); if (b0) b0.textContent = T('Henter abonnement …', 'Loading subscription …'); } catch (e) {}
+    try { provider = await pick(); }
+    catch (e) { const b = btn(); if (b) b.textContent = T('Køb virker ikke', 'Purchases do not work') + ' (P1: ' + String((e && (e.message || e.code)) || e).slice(0, 60) + ')'; if (native) lockNoStore('P1'); return; }
     if (!provider) {
       /* Vis hvorfor køb ikke kan startes (hjælper fejlfinding af app-versioner): A1 = appen mangler Capacitor, A2 = mangler købs-pluginet, A3 = mangler nøgle */
-      {
-        const cfg = await cfgP, rc = cfg.rc || {};
-        const code = !native ? (/; wv\)/.test(navigator.userAgent) ? 'A1' : 'A0') : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
-        const b = document.querySelector('.plans .plan button.go');
-        if (b) b.textContent = T('Køb virker ikke i denne version af appen', 'Purchases do not work in this version of the app') + ' (' + code + ')';
-      }
+      const cfg = await cfgP, rc = cfg.rc || {};
+      const code = !native ? (/; wv\)/.test(navigator.userAgent) ? 'A1' : 'A0') : !(cap.isPluginAvailable && cap.isPluginAvailable('Purchases')) ? 'A2' : !(platform === 'android' ? rc.android : rc.ios) ? 'A3' : 'A4';
+      const b = btn();
+      if (b) b.textContent = T('Køb virker ikke i denne version af appen', 'Purchases do not work in this version of the app') + ' (' + code + ')';
       if (native || /; wv\)/.test(navigator.userAgent)) lockNoStore(code);
       return;
     }
     window.mmPay = { manage: () => provider.manage(), active: () => provider.active() };
-    gate();
+    const b = btn(); if (b) { b.disabled = false; b.textContent = T('Administrér abonnement', 'Manage subscription'); b.onclick = () => provider.manage(); }
     try { cap && cap.Plugins && cap.Plugins.App && cap.Plugins.App.addListener('resume', () => { if (!wall) gate(); }); } catch (e) {}
-    const b = document.querySelector('.plans .plan button.go'); if (b) { b.disabled = false; b.textContent = T('Administrér abonnement', 'Manage subscription'); b.onclick = () => provider.manage(); }
-  };
+    gate().catch(e => { const b2 = btn(); if (b2) b2.textContent = T('Køb virker ikke', 'Purchases do not work') + ' (G1: ' + String((e && (e.message || e.code)) || e).slice(0, 60) + ')'; });
+  };;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
