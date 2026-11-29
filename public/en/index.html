@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="1a179bef28"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=3f587663"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="d775fa7fe9"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=3f587663"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -464,7 +464,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ac-h small{display:block;color:var(--mute);font-size:12px}.ac-h b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
 .badge2{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .b-rel{background:light-dark(#FDECEA,#3A2622);color:light-dark(#C2412D,#FF9B85)}.b-pat{background:light-dark(#E9EDFF,#232A45);color:light-dark(#3D5BD9,#9DB4FF)}.b-ok{background:var(--soft);color:var(--ink)}
-.ac-bars{display:flex;align-items:flex-end;gap:6px;height:72px}
+.ac-bars{display:flex;align-items:flex-end;gap:6px;height:96px}.ac-bars .bv{font-size:12.5px;font-weight:700;color:var(--ink,inherit)}.bcap{margin:4px 0 0;font-size:12px;color:var(--mute);text-align:center}
 .ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .ac-bars i{display:block;width:100%;border-radius:8px;background:light-dark(#D3D5DB,#3A3D45);min-height:6px}
 .ac-bars i.hi{background:var(--c,var(--acc))}
@@ -1647,13 +1647,31 @@ function lastWeightBefore(k){const w=D.weights.filter(w=>w.d<=k).sort((a,b)=>b.d
 function sleepEffect(){const L=logged(range(56)).filter(d=>d.sleepH!=null),a=L.filter(d=>d.sleepH<6.5),b=L.filter(d=>d.sleepH>=7);return a.length>=3&&b.length>=3?{short:avg(a,d=>d.kcal),good:avg(b,d=>d.kcal),na:a.length,nb:b.length}:null;}
 function doseEffect(){const L=logged(range(56)),a=L.filter(d=>d.sinceDose!=null&&d.sinceDose<=2),b=L.filter(d=>d.sinceDose!=null&&d.sinceDose>=4&&d.sinceDose<=6);return a.length>=3&&b.length>=3?{early:avg(a,d=>d.kcal),late:avg(b,d=>d.kcal)}:null;}
 
+
+/* Hvorfor er vægten steget? Sammenlign de sidste 7 dages logninger med ugen før (og med målet), og sig hvad der faktisk har ændret sig. */
+function weightWhy(L7,t){
+  const P=logged(range(7,addDays(today,-7))),f=[];
+  const a=(L,fn)=>L.length?avg(L,fn):null,kN=a(L7,d=>d.kcal),kP=a(P,d=>d.kcal),lN=a(L7,d=>d.lateKcal),lP=a(P,d=>d.lateKcal);
+  const mN=a(L7,d=>d.n?d.kcal/d.n:0),mP=a(P,d=>d.n?d.kcal/d.n:0);
+  const sN=a(L7.filter(d=>d.sleepH!=null),d=>d.sleepH),sP=a(P.filter(d=>d.sleepH!=null),d=>d.sleepH);
+  const wN=range(7).reduce((x,d)=>x+d.woMin,0),wP=range(7,addDays(today,-7)).reduce((x,d)=>x+d.woMin,0);
+  if(kP!=null&&P.length>=3&&kN-kP>=100)f.push(`You have eaten about ${nf(Math.round((kN-kP)/10)*10)} kcal more per day than the week before (${nf(Math.round(kN/10)*10)} vs ${nf(Math.round(kP/10)*10)} kcal).`);
+  else if(t&&kN-t.v>=100)f.push(`On average you have eaten ${nf(Math.round(kN/10)*10)} kcal a day, ${nf(Math.round((kN-t.v)/10)*10)} kcal over your target.`);
+  if(lN!=null&&lN>=150&&(lP==null||lN-lP>=100))f.push(`You eat about ${nf(Math.round(lN/10)*10)} kcal a day after ${lateH()}${lP!=null&&P.length>=3?` (the week before ${nf(Math.round(lP/10)*10)} kcal)`:''}.`);
+  if(mP!=null&&P.length>=3&&mN-mP>=80)f.push(`Your meals have grown: about ${nf(Math.round(mN/10)*10)} kcal per meal vs ${nf(Math.round(mP/10)*10)} the week before.`);
+  if(sN!=null&&(sN<6.5||(sP!=null&&sP-sN>=0.5)))f.push(`You have slept ${nf(sN,1)} hours on average${sP!=null&&sP-sN>=0.5?` vs ${nf(sP,1)} the week before`:''}. Short nights often bring more hunger.`);
+  if(wP>=30&&wN<wP/2)f.push(`You have trained ${wN} min vs ${wP} min the week before.`);
+  const few=L7.length<5?` You have only logged food on ${L7.length} of 7 days, so the picture is uncertain.`:'';
+  if(!f.length)return `Your food looks like last week and stays within your target. Weight often swings 0.5–1 kg because of fluid, salt and hormones, so look at the trend over 2–3 weeks.${few}`;
+  return f.slice(0,2).join(' ')+few;
+}
 /* anbefalinger */
 function recs(){
   const r=[],L7=logged(range(7)),t=target(),b=baseline(),d0=doseOn(today),taper=d0&&['ned','stop'].includes(d0.phase);
   if(!L7.length)return [];
   const k7=avg(L7,d=>d.kcal),p7=avg(L7,d=>d.protein),pt=protTarget();
   const wNow=lastWeightBefore(today),wThen=lastWeightBefore(addDays(today,-7)),dw=wNow!=null&&wThen!=null?wNow-wThen:null;
-  if(dw!=null&&dw>=0.8)r.push(['bad',`Weight has gone up ${nf(dw,1)} kg in a week`,taper?'This is common during tapering. Keep the portions as in the stable period, and talk to your doctor if it continues.':'Check whether evening eating or bigger portions have crept in.']);
+  if(dw!=null&&dw>=0.8)r.push(['bad',`Weight has gone up ${nf(dw,1)} kg in a week`,(taper?'This is common while tapering; talk to your doctor if it continues. ':'')+weightWhy(L7,t)]);
   if(taper&&b&&k7>b*1.1)r.push(['bad',`${nf((k7/b-1)*100)} % more food than in the stable period`,`${nf(k7)} kcal vs. ${nf(b)} on average. Start the day with protein and plan a snack at 3 pm.`]);
   else if(t&&k7>t.v*1.1&&S().goal!=='styrke')r.push(['warn',`${nf(k7-t.v)} kcal over target on average`,`You are at ${nf(k7)} kcal a day vs ${nf(t.v)}.`]);
   const lateShare=avg(L7,d=>d.kcal?d.lateKcal/d.kcal:0);
@@ -2552,8 +2570,9 @@ $('ciDone').onclick=()=>{const c=D.checkins.find(x=>x.d===today);if(!c)return;c.
   setTimeout(()=>{drawCheckin.keep=false;const el=$('checkin');el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.hidden=true;el.style.opacity='';},500);},6000);};
 /* ===== analyser ===== */
 function drawAnl(){const L=logged(range(56)),cards=[];const open=drawAnl.open||{};
-  const bars=(arr,lab,hi,c)=>{const mx=Math.max(...arr.map(x=>x.v))||1;return `<div class="ac-bars" style="--c:${c}">${arr.map(x=>`<div><i class="${hi(x)?'hi':''}" style="height:${Math.max(8,x.v/mx*56)}px" title="${nf(x.v)} kcal"></i><small>${lab(x)}</small></div>`).join('')}</div>`;};
-  const sg=[['under 6.5 h',d=>d.sleepH<6.5],['6.5–7 h',d=>d.sleepH>=6.5&&d.sleepH<7],['7 h +',d=>d.sleepH>=7]].map(([l,f])=>{const a=L.filter(d=>d.sleepH!=null&&f(d));return a.length>=2?{l,v:avg(a,d=>d.kcal),n:a.length}:null;});
+  /* Søjler: tallet (kcal om dagen) står i søjlen, og højden viser forskellen mellem grupperne (skalaen starter ikke ved 0, så små forskelle kan ses). */
+  const bars=(arr,lab,hi,c)=>{const mx=Math.max(...arr.map(x=>x.v))||1,mn=Math.min(...arr.map(x=>x.v)),base=mn*0.75;return `<div class="ac-bars" style="--c:${c}">${arr.map(x=>`<div><b class="bv">${nf(Math.round(x.v/10)*10)}</b><i class="${hi(x)?'hi':''}" style="height:${Math.round(12+(mx>base?(x.v-base)/(mx-base):1)*48)}px" title="${nf(x.v)} kcal"></i><small>${lab(x)}</small></div>`).join('')}</div><p class="bcap">kcal per day on average</p>`;};
+  const sg=[['sleep under 6½ h',d=>d.sleepH<6.5],['sleep 6½–7 h',d=>d.sleepH>=6.5&&d.sleepH<7],['sleep 7 h +',d=>d.sleepH>=7]].map(([l,f])=>{const a=L.filter(d=>d.sleepH!=null&&f(d));return a.length>=2?{l,v:avg(a,d=>d.kcal),n:a.length}:null;});
   if(sg[0]&&sg[2]){const rel=sg[0].v>sg[2].v*1.05;cards.push({k:'sleep',sub:'Sleep and eating',h:rel?'Short nights → more food':'Sleep doesn\'t affect food',badge:rel?['Connection','b-rel']:['Stable','b-ok'],
     body:bars(sg.filter(Boolean),x=>x.l,x=>rel&&x===sg[0],'var(--tomato)'),more:rel?`After nights under 6.5 hours you eat on average ${nf(Math.round(sg[0].v/10)*10)} kcal. After at least 7 hours of sleep it is ${nf(Math.round(sg[2].v/10)*10)} kcal – ${nf(Math.round((sg[0].v-sg[2].v)/10)*10)} kcal less. Sleep is one of your strongest shortcuts.`:'You eat roughly the same, no matter how long you slept.'});}
   const dd=[0,1,2,3,4,5,6].map(i=>{const a=L.filter(d=>d.sinceDose===i);return a.length>=2?{l:'D'+i,i,v:avg(a,d=>d.kcal)}:null;}).filter(Boolean);

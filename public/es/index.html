@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="1a179bef28"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=3f587663"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="d775fa7fe9"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=3f587663"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -464,7 +464,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ac-h small{display:block;color:var(--mute);font-size:12px}.ac-h b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.25}
 .badge2{font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .b-rel{background:light-dark(#FDECEA,#3A2622);color:light-dark(#C2412D,#FF9B85)}.b-pat{background:light-dark(#E9EDFF,#232A45);color:light-dark(#3D5BD9,#9DB4FF)}.b-ok{background:var(--soft);color:var(--ink)}
-.ac-bars{display:flex;align-items:flex-end;gap:6px;height:72px}
+.ac-bars{display:flex;align-items:flex-end;gap:6px;height:96px}.ac-bars .bv{font-size:12.5px;font-weight:700;color:var(--ink,inherit)}.bcap{margin:4px 0 0;font-size:12px;color:var(--mute);text-align:center}
 .ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .ac-bars i{display:block;width:100%;border-radius:8px;background:light-dark(#D3D5DB,#3A3D45);min-height:6px}
 .ac-bars i.hi{background:var(--c,var(--acc))}
@@ -1647,13 +1647,31 @@ function lastWeightBefore(k){const w=D.weights.filter(w=>w.d<=k).sort((a,b)=>b.d
 function sleepEffect(){const L=logged(range(56)).filter(d=>d.sleepH!=null),a=L.filter(d=>d.sleepH<6.5),b=L.filter(d=>d.sleepH>=7);return a.length>=3&&b.length>=3?{short:avg(a,d=>d.kcal),good:avg(b,d=>d.kcal),na:a.length,nb:b.length}:null;}
 function doseEffect(){const L=logged(range(56)),a=L.filter(d=>d.sinceDose!=null&&d.sinceDose<=2),b=L.filter(d=>d.sinceDose!=null&&d.sinceDose>=4&&d.sinceDose<=6);return a.length>=3&&b.length>=3?{early:avg(a,d=>d.kcal),late:avg(b,d=>d.kcal)}:null;}
 
+
+/* Hvorfor er vægten steget? Sammenlign de sidste 7 dages logninger med ugen før (og med målet), og sig hvad der faktisk har ændret sig. */
+function weightWhy(L7,t){
+  const P=logged(range(7,addDays(today,-7))),f=[];
+  const a=(L,fn)=>L.length?avg(L,fn):null,kN=a(L7,d=>d.kcal),kP=a(P,d=>d.kcal),lN=a(L7,d=>d.lateKcal),lP=a(P,d=>d.lateKcal);
+  const mN=a(L7,d=>d.n?d.kcal/d.n:0),mP=a(P,d=>d.n?d.kcal/d.n:0);
+  const sN=a(L7.filter(d=>d.sleepH!=null),d=>d.sleepH),sP=a(P.filter(d=>d.sleepH!=null),d=>d.sleepH);
+  const wN=range(7).reduce((x,d)=>x+d.woMin,0),wP=range(7,addDays(today,-7)).reduce((x,d)=>x+d.woMin,0);
+  if(kP!=null&&P.length>=3&&kN-kP>=100)f.push(`Has comido unas ${nf(Math.round((kN-kP)/10)*10)} kcal más al día que la semana anterior (${nf(Math.round(kN/10)*10)} frente a ${nf(Math.round(kP/10)*10)} kcal).`);
+  else if(t&&kN-t.v>=100)f.push(`De media has comido ${nf(Math.round(kN/10)*10)} kcal al día, ${nf(Math.round((kN-t.v)/10)*10)} kcal por encima de tu objetivo.`);
+  if(lN!=null&&lN>=150&&(lP==null||lN-lP>=100))f.push(`Comes unas ${nf(Math.round(lN/10)*10)} kcal al día después de las ${lateH()}${lP!=null&&P.length>=3?` (la semana anterior ${nf(Math.round(lP/10)*10)} kcal)`:''}.`);
+  if(mP!=null&&P.length>=3&&mN-mP>=80)f.push(`Tus comidas son más grandes: unas ${nf(Math.round(mN/10)*10)} kcal por comida frente a ${nf(Math.round(mP/10)*10)} la semana anterior.`);
+  if(sN!=null&&(sN<6.5||(sP!=null&&sP-sN>=0.5)))f.push(`Has dormido ${nf(sN,1)} horas de media${sP!=null&&sP-sN>=0.5?` frente a ${nf(sP,1)} la semana anterior`:''}. Las noches cortas suelen dar más hambre.`);
+  if(wP>=30&&wN<wP/2)f.push(`Has entrenado ${wN} min frente a ${wP} min la semana anterior.`);
+  const few=L7.length<5?` Solo has registrado comida ${L7.length} de 7 días, así que la imagen es incierta.`:'';
+  if(!f.length)return `Tu comida es como la semana pasada y está dentro de tu objetivo. El peso suele variar 0,5–1 kg por líquidos, sal y hormonas, así que mira la tendencia en 2–3 semanas.${few}`;
+  return f.slice(0,2).join(' ')+few;
+}
 /* anbefalinger */
 function recs(){
   const r=[],L7=logged(range(7)),t=target(),b=baseline(),d0=doseOn(today),taper=d0&&['ned','stop'].includes(d0.phase);
   if(!L7.length)return [];
   const k7=avg(L7,d=>d.kcal),p7=avg(L7,d=>d.protein),pt=protTarget();
   const wNow=lastWeightBefore(today),wThen=lastWeightBefore(addDays(today,-7)),dw=wNow!=null&&wThen!=null?wNow-wThen:null;
-  if(dw!=null&&dw>=0.8)r.push(['bad',`El peso ha subido ${nf(dw,1)} kg en una semana`,taper?'Es habitual durante la reducción. Mantén las porciones como en el periodo estable y habla con tu médico si continúa.':'Revisa si se han colado comidas nocturnas o porciones más grandes.']);
+  if(dw!=null&&dw>=0.8)r.push(['bad',`El peso ha subido ${nf(dw,1)} kg en una semana`,(taper?'Es habitual durante la reducción; habla con tu médico si continúa. ':'')+weightWhy(L7,t)]);
   if(taper&&b&&k7>b*1.1)r.push(['bad',`${nf((k7/b-1)*100)} % más comida que en el periodo estable`,`${nf(k7)} kcal frente a ${nf(b)} de media. Empieza el día con proteína y planifica un tentempié a las 15 h.`]);
   else if(t&&k7>t.v*1.1&&S().goal!=='styrke')r.push(['warn',`${nf(k7-t.v)} kcal por encima del objetivo de media`,`Estás en ${nf(k7)} kcal al día frente a ${nf(t.v)}.`]);
   const lateShare=avg(L7,d=>d.kcal?d.lateKcal/d.kcal:0);
@@ -2552,8 +2570,9 @@ $('ciDone').onclick=()=>{const c=D.checkins.find(x=>x.d===today);if(!c)return;c.
   setTimeout(()=>{drawCheckin.keep=false;const el=$('checkin');el.style.transition='opacity .5s';el.style.opacity='0';setTimeout(()=>{el.hidden=true;el.style.opacity='';},500);},6000);};
 /* ===== analyser ===== */
 function drawAnl(){const L=logged(range(56)),cards=[];const open=drawAnl.open||{};
-  const bars=(arr,lab,hi,c)=>{const mx=Math.max(...arr.map(x=>x.v))||1;return `<div class="ac-bars" style="--c:${c}">${arr.map(x=>`<div><i class="${hi(x)?'hi':''}" style="height:${Math.max(8,x.v/mx*56)}px" title="${nf(x.v)} kcal"></i><small>${lab(x)}</small></div>`).join('')}</div>`;};
-  const sg=[['menos de 6,5 h',d=>d.sleepH<6.5],['6,5–7 h',d=>d.sleepH>=6.5&&d.sleepH<7],['7 h +',d=>d.sleepH>=7]].map(([l,f])=>{const a=L.filter(d=>d.sleepH!=null&&f(d));return a.length>=2?{l,v:avg(a,d=>d.kcal),n:a.length}:null;});
+  /* Søjler: tallet (kcal om dagen) står i søjlen, og højden viser forskellen mellem grupperne (skalaen starter ikke ved 0, så små forskelle kan ses). */
+  const bars=(arr,lab,hi,c)=>{const mx=Math.max(...arr.map(x=>x.v))||1,mn=Math.min(...arr.map(x=>x.v)),base=mn*0.75;return `<div class="ac-bars" style="--c:${c}">${arr.map(x=>`<div><b class="bv">${nf(Math.round(x.v/10)*10)}</b><i class="${hi(x)?'hi':''}" style="height:${Math.round(12+(mx>base?(x.v-base)/(mx-base):1)*48)}px" title="${nf(x.v)} kcal"></i><small>${lab(x)}</small></div>`).join('')}</div><p class="bcap">kcal al día de media</p>`;};
+  const sg=[['dormir menos de 6½ h',d=>d.sleepH<6.5],['dormir 6½–7 h',d=>d.sleepH>=6.5&&d.sleepH<7],['dormir 7 h o más',d=>d.sleepH>=7]].map(([l,f])=>{const a=L.filter(d=>d.sleepH!=null&&f(d));return a.length>=2?{l,v:avg(a,d=>d.kcal),n:a.length}:null;});
   if(sg[0]&&sg[2]){const rel=sg[0].v>sg[2].v*1.05;cards.push({k:'sleep',sub:'Sueño y alimentación',h:rel?'Noches cortas → más comida':'El sueño no afecta a la comida',badge:rel?['Conexión','b-rel']:['Estable','b-ok'],
     body:bars(sg.filter(Boolean),x=>x.l,x=>rel&&x===sg[0],'var(--tomato)'),more:rel?`Tras noches de menos de 6,5 horas comes de media ${nf(Math.round(sg[0].v/10)*10)} kcal. Tras al menos 7 horas de sueño son ${nf(Math.round(sg[2].v/10)*10)} kcal – ${nf(Math.round((sg[0].v-sg[2].v)/10)*10)} kcal menos. El sueño es uno de tus atajos más potentes.`:'Comes más o menos lo mismo, da igual cuánto hayas dormido.'});}
   const dd=[0,1,2,3,4,5,6].map(i=>{const a=L.filter(d=>d.sinceDose===i);return a.length>=2?{l:'D'+i,i,v:avg(a,d=>d.kcal)}:null;}).filter(Boolean);
