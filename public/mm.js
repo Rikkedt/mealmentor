@@ -16,7 +16,13 @@ function daErr(e){const m=(e&&e.message)||'';let t;
 (function () {
   let sb = null, session = null, sbUrl = '', sbAnon = '';
   const ready = (async () => {
-    const c = await fetch('/api/config').then(r => r.json()); sbUrl = c.url; sbAnon = c.anon;
+    /* Hent opsætningen. Mislykkes det (fx netværket er ikke helt vågent, når skærmen tændes igen), prøver vi igen og bruger ellers den gemte – så login-sessionen altid kan læses fra telefonen. */
+    let c = null;
+    for (let i = 0; i < 3 && !c; i++) { try { const r = await fetch('/api/config', { cache: 'no-store' }); if (r.ok) c = await r.json(); } catch (e) {} if (!c) await new Promise(r => setTimeout(r, 700 * (i + 1))); }
+    if (c && c.url) { try { localStorage.setItem('mm-cfg', JSON.stringify({ url: c.url, anon: c.anon })); } catch (e) {} }
+    else { try { c = JSON.parse(localStorage.getItem('mm-cfg') || 'null'); } catch (e) {} }
+    if (!c || !c.url) throw new Error('config');
+    sbUrl = c.url; sbAnon = c.anon;
     sb = supabase.createClient(c.url, c.anon, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
     session = (await sb.auth.getSession()).data.session;
     try { const L = ['en', 'es'].includes(document.documentElement.lang) ? document.documentElement.lang : 'da'; if (session && (session.user.user_metadata || {}).lang !== L) sb.auth.updateUser({ data: { lang: L } }); } catch (e) {}
@@ -284,7 +290,10 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   const CK = 'mm-sub-until';
   const cachedOk = () => { try { return +localStorage.getItem(CK) > Date.now(); } catch (e) { return false; } };
   const remember = until => { try { if (until) localStorage.setItem(CK, String(until)); else localStorage.removeItem(CK); } catch (e) {} };
-  const cfgP = fetch('/api/config').then(r => r.json()).catch(() => ({}));
+  const cfgP = (async () => {
+    for (let i = 0; i < 3; i++) { try { const r = await fetch('/api/config', { cache: 'no-store' }); if (r.ok) { const c = await r.json(); try { localStorage.setItem('mm-cfg-rc', JSON.stringify(c.rc || {})); } catch (e) {} return c; } } catch (e) {} await new Promise(r => setTimeout(r, 700 * (i + 1))); }
+    try { return { rc: JSON.parse(localStorage.getItem('mm-cfg-rc') || '{}') }; } catch (e) { return {}; }
+  })();
 
   /* ---- udbyder: iPhone/Android via RevenueCat ---- */
   function rcNative(key) {
