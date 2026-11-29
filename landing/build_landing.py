@@ -25,7 +25,7 @@ T = {
         "kicker": "Til dig, der trapper ud af vægttabsmedicin",
         "h1": "Hold fast i det, du har opnået.",
         "lead": "Når du trapper ud af GLP-1, vender appetitten tilbage. Meal Mentor AI hjælper dig med mad og vaner hver dag – ud fra det, du faktisk har spist, sovet og mærket.",
-        "price": "49 kr./md. · Prøv gratis i 7 dage",
+        "price": "Fra 29 kr./md. · Prøv gratis i 7 dage",
         "soon": "Kommer snart",
         "ios_small": "Hent i", "android_small": "Hent på",
         "phone_hello": "God morgen, Anne",
@@ -44,7 +44,8 @@ T = {
         ],
         "oa": "Er du i overgangsalderen? Slå det til i appen, så tager mentoren også højde for hedeture, søvn og cyklus.",
         "price_h": "Ét abonnement med det hele",
-        "price_big": "49 kr.", "price_per": "/md.",
+        "plans": [("Månedlig", "49 kr.", "/md.", "Betal måned for måned"),
+                  ("Årlig", "349 kr.", "/år", "Svarer til 29 kr./md. – spar 40 %")],
         "price_list": ["7 dage gratis, første gang", "AI-scanning af alle dine måltider", "Mentor med madforslag og påmindelser", "Alle træningsprogrammer og lydguider", "Opsig når som helst"],
         "safe": "Meal Mentor AI giver generelle råd om mad og vaner og erstatter ikke din læge. Tal med din læge, før du ændrer eller stopper din medicin.",
         "privacy": "Privatliv", "privacy_href": "/privatliv/",
@@ -78,8 +79,8 @@ T = {
         ],
         "oa": "In menopause? Turn it on in the app, and the mentor also takes hot flushes, sleep and your cycle into account.",
         "price_h": "One subscription with everything",
-        "price_big": "", "price_per": "",
-        "price_list": ["7 days free, the first time", "AI scanning of all your meals", "Mentor with meal ideas and reminders", "All training programmes and audio guides", "Cancel any time"],
+        "plans": [],
+        "price_list": ["Pay monthly or yearly – yearly is the best price", "7 days free, the first time", "AI scanning of all your meals", "Mentor with meal ideas and reminders", "All training programmes and audio guides", "Cancel any time"],
         "safe": "Meal Mentor AI gives general advice about food and habits and does not replace your doctor. Talk to your doctor before changing or stopping your medication.",
         "privacy": "Privacy", "privacy_href": "/en/privacy/",
         "terms": "Terms", "terms_href": "/en/terms/",
@@ -112,8 +113,8 @@ T = {
         ],
         "oa": "¿Estás en la menopausia? Actívalo en la app y el mentor también tendrá en cuenta los sofocos, el sueño y tu ciclo.",
         "price_h": "Una suscripción con todo",
-        "price_big": "", "price_per": "",
-        "price_list": ["7 días gratis, la primera vez", "Escaneo con IA de todas tus comidas", "Mentor con ideas de comidas y recordatorios", "Todos los entrenamientos y audioguías", "Cancela cuando quieras"],
+        "plans": [],
+        "price_list": ["Paga al mes o al año: al año sale más barato", "7 días gratis, la primera vez", "Escaneo con IA de todas tus comidas", "Mentor con ideas de comidas y recordatorios", "Todos los entrenamientos y audioguías", "Cancela cuando quieras"],
         "safe": "Meal Mentor AI da consejos generales sobre alimentación y hábitos y no sustituye a tu médico. Habla con tu médico antes de cambiar o dejar tu medicación.",
         "privacy": "Privacidad", "privacy_href": "/es/privacidad/",
         "terms": "Términos", "terms_href": "/es/terminos/",
@@ -184,9 +185,16 @@ h2{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-1.2px;margin
 .feat.first p{color:light-dark(rgba(255,255,255,.75),rgba(17,17,17,.7))}
 .oa{margin:18px 0 0;font-size:15px;color:var(--mute)}
 section.pricing{padding:24px 0 56px}
-.pcard{background:var(--card);border-radius:28px;padding:32px 28px;box-shadow:var(--sh);max-width:520px}
+.pcard{background:var(--card);border-radius:28px;padding:clamp(18px,5vw,32px);box-shadow:var(--sh);max-width:520px}
+.plans{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.plan{border:2px solid var(--line);border-radius:20px;padding:14px;min-width:0}
+.plan b{font-size:15px}
+.plan span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.plan.best{border-color:var(--acc)}
+.pcard .plan .big{font-size:clamp(24px,7.5vw,32px);letter-spacing:-1px;margin-top:4px;white-space:nowrap}
+@media(max-width:380px){.plans{grid-template-columns:1fr}}
 .pcard .big{font-size:54px;font-weight:800;letter-spacing:-2px}
-.pcard .big small{font-size:18px;color:var(--mute);font-weight:600;letter-spacing:0}
+.pcard .big small{font-size:16px;color:var(--mute);font-weight:600;letter-spacing:0}
 .pcard ul{list-style:none;padding:0;margin:16px 0 24px;display:grid;gap:10px;font-size:16px}
 .pcard li::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:10px;border-radius:50%;background:var(--soft);font-size:12px;font-weight:800}
 .safe{font-size:14px;color:var(--mute);border-left:3px solid var(--tomato);padding:4px 0 4px 14px;max-width:46em;margin:0 0 40px}
@@ -219,8 +227,11 @@ def page(code):
         f'<h3>{e(h)}</h3><p>{e(p)}</p></article>'
         for i, (ic, h, p) in enumerate(t["feats"]))
     plist = "".join(f"<li>{e(x)}</li>" for x in t["price_list"])
-    big = (f'<div class="big">{e(t["price_big"])}<small>{e(t["price_per"])}</small></div>'
-           if t["price_big"] else "")
+    big = "".join(
+        f'<div class="plan{" best" if i == len(t["plans"]) - 1 else ""}"><b>{e(n)}</b>'
+        f'<div class="big">{e(pr)}<small>{e(per)}</small></div><span>{e(note)}</span></div>'
+        for i, (n, pr, per, note) in enumerate(t["plans"]))
+    big = f'<div class="plans">{big}</div>' if big else ""
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
