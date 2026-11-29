@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Meal Mentor AI</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#16171a;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:72px;height:72px;border-radius:18px}h1{font-size:22px;margin:18px 0 8px}p{color:#c9cbd1;margin:0 0 26px;line-height:1.4}
+a.btn{display:inline-block;background:#e8735a;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px 34px;border-radius:999px}</style></head>
+<body><div><img src="/icon-192.png" alt=""><h1 id="h">Du er logget ind</h1><p id="p">Tryk for at gå tilbage til appen.</p><a class="btn" id="go" href="#">Åbn Meal Mentor</a></div>
+<script>
+/* Google-login i Android-appen: Supabase sender hertil med login-oplysningerne i #-delen (som aldrig sendes til serveren).
+   Vi giver dem videre til appen via et Android-intent, fordi Chrome ikke altid åbner appens eget link efter en omdirigering. */
+(function(){
+  var $=function(i){return document.getElementById(i)},h=$('h'),p=$('p'),go=$('go'),L=(navigator.language||'da').toLowerCase(),T=L.indexOf('da')===0?null:L.indexOf('es')===0?['Has iniciado sesión','Pulsa para volver a la app.','Abrir Meal Mentor']:['You are signed in','Tap to go back to the app.','Open Meal Mentor'];
+  if(T){document.documentElement.lang=L.slice(0,2);h.textContent=T[0];p.textContent=T[1];go.textContent=T[2];}
+  var q=location.hash.slice(1)||location.search.slice(1);
+  var url='intent://auth?'+q+'#Intent;scheme=dk.sableandmons.mealmentor;package=dk.sableandmons.mealmentor;end';
+  if(!/Android/i.test(navigator.userAgent))url='dk.sableandmons.mealmentor://auth?'+q;
+  go.href=url;
+  history.replaceState(null,'',location.pathname);
+  setTimeout(function(){location.href=url;},300);
+})();
+</script></body></html>

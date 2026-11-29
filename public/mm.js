@@ -132,7 +132,8 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (g || f) { try { await sb.auth.updateUser({ data: { full_name: [g, f].filter(Boolean).join(' ') } }); } catch (e) {} }
   }
   async function googleNative() {
-    const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: APP_CB, skipBrowserRedirect: true } });
+    // Android: Chrome åbner ikke altid appens eget link efter en omdirigering, så vi går via en lille side, der sender brugeren tilbage til appen.
+    const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: androidNative ? 'https://mealmentorai.com/app-login/' : APP_CB, skipBrowserRedirect: true } });
     if (error || !data || !data.url) throw error || new Error('no url');
     await plug('Browser').open({ url: data.url, presentationStyle: 'popover' });
   }
