@@ -638,7 +638,7 @@ h1.brand .brand-ai{display:inline-grid;place-items:center;height:30px;padding:0 
 
 body.kb .tabs,body.kb #botFab{display:none!important}
 
-#sound.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+#sound.on,#awake.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 
 .lg{margin-top:28px}
 .lg-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;margin-top:10px;color:#fff;cursor:pointer}
@@ -849,6 +849,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <button class="ghost" id="prev" aria-label="Forrige øvelse">Forrige</button>
 <button class="ghost" id="next" aria-label="Næste øvelse">Næste</button>
 <button class="ghost" id="sound" aria-pressed="true">Lyd til</button>
+<button class="ghost" id="awake" type="button" aria-pressed="true">✓ Hold skærmen tændt</button>
 <button class="ghost" id="stopTr" type="button" hidden>Stop træning</button>
 </div>
 <details class="more stepsd"><summary id="stepsH">Øvelserne i programmet</summary><ol class="steps" id="steps"></ol></details>
@@ -1573,9 +1574,9 @@ function start(){
   progFold(true);
   if(run.restart){run.restart=false;drawPlayer();}
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}
-  run.on=true;run.last=performance.now();beep(990,.15);timer=setInterval(tick,200);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);drawPlayer();savePos();setTimeout(showPlayer,60);{const k=run.prog.ex[run.phase==='rest'?run.i+1:run.i];if(k)sayEx(k);}
+  run.on=true;wakeOn();run.last=performance.now();beep(990,.15);timer=setInterval(tick,200);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);drawPlayer();savePos();setTimeout(showPlayer,60);{const k=run.prog.ex[run.phase==='rest'?run.i+1:run.i];if(k)sayEx(k);}
 }
-function pause(){run.on=false;clearInterval(timer);cancelAnimationFrame(raf);if(run.prog&&!run.restart)drawPlayer();if(figVisible())figStart();}
+function pause(){run.on=false;wakeOff();clearInterval(timer);cancelAnimationFrame(raf);if(run.prog&&!run.restart)drawPlayer();if(figVisible())figStart();}
 
 function progFold(on){const sec=document.querySelector('#v-tr .progs');if(!sec)return;sec.classList.toggle('folded',on);$('progH').setAttribute('aria-expanded',!on);$('progCur').textContent=on&&run.prog?run.prog.navn+' · skift':'';}
 $('progH').onclick=()=>{const f=document.querySelector('#v-tr .progs').classList.contains('folded');progFold(!f);};
@@ -1588,6 +1589,13 @@ $('next').onclick=()=>{run.restart=false;if(run.i<run.prog.ex.length-1){run.i++;
 $('prev').onclick=()=>{run.restart=false;if(run.phase==='rest'){run.phase='work';}else if(run.i>0)run.i--;run.left=dur();run.sw=false;run.beeped=null;drawPlayer();};
 const snd=$('sound');const drawSnd=()=>{snd.textContent=run.sound?'🔊 Tale og bip':'🔕 Ingen lyd';snd.setAttribute('aria-pressed',run.sound);snd.classList.toggle('on',run.sound);};
 snd.onclick=()=>{run.sound=!run.sound;store.set('tr-sound',run.sound);drawSnd();};drawSnd();
+/* Hold skærmen tændt under træning (Screen Wake Lock). Slås fra, når træningen pauses eller er færdig. */
+var wakeLock=null,awakeOn=store.get('tr-awake',true);
+async function wakeOn(){if(!awakeOn||!run.on||wakeLock||!('wakeLock' in navigator))return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch(e){wakeLock=null;}}
+function wakeOff(){try{wakeLock&&wakeLock.release();}catch(e){}wakeLock=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run.on)wakeOn();});
+const awk=$('awake');const drawAwake=()=>{awk.textContent=awakeOn?'✓ Hold skærmen tændt':'Skærmen må slukke';awk.setAttribute('aria-pressed',awakeOn);awk.classList.toggle('on',awakeOn);awk.hidden=!('wakeLock' in navigator);};
+awk.onclick=()=>{awakeOn=!awakeOn;store.set('tr-awake',awakeOn);drawAwake();if(awakeOn)wakeOn();else wakeOff();};drawAwake();
 
 const suggest=PROGS[[6,0,1,2,3,4,5][new Date().getDay()]].id;
 function drawCards(){

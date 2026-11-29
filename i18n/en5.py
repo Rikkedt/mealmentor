@@ -235,3 +235,5 @@ X.update({'På arbejde': 'At work', 'Sidder mest': 'Mostly sitting', 'Står og g
 X.update({'om dagen (hvilestofskifte': 'a day (resting metabolism'})
 
 X.update({'kcal om dagen.': 'kcal a day.', 'Gemt som dit dagsmål.': 'Saved as your daily target.'})
+
+X.update({'✓ Hold skærmen tændt':'✓ Keep screen on','Skærmen må slukke':'Screen may turn off'})
