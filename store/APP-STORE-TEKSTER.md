@@ -4,18 +4,13 @@
 Meal Mentor AI
 
 ## Undertitel (maks. 30)
-Din mentor til mad og vægt
+Mad og vaner efter GLP-1
 
 ## Reklametekst (maks. 170)
-Din personlige mentor til mad, vægt og vaner. Lavet til kvinder i overgangsalderen og til dig, der trapper ud af vægttabsmedicin.
+Trapper du ud af vægttabsmedicin? Meal Mentor AI hjælper dig med mad og vaner, når appetitten vender tilbage – så du holder fast i det, du har opnået.
 
 ## Beskrivelse (maks. 4.000)
-Meal Mentor AI er din personlige mentor til mad, vægt og vaner. Du logger din dag på få sekunder, og mentoren giver dig konkrete råd ud fra det, du faktisk har spist, sovet og mærket.
-
-LAVET TIL OVERGANGSALDEREN
-- Log hedeture, blødning, søvn, stress og gener med få tryk
-- Se sammenhænge mellem din krop, din mad og din vægt
-- Få råd, der passer til den fase, du er i
+Meal Mentor AI er din personlige mentor til mad, vægt og vaner – lavet til dig, der trapper ud af vægttabsmedicin. Du logger din dag på få sekunder, og mentoren giver dig konkrete råd ud fra det, du faktisk har spist, sovet og mærket.
 
 STØTTE NÅR DU TRAPPER UD AF VÆGTTABSMEDICIN
 - Hold øje med appetit og vægt, mens du trapper ned
@@ -24,7 +19,7 @@ STØTTE NÅR DU TRAPPER UD AF VÆGTTABSMEDICIN
 
 LOG MADEN HURTIGT
 - Tag et billede af maden, så foreslår appen kalorier og protein
-- Scan stregkoder og deklarationer
+- Fotografér næringsdeklarationen på pakken, så aflæser appen tallene
 - Vælg mad, du har spist før, og justér mængden
 
 DIN MENTOR – NÅR DU HAR BRUG FOR DET
@@ -40,6 +35,11 @@ SE MØNSTRENE
 TRÆNING PÅ 10 MINUTTER
 - Korte programmer med styrke og bevægelse, som du kan tage hjemme
 
+OGSÅ TIL OVERGANGSALDEREN (SLÅ DET TIL, HVIS DU VIL)
+- Log hedeture, blødning, søvn, stress og gener med få tryk
+- Se sammenhænge mellem din krop, din mad og din vægt
+- Få råd, der passer til den fase, du er i
+
 ABONNEMENT
 Fuld adgang kræver et månedligt abonnement. Det fornyes automatisk, indtil du opsiger det i dine Apple-indstillinger senest 24 timer før næste periode.
 
@@ -49,7 +49,7 @@ Vilkår: https://mealmentorai.com/vilkaar
 Privatliv: https://mealmentorai.com/privatliv
 
 ## Nøgleord (maks. 100, komma uden mellemrum)
-kalorier,protein,madscanner,overgangsalder,hedeture,vægttab,madlog,vaner,sult,nedtrapning,menopause
+GLP-1,vægttabsmedicin,nedtrapning,kalorier,protein,madscanner,vægt,madlog,vaner,sult,overgangsalder
 
 ## Support-URL
 https://mealmentorai.com
@@ -61,30 +61,25 @@ https://mealmentorai.com
 2026 Sable & Mons I/S
 
 ## Screenshots (iPhone 6,9", 1320 × 2868)
-1. Din personlige mentor til mad og vægt
-2. Lavet til kvinder i overgangsalderen
-3. Se hvad der får vægten til at stige
-4. Støtte, når du trapper ud af vægttabsmedicin
-5. Spørg din mentor når som helst
-6. Log maden på få sekunder
+1. Støtte, når du trapper ud af vægttabsmedicin
+2. Se hvad der får vægten til at stige
+3. Spørg din mentor når som helst
+4. Log maden på få sekunder
+5. Træning på 10 minutter
+6. Tager også højde for overgangsalderen
 
 ---
 
 # Meal Mentor AI – App Store texts (English, U.K. + U.S.)
 
 ## Subtitle (max 30)
-Mentor for food and weight
+Food & habits after GLP-1
 
 ## Promotional text (max 170)
-Your personal mentor for food, weight and habits. Made for women in menopause and for anyone tapering off weight-loss medication.
+Tapering off weight-loss medication? Meal Mentor AI helps with food and habits as your appetite returns – so you keep the progress you have made.
 
 ## Description
-Meal Mentor AI is your personal mentor for food, weight and habits. Log your day in seconds, and your mentor gives you concrete advice based on what you have actually eaten, how you slept and how you feel.
-
-MADE FOR MENOPAUSE
-- Log hot flushes, bleeding, sleep, stress and symptoms in a few taps
-- See how your body, your food and your weight are connected
-- Get advice that fits the phase you are in
+Meal Mentor AI is your personal mentor for food, weight and habits – made for anyone tapering off weight-loss medication. Log your day in seconds, and your mentor gives you concrete advice based on what you have actually eaten, how you slept and how you feel.
 
 SUPPORT WHILE TAPERING OFF WEIGHT-LOSS MEDICATION
 - Keep an eye on appetite and weight while you taper
@@ -93,7 +88,7 @@ SUPPORT WHILE TAPERING OFF WEIGHT-LOSS MEDICATION
 
 LOG FOOD FAST
 - Take a photo of your meal, and the app suggests calories and protein
-- Scan barcodes and nutrition labels
+- Snap the nutrition label on the pack, and the app reads the numbers
 - Pick food you have had before and adjust the amount
 
 YOUR MENTOR – WHEN YOU NEED IT
@@ -109,6 +104,11 @@ SEE THE PATTERNS
 10-MINUTE WORKOUTS
 - Short strength and movement routines you can do at home
 
+ALSO FOR MENOPAUSE (TURN IT ON IF YOU WANT)
+- Log hot flushes, bleeding, sleep, stress and symptoms in a few taps
+- See how your body, your food and your weight are connected
+- Get advice that fits the phase you are in
+
 SUBSCRIPTION
 Full access requires a monthly subscription. It renews automatically until you cancel it in your Apple settings at least 24 hours before the next period.
 
@@ -118,7 +118,7 @@ Terms: https://mealmentorai.com/vilkaar
 Privacy: https://mealmentorai.com/privatliv
 
 ## Keywords
-calories,protein,food scanner,menopause,hot flushes,weight loss,food log,habits,hunger,tapering,diet
+GLP-1,weight loss medication,tapering,calories,protein,food scanner,food log,habits,hunger,menopause
 
 ## Support URL / Marketing URL
 https://mealmentorai.com/en/
@@ -128,18 +128,13 @@ https://mealmentorai.com/en/
 # Meal Mentor AI – textos para la App Store (español, España + México)
 
 ## Subtítulo (máx. 30)
-Tu mentor de comida y peso
+Comida y hábitos tras GLP-1
 
 ## Texto promocional (máx. 170)
-Tu mentor personal de comida, peso y hábitos. Creado para mujeres en la menopausia y para quien está dejando la medicación para adelgazar.
+¿Estás dejando la medicación para adelgazar? Meal Mentor AI te ayuda con la comida y los hábitos cuando vuelve el apetito, para que mantengas lo logrado.
 
 ## Descripción
-Meal Mentor AI es tu mentor personal de comida, peso y hábitos. Registra tu día en segundos y tu mentor te da consejos concretos según lo que realmente has comido, cómo has dormido y cómo te sientes.
-
-CREADO PARA LA MENOPAUSIA
-- Registra sofocos, sangrado, sueño, estrés y síntomas en pocos toques
-- Descubre cómo se relacionan tu cuerpo, tu comida y tu peso
-- Recibe consejos adaptados a la etapa en la que estás
+Meal Mentor AI es tu mentor personal de comida, peso y hábitos, creado para quien está dejando la medicación para adelgazar. Registra tu día en segundos y tu mentor te da consejos concretos según lo que realmente has comido, cómo has dormido y cómo te sientes.
 
 APOYO AL DEJAR LA MEDICACIÓN PARA ADELGAZAR
 - Vigila el apetito y el peso mientras reduces la medicación
@@ -148,7 +143,7 @@ APOYO AL DEJAR LA MEDICACIÓN PARA ADELGAZAR
 
 REGISTRA LA COMIDA RÁPIDO
 - Haz una foto de tu plato y la app sugiere calorías y proteína
-- Escanea códigos de barras y tablas nutricionales
+- Haz una foto de la tabla nutricional del envase y la app lee los datos
 - Elige comida que ya has comido antes y ajusta la cantidad
 
 TU MENTOR, CUANDO LO NECESITES
@@ -164,6 +159,11 @@ DESCUBRE TUS PATRONES
 ENTRENAMIENTOS DE 10 MINUTOS
 - Programas cortos de fuerza y movimiento para hacer en casa
 
+TAMBIÉN PARA LA MENOPAUSIA (ACTÍVALO SI QUIERES)
+- Registra sofocos, sangrado, sueño, estrés y síntomas en pocos toques
+- Descubre cómo se relacionan tu cuerpo, tu comida y tu peso
+- Recibe consejos adaptados a la etapa en la que estás
+
 SUSCRIPCIÓN
 El acceso completo requiere una suscripción mensual. Se renueva automáticamente hasta que la canceles en los ajustes de Apple, al menos 24 horas antes del siguiente periodo.
 
@@ -173,7 +173,7 @@ Términos: https://mealmentorai.com/vilkaar
 Privacidad: https://mealmentorai.com/privatliv
 
 ## Palabras clave (máx. 100)
-calorías,proteína,escáner comida,menopausia,sofocos,perder peso,diario,hábitos,hambre,dieta,salud
+GLP-1,medicación adelgazar,calorías,proteína,escáner comida,diario,hábitos,hambre,menopausia
 
 ## URL de soporte / marketing
 https://mealmentorai.com/es/

@@ -1011,7 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <ul class="entries" id="entries"></ul><button class="ghost" id="entMore" hidden>Vis flere</button></section>
 
 <section class="pcard"><h2>Mål og krop</h2><form class="form plain" id="fSet">
-<label>Dit mål<select name="goal"><option value="stabil">Holde vægten stabil på GLP-1</option><option value="ned">Trappe ud af GLP-1 uden at tage på</option><option value="tab">Tabe mig</option><option value="styrke">Blive stærkere og mere markeret, men holde vægten</option></select></label>
+<label>Dit mål<select name="goal"><option value="stabil">Holde vægten stabil på GLP-1</option><option value="ned">Holde vægten, mens jeg trapper ud af GLP-1</option><option value="tab">Tabe mig</option><option value="styrke">Blive stærkere og mere markeret, men holde vægten</option></select></label>
 <label>Overgangsalder<select name="oa"><option value="nej">Ikke relevant</option><option value="peri">Måske / perimenopause</option><option value="ja">Ja, er i overgangsalderen</option><option value="efter">Efter overgangsalderen</option></select></label>
 <div class="calc">
 <b>Beregn dit behov</b>
@@ -1045,7 +1045,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="pushbanner" id="pushBanner" hidden role="status"><span class="pb-ic">M</span><div><div class="pb-h"><b>Meal Mentor AI</b><small id="pbTime">nu</small></div><b id="pbTitle"></b><span id="pbBody"></span></div></div>
 
 <section class="pcard"><h2>Abonnement</h2>
-<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">49 kr./md</span><span class="trial">Prøv gratis i 7 dage</span><ul><li>Ubegrænset AI-scanning af mad</li><li>Mentor med madforslag, push og analyser</li><li>Hjælp til nedtrapning af GLP-1</li><li>Alle træningsprogrammer</li></ul><span class="small">Opsig når som helst. Du betaler først efter 7 dage.</span><button class="go" disabled>Kommer i appen</button></div></div></section>
+<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">49 kr./md</span><span class="trial">Prøv gratis i 7 dage</span><ul><li>AI-scanning af alle dine måltider</li><li>Mentor med madforslag, push og analyser</li><li>Støtte til mad og vaner, mens du trapper ud</li><li>Alle træningsprogrammer</li></ul><span class="small">Opsig når som helst. Du betaler først efter 7 dage.</span><button class="go" disabled>Kommer i appen</button></div></div></section>
 
 
 
@@ -1608,7 +1608,7 @@ function drawCards(){
 }
 /* ---------- vejleder ---------- */
 const PH={op:'Optrapning',stabil:'Stabil',ned:'Nedtrapning',stop:'Stoppet'};
-const GOAL={stabil:'holde vægten stabil på GLP-1',ned:'trappe ud af GLP-1 uden at tage på',tab:'tabe sig',styrke:'blive stærkere og mere markeret og holde vægten'};
+const GOAL={stabil:'holde vægten stabil på GLP-1',ned:'holde vægten under og efter nedtrapning af GLP-1',tab:'tabe sig',styrke:'blive stærkere og mere markeret og holde vægten'};
 const QUAL=['','dårligt','uroligt','okay','godt','rigtig godt'];
 const nf=(n,d=0)=>(+n||0).toLocaleString('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mgTxt=mg=>nf(mg,2).replace(/,?0+$/,'');

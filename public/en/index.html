@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="d775fa7fe9"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=3f587663"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="730111d05c"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=3f587663"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1011,7 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <ul class="entries" id="entries"></ul><button class="ghost" id="entMore" hidden>Show more</button></section>
 
 <section class="pcard"><h2>Goals and body</h2><form class="form plain" id="fSet">
-<label>Your goal<select name="goal"><option value="stabil">Keep my weight stable on GLP-1</option><option value="ned">Taper off GLP-1 without regaining weight</option><option value="tab">Lose weight</option><option value="styrke">Get stronger and more toned, but keep the weight</option></select></label>
+<label>Your goal<select name="goal"><option value="stabil">Keep my weight stable on GLP-1</option><option value="ned">Keep my weight while tapering off GLP-1</option><option value="tab">Lose weight</option><option value="styrke">Get stronger and more toned, but keep the weight</option></select></label>
 <label>Menopause<select name="oa"><option value="nej">Not relevant</option><option value="peri">Maybe / perimenopause</option><option value="ja">Yes, I'm in menopause</option><option value="efter">After menopause</option></select></label>
 <div class="calc">
 <b>Calculate your needs</b>
@@ -1045,7 +1045,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="pushbanner" id="pushBanner" hidden role="status"><span class="pb-ic">M</span><div><div class="pb-h"><b>Meal Mentor AI</b><small id="pbTime">now</small></div><b id="pbTitle"></b><span id="pbBody"></span></div></div>
 
 <section class="pcard"><h2>Subscription</h2>
-<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">49 kr/mo</span><span class="trial">Try free for 7 days</span><ul><li>Unlimited AI food scanning</li><li>Mentor with food suggestions, push and analyses</li><li>Help with tapering off GLP-1</li><li>All training programs</li></ul><span class="small">Cancel anytime. You only pay after 7 days.</span><button class="go" disabled>Coming to the app</button></div></div></section>
+<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">49 kr/mo</span><span class="trial">Try free for 7 days</span><ul><li>AI scanning of all your meals</li><li>Mentor with food suggestions, push and analyses</li><li>Support with food and habits while you taper off</li><li>All training programs</li></ul><span class="small">Cancel anytime. You only pay after 7 days.</span><button class="go" disabled>Coming to the app</button></div></div></section>
 
 
 
@@ -1608,7 +1608,7 @@ function drawCards(){
 }
 /* ---------- vejleder ---------- */
 const PH={op:'Titration',stabil:'Stable',ned:'Tapering',stop:'Stopped'};
-const GOAL={stabil:'keep the weight stable on GLP-1',ned:'taper off GLP-1 without regaining weight',tab:'lose weight',styrke:'get stronger and more toned and keep the weight'};
+const GOAL={stabil:'keep the weight stable on GLP-1',ned:'keep weight stable during and after tapering off GLP-1',tab:'lose weight',styrke:'get stronger and more toned and keep the weight'};
 const QUAL=['','poor','restless','okay','good','really good'];
 const nf=(n,d=0)=>(+n||0).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mgTxt=mg=>nf(mg,2).replace(/,?0+$/,'');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="d775fa7fe9"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=3f587663"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="730111d05c"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=3f587663"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1011,7 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <ul class="entries" id="entries"></ul><button class="ghost" id="entMore" hidden>Ver más</button></section>
 
 <section class="pcard"><h2>Objetivos y cuerpo</h2><form class="form plain" id="fSet">
-<label>Tu objetivo<select name="goal"><option value="stabil">Mantener el peso estable con GLP-1</option><option value="ned">Dejar el GLP-1 sin recuperar peso</option><option value="tab">Perder peso</option><option value="styrke">Ponerme más fuerte y tonificada, pero mantener el peso</option></select></label>
+<label>Tu objetivo<select name="goal"><option value="stabil">Mantener el peso estable con GLP-1</option><option value="ned">Mantener mi peso mientras dejo el GLP-1</option><option value="tab">Perder peso</option><option value="styrke">Ponerme más fuerte y tonificada, pero mantener el peso</option></select></label>
 <label>Menopausia<select name="oa"><option value="nej">No aplica</option><option value="peri">Quizá / perimenopausia</option><option value="ja">Sí, estoy en la menopausia</option><option value="efter">Después de la menopausia</option></select></label>
 <div class="calc">
 <b>Calcula tus necesidades</b>
@@ -1045,7 +1045,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="pushbanner" id="pushBanner" hidden role="status"><span class="pb-ic">M</span><div><div class="pb-h"><b>Meal Mentor AI</b><small id="pbTime">ahora</small></div><b id="pbTitle"></b><span id="pbBody"></span></div></div>
 
 <section class="pcard"><h2>Suscripción</h2>
-<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">8 USD/mes</span><span class="trial">Prueba gratis 7 días</span><ul><li>Escaneo de comida con IA ilimitado</li><li>Mentor con sugerencias de comida, avisos y análisis</li><li>Ayuda para dejar el GLP-1</li><li>Todos los programas de entrenamiento</li></ul><span class="small">Cancela cuando quieras. Solo pagas después de 7 días.</span><button class="go" disabled>Llega a la app</button></div></div></section>
+<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">8 USD/mes</span><span class="trial">Prueba gratis 7 días</span><ul><li>Escaneo con IA de todas tus comidas</li><li>Mentor con sugerencias de comida, avisos y análisis</li><li>Apoyo con la comida y los hábitos mientras dejas la medicación</li><li>Todos los programas de entrenamiento</li></ul><span class="small">Cancela cuando quieras. Solo pagas después de 7 días.</span><button class="go" disabled>Llega a la app</button></div></div></section>
 
 
 
@@ -1608,7 +1608,7 @@ function drawCards(){
 }
 /* ---------- vejleder ---------- */
 const PH={op:'Aumento de dosis',stabil:'Estable',ned:'Reducción',stop:'Detenido'};
-const GOAL={stabil:'mantener el peso estable con GLP-1',ned:'dejar el GLP-1 sin recuperar peso',tab:'perder peso',styrke:'ponerme más fuerte y tonificada y mantener el peso'};
+const GOAL={stabil:'mantener el peso estable con GLP-1',ned:'mantener el peso durante y después de dejar el GLP-1',tab:'perder peso',styrke:'ponerme más fuerte y tonificada y mantener el peso'};
 const QUAL=['','mal','inquieta','regular','bien','muy bien'];
 const nf=(n,d=0)=>(+n||0).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mgTxt=mg=>nf(mg,2).replace(/,?0+$/,'');

@@ -2,7 +2,7 @@
   "name": "mealmentor",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "single-page-application" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/", "/index.html", "/en", "/en/", "/en/index.html", "/es", "/es/", "/es/index.html"], "not_found_handling": "single-page-application" },
   "observability": { "enabled": true },
   // Eget domæne (DNS ligger i Cloudflare). workers.dev virker stadig.
   "routes": [
