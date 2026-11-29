@@ -288,7 +288,9 @@ function daErr(e){const m=(e&&e.message)||'';let t;
 
   /* ---- udbyder: iPhone/Android via RevenueCat ---- */
   function rcNative(key) {
-    const P = cap.registerPlugin('Purchases');
+    /* Appen henter siden fra serveren, så pluginet findes kun som window.Capacitor.Plugins.Purchases (registerPlugin findes ikke her). */
+    const P = (cap.Plugins && cap.Plugins.Purchases) || (cap.registerPlugin && cap.registerPlugin('Purchases'));
+    if (!P) throw new Error('Purchases plugin missing');
     let ready = null, pkg = null, info = null;
     const init = () => ready || (ready = (async () => {
       const u = window.mmAuth.user();
@@ -309,7 +311,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
           const o = await P.getOfferings(), off = o.current || (o.all && o.all.default);
           pkg = off && (off.availablePackages || []).find(x => x.packageType === 'MONTHLY') || (off && (off.availablePackages || [])[0]) || null;
         } catch (e) { pkg = null; }
-        return pkg && { price: pkg.product.priceString, trial: !!pkg.product.introPrice };
+        return pkg && { price: pkg.product.priceString, trial: !!(pkg.product.introPrice || (pkg.product.defaultOption && pkg.product.defaultOption.freePhase)) };
       },
       async buy() { await init(); const r = await P.purchasePackage({ aPackage: pkg }); return read(r.customerInfo); },
       async restore() { await init(); return read((await P.restorePurchases()).customerInfo); },
@@ -359,7 +361,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
 
   /* ---- udbyder: ældre iPhone-builds (Apple direkte) ---- */
   function appleLegacy() {
-    const P = (cap.Plugins && cap.Plugins.NativePurchases) || cap.registerPlugin('NativePurchases');
+    const P = (cap.Plugins && cap.Plugins.NativePurchases) || (cap.registerPlugin && cap.registerPlugin('NativePurchases'));
     let product = null;
     return {
       store: 'apple',
