@@ -36,11 +36,39 @@ def store(url, svg, small, name):
 
 STORES = '<div class="stores">' + store(IOS_URL, APPLE_SVG, "Hent i", "App Store") + \
          store(ANDROID_URL, PLAY_SVG, "Hent på", "Google Play") + '</div>'
-PRICE = """<section aria-labelledby="pris"><h2 id="pris">Ét abonnement med det hele</h2><div class="pcard">
-<div class="plans"><div class="plan"><b>Månedlig</b><div class="big">49 kr.<small>/md.</small></div><span>Betal måned for måned</span></div>
-<div class="plan best"><b>Årlig</b><div class="big">349 kr.<small>/år</small></div><span>Svarer til 29 kr./md. – spar 40 %</span></div></div>
-<ul><li>7 dage gratis, første gang</li><li>AI-scanning af alle dine måltider</li><li>Mentor med madforslag og påmindelser</li><li>Alle træningsprogrammer og lydguider</li><li>Opsig når som helst</li></ul>
-""" + STORES + "</div></section>"
+PRICE = """<section class="pricing" id="pris" aria-labelledby="pris-h"><h2 id="pris-h">Ét abonnement med det hele</h2>
+<p>Prøv alt gratis i 7 dage første gang. Derefter betaler du måned for måned eller for et år ad gangen, og du kan opsige når som helst.</p>
+<div class="plans"><div class="plan"><b>Månedlig</b><div class="big">49 kr.<small> /md.</small></div><span>Betal måned for måned</span></div>
+<div class="plan best"><b>Årlig</b><div class="big">349 kr.<small> /år</small></div><span>Svarer til 29 kr. om måneden, spar 40&nbsp;%</span></div></div>
+<ul><li>AI-scanning af alle dine måltider</li><li>Mentor med madforslag og påmindelser</li><li>Alle træningsprogrammer og lydguider</li><li>Mønstre i mad, sult, søvn og vægt</li></ul>
+""" + STORES + "</section>"
+
+# Dagsbåndet: en eksempeldag i appen (samme tal som skærmbillederne)
+H0, H1 = 5, 24
+
+
+def _x(hhmm):
+    h, m = map(int, hhmm.split(":"))
+    return round((h + m / 60 - H0) / (H1 - H0) * 100, 2)
+
+
+def _ev(t, color, label, sub=""):
+    sub = f" <em>{sub}</em>" if sub else ""
+    return f'<span class="ev" style="left:{_x(t)}%;--c:var(--{color})"><i></i>{label}{sub}</span>'
+
+
+DAY = f"""<figure class="day" role="img" aria-label="Eksempel på en dag i Meal Mentor AI: morgenmad kl. 8, frokost kl. 12.30, sult kl. 15.10, træning kl. 17, aftensmad kl. 18.30 og søvn fra 22.50 til 06.40">
+<div class="day-head"><b>En dag i appen</b><span>Det, du logger, og det mentoren ser</span></div>
+<div class="day-scroll"><div class="day-grid">
+<span class="lab">Mad</span><div class="lane">{_ev("08:00","kcal","Havregrød","330 kcal")}{_ev("12:30","kcal","Rugbrød med laks","420 kcal")}{_ev("18:30","kcal","Laks og broccoli","520 kcal")}</div>
+<span class="lab">Sult</span><div class="lane">{_ev("15:10","prot","Sulten","træt")}</div>
+<span class="lab">Træning</span><div class="lane">{_ev("17:00","fat","Styrke","10 min")}</div>
+<span class="lab">Søvn</span><div class="lane"><span class="band" style="left:0;width:{_x("06:40")}%;--c:var(--sleep)"></span><span class="band" style="left:{_x("22:50")}%;right:0;--c:var(--sleep)"></span>{_ev("08:20","carb","Søvn","7 t 50 m")}</div>
+<span class="hours">{"".join(f'<span style="left:{_x(f"{h:02d}:00")}%">{h:02d}</span>' for h in (6, 9, 12, 15, 18, 21))}</span>
+</div></div>
+<ol class="day-list">{"".join(f'<li style="--c:var(--{c})"><time>{t}</time><i></i><b>{n}</b> <em>{x}</em></li>' for t, c, n, x in [("08.00","kcal","Havregrød","330 kcal"),("12.30","kcal","Rugbrød med laks","420 kcal"),("15.10","prot","Sulten","træt"),("17.00","fat","Styrke","10 min"),("18.30","kcal","Laks og broccoli","520 kcal"),("22.50","carb","Søvn","7 t 50 m")])}</ol>
+<p class="day-note">Mentoren: Du bliver tit sulten ved 15-tiden. Spis 30 g protein til frokost, så holder du bedre til aftensmaden.</p>
+</figure>"""
 
 PAGES = {
     "/glp-1-app/": dict(
@@ -116,10 +144,10 @@ def build(path, p):
                  {"@type": "ListItem", "position": 1, "name": "Meal Mentor AI", "item": SITE + "/"},
                  {"@type": "ListItem", "position": 2, "name": p["nav"], "item": url}]}]
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
-    steps = "".join(f'<div class="card"><h3>{e(h)}</h3><p>{e(t)}</p></div>' for h, t in p["steps"])
-    feats = "".join(f'<article class="card feat{" first" if i == 0 else ""}"><div class="ic" aria-hidden="true">{ic}</div>'
-                    f'<h3>{e(h)}</h3><p>{e(t)}</p></article>' for i, (ic, h, t) in enumerate(p["feats"]))
-    others = "".join(f'<a class="card" href="{op}"><h3>{e(o["kicker"])}</h3><p>{e(o["h1"])}</p></a>'
+    steps = "".join(f'<div><h3>{e(h)}</h3><p>{e(t)}</p></div>' for h, t in p["steps"])
+    feats = "".join(f'<article><span class="ic" aria-hidden="true">{ic}</span><h3>{e(h)}</h3><p>{e(t)}</p></article>'
+                    for ic, h, t in p["feats"])
+    others = "".join(f'<a href="{op}"><h3>{e(o["kicker"])}</h3><p>{e(o["h1"])}</p></a>'
                      for op, o in PAGES.items() if op != path)
     nav = NAV
     page = f"""<!doctype html>
@@ -133,10 +161,10 @@ def build(path, p):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Meal Mentor AI"><meta property="og:locale" content="da_DK">
 <meta property="og:title" content="{e(p['title'])}"><meta property="og:description" content="{e(p['desc'])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F1F1F4">
+<meta name="theme-color" content="#F3F4F7">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/sales.css">
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -148,22 +176,23 @@ def build(path, p):
 </header>
 <main>
 <section class="hero">
- <span class="kicker">{e(p['kicker'])}</span>
+ <p class="kicker">{e(p['kicker'])}</p>
  <h1>{e(p['h1'])}</h1>
  <p class="lead">{e(p['lead'])}</p>
  {STORES}
- <p class="price">Fra 29 kr./md. · Prøv gratis i 7 dage</p>
+ <p class="price">Fra 29 kr. om måneden. Prøv gratis i 7 dage.</p>
 </section>
-<section aria-label="Sådan virker det"><h2>Sådan virker det</h2><div class="grid three steps">{steps}</div>
-<p style="margin-top:16px"><a href="/funktioner/">Se alle funktioner i appen →</a></p></section>
-<section aria-label="Det får du"><h2>Det får du</h2><div class="grid">{feats}</div></section>
+{DAY}
+<section aria-labelledby="s-h"><h2 id="s-h">Sådan virker det</h2><div class="steps">{steps}</div>
+<p style="margin-top:22px"><a href="/funktioner/">Se alle funktioner i appen</a></p></section>
+<section aria-labelledby="f-h"><h2 id="f-h">Det får du</h2><div class="feats">{feats}</div></section>
 {PRICE}
-<section aria-label="Spørgsmål og svar"><h2>Spørgsmål og svar</h2>{faq_html}</section>
+<section aria-labelledby="q-h"><h2 id="q-h">Spørgsmål og svar</h2><div class="faq">{faq_html}</div></section>
 <p class="safe">Meal Mentor AI giver generelle råd om mad og vaner og erstatter ikke din læge. Tal med din læge, før du ændrer eller stopper din medicin.</p>
-<section aria-label="Andre måder at bruge appen på"><h2>Bruger du den til noget andet?</h2><div class="others">{others}</div></section>
+<section aria-labelledby="o-h"><h2 id="o-h">Bruger du den til noget andet?</h2><div class="others">{others}</div></section>
 </main>
 <footer>
- <span>© 2026 Sable &amp; Mons I/S · CVR 46888499 · <a href="mailto:{EMAIL}">{EMAIL}</a></span>
+ <span>© 2026 Sable &amp; Mons I/S, CVR 46888499, <a href="mailto:{EMAIL}">{EMAIL}</a></span>
  <nav><a href="/">Forside</a><a href="/funktioner/">Funktioner</a><a href="/privatliv/">Privatliv</a><a href="/vilkaar/">Vilkår</a></nav>
  <span>Dine data gemmes i EU. Vi sælger dem aldrig og bruger dem ikke til reklame.</span>
 </footer>

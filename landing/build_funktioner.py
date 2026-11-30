@@ -16,10 +16,10 @@ URL = SITE + PATH
 TITLE = "Meal Mentor AI: alle funktioner – sådan virker appen"
 DESC = ("Se alle funktioner i Meal Mentor AI: log maden med et billede, en AI-mentor, sult-log, mønstre, "
         "træning på 10 minutter og GLP-1-log. Fra 29 kr./md.")
-IMG = '<figure class="fx-img"><img src="/img/app/{f}.webp" width="540" height="1169" loading="{load}" alt="{alt}"><figcaption>{cap}</figcaption></figure>'
+IMG = '<figure class="phone"><div class="frame"><img src="/img/app/{f}.webp" width="540" height="1169" loading="{load}" alt="{alt}"></div><figcaption>{cap}</figcaption></figure>'
 
 SECTIONS = [
-    dict(id="mentor", tag="Mentor", img="mentor", load="eager",
+    dict(id="mentor", col="ink", tag="Mentor", img="mentor", load="eager",
          h2="Din AI-mentor: råd ud fra din egen dag",
          alt="Meal Mentor AI's forside med kalorier og protein tilbage i dag og forslag til næste måltid",
          cap="Mentor-fanen: hvad du har tilbage i dag, og hvad du kan spise næste gang.",
@@ -27,7 +27,7 @@ SECTIONS = [
          li=["Kalorier og protein tilbage i dag, med dit eget mål", "Forslag til næste måltid – tryk for at bytte det til noget andet",
              "Spørg mentoren om alt fra aftensmad til sult om aftenen", "En kort besked hver dag med det vigtigste",
              "Aftens-check-in: hvordan gik dagen?"]),
-    dict(id="scan", tag="Scan", img="scan", load="lazy",
+    dict(id="scan", col="kcal", tag="Scan", img="scan", load="lazy",
          h2="Log maden med et billede",
          alt="Scan-fanen i Meal Mentor AI, hvor du tager et billede af tallerkenen, pakken eller skriver selv",
          cap="Scan-fanen: tallerken, pakke eller skriv selv.",
@@ -35,21 +35,21 @@ SECTIONS = [
          li=["Tallerken: tag et billede af maden", "Pakke: fotografér næringsdeklarationen, så aflæser appen tallene",
              "Skriv selv: beskriv maden med ord", "Vælg mad, du har spist før, og justér bare mængden",
              "Ret og slet måltider bagefter"]),
-    dict(id="sult", tag="Sult", img="sult", load="lazy",
+    dict(id="sult", col="prot", tag="Sult", img="sult", load="lazy",
          h2="Forstå din sult",
          alt="Sult-log i Meal Mentor AI med valg af lidt sulten, sulten eller meget sulten og mulige årsager",
          cap="Log sult med ét tryk – og hvad du tror, den skyldes.",
          p="Ikke al sult er sult. Tryk på \"Sulten?\" og vælg, hvor sulten du er, og hvad du tror, det skyldes. Mentoren ser sammenhængen med din søvn, træning, gårsdagens måltider og tiden siden sidste måltid.",
          li=["Lidt sulten, sulten eller meget sulten", "Årsager: rigtig sult, træt, stress, kedsomhed, trøst eller tørst",
              "Spørg mentoren, hvad du kan gøre lige nu", "Især nyttigt, når appetitten vender tilbage efter vægttabsmedicin"]),
-    dict(id="indsigt", tag="Indsigt", img="indsigt", load="lazy",
+    dict(id="indsigt", col="carb", tag="Indsigt", img="indsigt", load="lazy",
          h2="Se mønstrene i din mad, søvn og vægt",
          alt="Indsigt-fanen i Meal Mentor AI med gennemsnit for kalorier, protein og søvn de seneste 7 dage",
          cap="Indsigt-fanen: gennemsnit og mønstre fra dine egne data.",
          p="Indsigt viser, hvad appen har lært om dig. Du ser dine gennemsnit for de seneste 7 dage – og efterhånden mønstre i søvn, sult, dosisuge og vægt. Analyserne bliver mere præcise, jo længere du logger.",
          li=["Kalorier, protein og søvn i snit de seneste 7 dage", "Hvad sker der typisk, før vægten stiger?",
              "Hvor mange måltider passer bedst til dig?", "Hvor sikre analyserne er – ærligt, ud fra hvor meget du har logget"]),
-    dict(id="traening", tag="Træning", img="traening", load="lazy",
+    dict(id="traening", col="fat", tag="Træning", img="traening", load="lazy",
          h2="Træning på 10 minutter",
          alt="Træning-fanen i Meal Mentor AI med 10-minutters programmer som overkrop, core, ben, ryg og bedre søvn",
          cap="Træning-fanen: vælg et program og følg figuren.",
@@ -79,15 +79,15 @@ FAQ = [
 
 
 def main():
-    chips = "".join(f'<a href="#{s["id"]}">{e(s["tag"])}</a>' for s in SECTIONS) + \
+    chips = "".join(f'<a href="#{s["id"]}" style="--c:var(--{s["col"]})"><i></i>{e(s["tag"])}</a>' for s in SECTIONS) + \
         "".join(f'<a href="#{i}">{e(h.split(":")[0].split(" –")[0])}</a>' for i, h, _ in EXTRA)
     rows = []
     for n, s in enumerate(SECTIONS):
         lis = "".join(f"<li>{e(x)}</li>" for x in s["li"])
         img = IMG.format(f=s["img"], load=s["load"], alt=e(s["alt"]), cap=e(s["cap"]))
-        rows.append(f'<section class="fx{" flip" if n % 2 else ""}" id="{s["id"]}"><div><span class="tag">{e(s["tag"])}</span>'
+        rows.append(f'<section class="fx{" flip" if n % 2 else ""}" id="{s["id"]}" style="--c:var(--{s["col"]})"><div><span class="tag"><i></i>{e(s["tag"])}</span>'
                     f'<h2>{e(s["h2"])}</h2><p>{e(s["p"])}</p><ul>{lis}</ul></div>{img}</section>')
-    extra = "".join(f'<article class="card" id="{i}"><h3>{e(h)}</h3><p>{e(t)}</p></article>' for i, h, t in EXTRA)
+    extra = "".join(f'<article id="{i}"><h3>{e(h)}</h3><p>{e(t)}</p></article>' for i, h, t in EXTRA)
     faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in FAQ)
     graph = [bs.ORG,
              {"@type": "MobileApplication", "name": "Meal Mentor AI", "operatingSystem": "iOS, Android",
@@ -116,11 +116,11 @@ def main():
 <meta property="og:type" content="website"><meta property="og:site_name" content="Meal Mentor AI"><meta property="og:locale" content="da_DK">
 <meta property="og:title" content="{e(TITLE)}"><meta property="og:description" content="{e(DESC)}">
 <meta property="og:url" content="{URL}"><meta property="og:image" content="{SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F1F1F4">
+<meta name="theme-color" content="#F3F4F7">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="/img/app/mentor.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/sales.css">
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -133,26 +133,27 @@ def main():
 <main>
 <nav class="crumbs" aria-label="Brødkrummer"><a href="/">Meal Mentor AI</a> › <a href="{PATH}">Funktioner</a></nav>
 <section class="hero">
- <span class="kicker">Sådan virker appen</span>
+ <p class="kicker">Sådan virker appen</p>
  <h1>Alle funktioner i Meal Mentor AI</h1>
  <p class="lead">Meal Mentor AI er din mentor til mad, vægt og vaner. Du logger din dag på få sekunder – maden med et billede – og mentoren giver dig råd ud fra det, du faktisk har spist, sovet og mærket. Her er alt, hvad appen kan.</p>
  {bs.STORES}
- <p class="price">Fra 29 kr./md. · Prøv gratis i 7 dage</p>
- <nav class="toc-chips" aria-label="Funktioner">{chips}</nav>
+ <p class="price">Fra 29 kr. om måneden. Prøv gratis i 7 dage.</p>
+ <nav class="toc" aria-label="Funktioner">{chips}</nav>
 </section>
+{bs.DAY}
 {''.join(rows)}
-<section aria-labelledby="mere"><h2 id="mere">Og så er der også</h2><div class="grid">{extra}</div></section>
+<section aria-labelledby="mere"><h2 id="mere">Og så er der også</h2><div class="more">{extra}</div></section>
 <section aria-labelledby="hvem"><h2 id="hvem">Hvem er appen til?</h2><div class="others">
- <a class="card" href="/glp-1-app/"><h3>Trappe ud af vægttabsmedicin</h3><p>Hold fast i det, du har opnået, når appetitten vender tilbage.</p></a>
- <a class="card" href="/kalorie-app/"><h3>Tabe dig eller få overblik</h3><p>Tag et billede af maden, og følg din dag med en mentor.</p></a>
- <a class="card" href="/overgangsalder-app/"><h3>Holde vægten i overgangsalderen</h3><p>Mentoren tager højde for hedeture, søvn og muskler.</p></a>
+ <a href="/glp-1-app/"><h3>Trappe ud af vægttabsmedicin</h3><p>Hold fast i det, du har opnået, når appetitten vender tilbage.</p></a>
+ <a href="/kalorie-app/"><h3>Tabe dig eller få overblik</h3><p>Tag et billede af maden, og følg din dag med en mentor.</p></a>
+ <a href="/overgangsalder-app/"><h3>Holde vægten i overgangsalderen</h3><p>Mentoren tager højde for hedeture, søvn og muskler.</p></a>
 </div></section>
 {bs.PRICE}
-<section aria-label="Spørgsmål og svar"><h2>Spørgsmål og svar</h2>{faq_html}</section>
+<section aria-labelledby="q-h"><h2 id="q-h">Spørgsmål og svar</h2><div class="faq">{faq_html}</div></section>
 <p class="safe">Meal Mentor AI giver generelle råd om mad og vaner og erstatter ikke din læge. Tal med din læge, før du ændrer eller stopper din medicin. Skærmbillederne viser eksempeldata.</p>
 </main>
 <footer>
- <span>© 2026 Sable &amp; Mons I/S · CVR 46888499 · <a href="mailto:{bs.EMAIL}">{bs.EMAIL}</a></span>
+ <span>© 2026 Sable &amp; Mons I/S, CVR 46888499, <a href="mailto:{bs.EMAIL}">{bs.EMAIL}</a></span>
  <nav><a href="/">Forside</a><a href="/glp-1-app/">Efter GLP-1</a><a href="/kalorie-app/">Vægttab</a><a href="/overgangsalder-app/">Overgangsalder</a><a href="/privatliv/">Privatliv</a><a href="/vilkaar/">Vilkår</a></nav>
  <span>Dine data gemmes i EU. Vi sælger dem aldrig og bruger dem ikke til reklame.</span>
 </footer>
