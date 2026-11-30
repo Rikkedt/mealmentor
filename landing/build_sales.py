@@ -57,18 +57,42 @@ def _ev(t, color, label, sub=""):
     return f'<span class="ev" style="left:{_x(t)}%;--c:var(--{color})"><i></i>{label}{sub}</span>'
 
 
-DAY = f"""<figure class="day" role="img" aria-label="Eksempel på en dag i Meal Mentor AI: morgenmad kl. 8, frokost kl. 12.30, sult kl. 15.10, træning kl. 17, aftensmad kl. 18.30 og søvn fra 22.50 til 06.40">
-<div class="day-head"><b>En dag i appen</b><span>Det, du logger, og det mentoren ser</span></div>
-<div class="day-scroll"><div class="day-grid">
-<span class="lab">Mad</span><div class="lane">{_ev("08:00","kcal","Havregrød","330 kcal")}{_ev("12:30","kcal","Rugbrød med laks","420 kcal")}{_ev("18:30","kcal","Laks og broccoli","520 kcal")}</div>
-<span class="lab">Sult</span><div class="lane">{_ev("15:10","prot","Sulten","træt")}</div>
-<span class="lab">Træning</span><div class="lane">{_ev("17:00","fat","Styrke","10 min")}</div>
-<span class="lab">Søvn</span><div class="lane"><span class="band" style="left:0;width:{_x("06:40")}%;--c:var(--sleep)"></span><span class="band" style="left:{_x("22:50")}%;right:0;--c:var(--sleep)"></span>{_ev("08:20","carb","Søvn","7 t 50 m")}</div>
-<span class="hours">{"".join(f'<span style="left:{_x(f"{h:02d}:00")}%">{h:02d}</span>' for h in (6, 9, 12, 15, 18, 21))}</span>
-</div></div>
-<ol class="day-list">{"".join(f'<li style="--c:var(--{c})"><time>{t}</time><i></i><b>{n}</b> <em>{x}</em></li>' for t, c, n, x in [("08.00","kcal","Havregrød","330 kcal"),("12.30","kcal","Rugbrød med laks","420 kcal"),("15.10","prot","Sulten","træt"),("17.00","fat","Styrke","10 min"),("18.30","kcal","Laks og broccoli","520 kcal"),("22.50","carb","Søvn","7 t 50 m")])}</ol>
-<p class="day-note">Mentoren: Du bliver tit sulten ved 15-tiden. Spis 30 g protein til frokost, så holder du bedre til aftensmaden.</p>
-</figure>"""
+DAY_T = {
+    "da": dict(aria="Eksempel på en dag i Meal Mentor AI: morgenmad kl. 8, frokost kl. 12.30, sult kl. 15.10, træning kl. 17, aftensmad kl. 18.30 og søvn fra 22.50 til 06.40",
+               head="En dag i appen", sub="Det, du logger, og det mentoren ser", lab=["Mad", "Sult", "Træning", "Søvn"],
+               ev=[("Havregrød", "330 kcal"), ("Rugbrød med laks", "420 kcal"), ("Laks og broccoli", "520 kcal"), ("Sulten", "træt"), ("Styrke", "10 min"), ("Søvn", "7 t 50 m")],
+               times=["08.00", "12.30", "18.30", "15.10", "17.00", "22.50"],
+               note="Mentoren: Du bliver tit sulten ved 15-tiden. Spis 30 g protein til frokost, så holder du bedre til aftensmaden."),
+    "en": dict(aria="Example of a day in Meal Mentor AI: breakfast at 8, lunch at 12:30, hunger at 15:10, workout at 17, dinner at 18:30 and sleep from 22:50 to 06:40",
+               head="A day in the app", sub="What you log, and what the mentor sees", lab=["Food", "Hunger", "Workout", "Sleep"],
+               ev=[("Porridge", "330 kcal"), ("Rye bread with salmon", "420 kcal"), ("Salmon and broccoli", "520 kcal"), ("Hungry", "tired"), ("Strength", "10 min"), ("Sleep", "7 h 50 m")],
+               times=["08:00", "12:30", "18:30", "15:10", "17:00", "22:50"],
+               note="Mentor: You often get hungry around 3 pm. Have 30 g of protein at lunch to stay full until dinner."),
+    "es": dict(aria="Ejemplo de un día en Meal Mentor AI: desayuno a las 8, comida a las 12:30, hambre a las 15:10, entrenamiento a las 17, cena a las 18:30 y sueño de 22:50 a 06:40",
+               head="Un día en la app", sub="Lo que registras y lo que ve el mentor", lab=["Comida", "Hambre", "Ejercicio", "Sueño"],
+               ev=[("Avena", "330 kcal"), ("Pan de centeno con salmón", "420 kcal"), ("Salmón y brócoli", "520 kcal"), ("Con hambre", "por cansancio"), ("Fuerza", "10 min"), ("Sueño", "7 h 50 m")],
+               times=["08:00", "12:30", "18:30", "15:10", "17:00", "22:50"],
+               note="Mentor: Sueles tener hambre hacia las 15:00. Toma 30 g de proteína en la comida para aguantar hasta la cena."),
+}
+
+
+def day(lang="da"):
+    d = DAY_T[lang]
+    ev, lab, tm = d["ev"], d["lab"], d["times"]
+    rows = (f'<span class="lab">{lab[0]}</span><div class="lane">{_ev("08:00","kcal",*ev[0])}{_ev("12:30","kcal",*ev[1])}{_ev("18:30","kcal",*ev[2])}</div>'
+            f'<span class="lab">{lab[1]}</span><div class="lane">{_ev("15:10","prot",*ev[3])}</div>'
+            f'<span class="lab">{lab[2]}</span><div class="lane">{_ev("17:00","fat",*ev[4])}</div>'
+            f'<span class="lab">{lab[3]}</span><div class="lane"><span class="band" style="left:0;width:{_x("06:40")}%;--c:var(--sleep)"></span>'
+            f'<span class="band" style="left:{_x("22:50")}%;right:0;--c:var(--sleep)"></span>{_ev("08:20","carb",*ev[5])}</div>')
+    hours = "".join(f'<span style="left:{_x(f"{h:02d}:00")}%">{h:02d}</span>' for h in (6, 9, 12, 15, 18, 21))
+    order = [(tm[0], "kcal", ev[0]), (tm[1], "kcal", ev[1]), (tm[3], "prot", ev[3]), (tm[4], "fat", ev[4]), (tm[2], "kcal", ev[2]), (tm[5], "carb", ev[5])]
+    lst = "".join(f'<li style="--c:var(--{c})"><time>{t}</time><i></i><b>{n}</b> <em>{x}</em></li>' for t, c, (n, x) in order)
+    return (f'<figure class="day" role="img" aria-label="{e(d["aria"])}"><div class="day-head"><b>{d["head"]}</b><span>{d["sub"]}</span></div>'
+            f'<div class="day-scroll"><div class="day-grid">{rows}<span class="hours">{hours}</span></div></div>'
+            f'<ol class="day-list">{lst}</ol><p class="day-note">{e(d["note"])}</p></figure>')
+
+
+DAY = day("da")
 
 PAGES = {
     "/glp-1-app/": dict(

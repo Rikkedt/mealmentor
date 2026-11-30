@@ -10,6 +10,8 @@ Når appen er udgivet: sæt IOS_URL og ANDROID_URL herunder og kør scriptet ige
 import html
 import json
 import pathlib
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 IOS_URL = ""      # fx https://apps.apple.com/dk/app/meal-mentor-ai/id0000000000
 ANDROID_URL = ""  # fx https://play.google.com/store/apps/details?id=dk.sableandmons.mealmentor
@@ -26,7 +28,7 @@ T = {
         "kicker": "Til dig, der trapper ud af vægttabsmedicin",
         "h1": "Hold fast i det, du har opnået.",
         "lead": "Når du trapper ud af GLP-1, vender appetitten tilbage. Meal Mentor AI hjælper dig med mad og vaner hver dag – ud fra det, du faktisk har spist, sovet og mærket.",
-        "price": "Fra 29 kr./md. · Prøv gratis i 7 dage",
+        "price": "Fra 29 kr. om måneden. Prøv gratis i 7 dage.",
         "soon": "Kommer snart",
         "ios_small": "Hent i", "android_small": "Hent på",
         "phone_hello": "God morgen, Anne",
@@ -144,83 +146,7 @@ T = {
 APPLE_SVG = '<svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>'
 PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 2.3c-.2.2-.3.6-.3 1v17.4c0 .4.1.8.3 1l9.7-9.7-9.7-9.7zm10.8 10.8 2.8 2.8-11.4 6.5 8.6-9.3zm3.9-3.9 3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-3.1-3.1 3.1-3.1zM5.8 1.6l11.4 6.5-2.8 2.8-8.6-9.3z"/></svg>'
 
-CSS = """
-:root{color-scheme:light dark;--bg:light-dark(#F1F1F4,#16181C);--g1:light-dark(#FAFAFB,#1C1E23);--g2:light-dark(#E2E3E8,#121317);
---ink:light-dark(#111111,#F2F3F5);--mute:light-dark(#6B6E76,#9BA1AB);--line:light-dark(#E4E5EA,#30333B);--card:light-dark(#FFFFFF,#22252B);
---soft:light-dark(#F1F1F4,#2A2D34);--tomato:#E8735A;--prot:#8E6CF0;--fat:#E0A526;--carb:#5B7CFA;--acc:light-dark(#111111,#F2F3F5);
---sh:0 10px 40px light-dark(rgba(17,17,17,.08),rgba(0,0,0,.4))}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-html{min-height:100%;background:var(--bg) linear-gradient(180deg,var(--g1) 0%,var(--g2) 100%)}
-body{margin:0;font-family:'Inter Tight',system-ui,sans-serif;color:var(--ink);letter-spacing:-.1px;line-height:1.5}
-a{color:inherit}
-.wrap{width:min(1080px,100% - 40px);margin:0 auto}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none}
-.brand img{width:36px;height:36px;border-radius:10px}
-.langs{display:flex;gap:4px;font-size:14px;font-weight:600}
-.langs a{padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--mute)}
-.langs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
-.hero{display:grid;gap:40px;align-items:center;padding:28px 0 56px}
-@media(min-width:880px){.hero{grid-template-columns:1.1fr .9fr;padding:56px 0 80px}}
-.kicker{display:inline-block;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh)}
-h1{font-size:clamp(40px,7vw,68px);line-height:1.02;font-weight:800;letter-spacing:-2px;margin:18px 0 16px;text-wrap:balance}
-.lead{font-size:clamp(17px,2.2vw,20px);color:var(--mute);max-width:34em;margin:0 0 28px}
-.stores{display:flex;flex-wrap:wrap;gap:12px}
-.store{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 20px 0 16px;border-radius:16px;background:var(--acc);color:light-dark(#fff,#111);text-decoration:none;font-weight:800;font-size:19px;line-height:1.1;transition:transform .15s ease}
-.store:hover{transform:translateY(-2px)}
-.store svg{width:26px;height:26px;flex:none}
-.store small{display:block;font-size:11px;font-weight:500;opacity:.75}
-.store.soon{background:var(--card);color:var(--ink);box-shadow:var(--sh);cursor:default}
-.store.soon:hover{transform:none}
-.store.soon small{color:var(--tomato);opacity:1;font-weight:700}
-.price{margin:16px 0 0;font-size:15px;font-weight:600;color:var(--mute)}
-.phone{justify-self:center;width:min(330px,100%);border-radius:44px;padding:12px;background:light-dark(#111,#000);box-shadow:0 30px 80px light-dark(rgba(17,17,17,.25),rgba(0,0,0,.6))}
-.screen{border-radius:34px;padding:22px 16px 18px;background:var(--bg) linear-gradient(180deg,var(--g1),var(--g2));min-height:560px}
-.screen .hi{font-size:24px;font-weight:800;margin:14px 4px 16px;letter-spacing:-.6px}
-.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
-.mentor b{display:flex;align-items:center;gap:8px;font-size:14px}
-.mentor b i{width:22px;height:22px;border-radius:7px;background:var(--acc)}
-.mentor p{margin:8px 0 0;font-size:14px;line-height:1.45}
-.rings{display:flex;justify-content:space-between;gap:8px}
-.ring{flex:1;text-align:center;font-size:11px;color:var(--mute);font-weight:600}
-.ring span{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;font-size:13px;font-weight:800;color:var(--ink);background:conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0);position:relative}
-.ring span::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
-.ring span em{position:relative;font-style:normal}
-.meal{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
-.meal:first-of-type{border-top:0}
-.meal span{color:var(--mute)}
-.mh{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 4px}
-section.feats{padding:24px 0 40px}
-h2{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-1.2px;margin:0 0 24px;line-height:1.08}
-.grid{display:grid;gap:14px}
-@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
-.feat{background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--sh)}
-.feat .ic{font-size:28px}
-.feat h3{font-size:19px;margin:10px 0 6px;letter-spacing:-.3px}
-.feat p{margin:0;color:var(--mute);font-size:15px}
-.feat.first{background:var(--acc);color:light-dark(#fff,#111)}
-.feat.first p{color:light-dark(rgba(255,255,255,.75),rgba(17,17,17,.7))}
-.oa{margin:18px 0 0;font-size:15px;color:var(--mute)}
-section.pricing{padding:24px 0 56px}
-.pcard{background:var(--card);border-radius:28px;padding:clamp(18px,5vw,32px);box-shadow:var(--sh);max-width:520px}
-.plans{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.plan{border:2px solid var(--line);border-radius:20px;padding:14px;min-width:0}
-.plan b{font-size:15px}
-.plan span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
-.plan.best{border-color:var(--acc)}
-.pcard .plan .big{font-size:clamp(24px,7.5vw,32px);letter-spacing:-1px;margin-top:4px;white-space:nowrap}
-@media(max-width:380px){.plans{grid-template-columns:1fr}}
-.pcard .big{font-size:54px;font-weight:800;letter-spacing:-2px}
-.pcard .big small{font-size:16px;color:var(--mute);font-weight:600;letter-spacing:0}
-.pcard ul{list-style:none;padding:0;margin:16px 0 24px;display:grid;gap:10px;font-size:16px}
-.pcard li::before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:10px;border-radius:50%;background:var(--soft);font-size:12px;font-weight:800}
-.safe{font-size:14px;color:var(--mute);border-left:3px solid var(--tomato);padding:4px 0 4px 14px;max-width:46em;margin:0 0 40px}
-footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
-footer nav{display:flex;gap:16px;flex-wrap:wrap}
-a:focus-visible,.store:focus-visible{outline:3px solid var(--tomato);outline-offset:3px;border-radius:12px}
-"""
+# Udseendet ligger i public/sales.css (fælles for forside, salgssider og /funktioner/).
 
 
 def store_button(url, svg, small, name, soon):
@@ -231,26 +157,39 @@ def store_button(url, svg, small, name, soon):
             f'<span><small>{html.escape(soon)}</small>{name}</span></span>')
 
 
+EXTRA = {  # ekstra tekster til det nye design
+    "da": dict(alt="Meal Mentor AI's forside med kalorier og protein tilbage i dag og forslag til næste måltid", img="/img/app/mentor.webp",
+               price_sub="Prøv alt gratis i 7 dage første gang. Derefter betaler du måned for måned eller for et år ad gangen, og du kan opsige når som helst.",
+               nav=[("/glp-1-app/", "Efter GLP-1"), ("/kalorie-app/", "Vægttab"), ("/overgangsalder-app/", "Overgangsalder"), ("/funktioner/", "Funktioner")],
+               cta="Prøv gratis", more="Se alle funktioner i appen", lang_label="Sprog"),
+    "en": dict(alt="Meal Mentor AI home screen with calories and protein left today and a suggestion for the next meal", img="/img/app/mentor-en.webp",
+               price_sub="Try everything free for 7 days the first time. Then pay monthly or yearly, and cancel any time.",
+               nav=[], cta="Try it free", more="", lang_label="Language"),
+    "es": dict(alt="Pantalla de inicio de Meal Mentor AI con las calorías y la proteína restantes y una sugerencia para la próxima comida", img="/img/app/mentor-es.webp",
+               price_sub="Pruébalo todo gratis durante 7 días la primera vez. Después pagas al mes o al año, y puedes cancelar cuando quieras.",
+               nav=[], cta="Pruébalo gratis", more="", lang_label="Idioma"),
+}
+
+
 def page(code):
-    t = T[code]
+    import build_sales as bs
+    t, x = T[code], EXTRA[code]
     e = html.escape
     langs = "".join(
         f'<a href="{T[c]["path"]}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{c.upper()}</a>'
         for c in ("da", "en", "es"))
     alternates = "".join(
         f'<link rel="alternate" hreflang="{c}" href="https://mealmentorai.com{T[c]["path"]}">' for c in ("da", "en", "es"))
-    stores = (store_button(IOS_URL, APPLE_SVG, t["ios_small"], "App Store", t["soon"])
-              + store_button(ANDROID_URL, PLAY_SVG, t["android_small"], "Google Play", t["soon"]))
-    feats = "".join(
-        f'<article class="feat{" first" if i == 0 else ""}"><div class="ic" aria-hidden="true">{ic}</div>'
-        f'<h3>{e(h)}</h3><p>{e(p)}</p></article>'
-        for i, (ic, h, p) in enumerate(t["feats"]))
-    plist = "".join(f"<li>{e(x)}</li>" for x in t["price_list"])
-    big = "".join(
+    alternates += '<link rel="alternate" hreflang="x-default" href="https://mealmentorai.com/">'
+    stores = ('<div class="stores">' + store_button(IOS_URL, APPLE_SVG, t["ios_small"], "App Store", t["soon"])
+              + store_button(ANDROID_URL, PLAY_SVG, t["android_small"], "Google Play", t["soon"]) + '</div>')
+    feats = "".join(f'<article><span class="ic" aria-hidden="true">{ic}</span><h3>{e(h)}</h3><p>{e(p)}</p></article>'
+                    for ic, h, p in t["feats"])
+    plans = "".join(
         f'<div class="plan{" best" if i == len(t["plans"]) - 1 else ""}"><b>{e(n)}</b>'
-        f'<div class="big">{e(pr)}<small>{e(per)}</small></div><span>{e(note)}</span></div>'
+        f'<div class="big">{e(pr)}<small> {e(per)}</small></div><span>{e(note)}</span></div>'
         for i, (n, pr, per, note) in enumerate(t["plans"]))
-    big = f'<div class="plans">{big}</div>' if big else ""
+    plist = "".join(f"<li>{e(i)}</li>" for i in t["price_list"])
     graph = [
         {"@type": "Organization", "@id": "https://mealmentorai.com/#org", "name": "Sable & Mons I/S",
          "url": "https://mealmentorai.com/", "email": "info@mealmentorai.com", "taxID": "46888499"},
@@ -258,7 +197,7 @@ def page(code):
          "inLanguage": t["lang"], "publisher": {"@id": "https://mealmentorai.com/#org"}},
         {"@type": "MobileApplication", "name": "Meal Mentor AI", "operatingSystem": "iOS, Android",
          "applicationCategory": "HealthApplication", "inLanguage": t["lang"], "description": t["desc"],
-         "publisher": {"@id": "https://mealmentorai.com/#org"},
+         "screenshot": "https://mealmentorai.com" + x["img"], "publisher": {"@id": "https://mealmentorai.com/#org"},
          "offers": [{"@type": "Offer", "price": "49", "priceCurrency": "DKK"},
                     {"@type": "Offer", "price": "349", "priceCurrency": "DKK"}]},
     ]
@@ -270,17 +209,15 @@ def page(code):
     also_p = (f'<p class="oa">{e(t["also"][0])} <a href="{t["also"][1]}">{e(t["also"][2])}</a></p>' if t.get("also") else "")
     guides = ""
     if t.get("guides"):
-        cards = "".join(f'<a class="feat" href="{u}" style="text-decoration:none"><h3>{e(h)}</h3><p>{e(d)}</p></a>'
-                        for u, h, d in t["guides"])
-        guides = (f'<section class="feats" aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2>'
-                  f'<div class="grid">{cards}</div><p class="oa"><a href="/funktioner/">Se alle funktioner i appen →</a></p></section>')
+        cards = "".join(f'<a href="{u}"><h3>{e(h)}</h3><p>{e(d)}</p></a>' for u, h, d in t["guides"])
+        guides = (f'<section aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2><div class="others">{cards}</div>'
+                  f'<p style="margin-top:22px"><a href="/funktioner/">{e(x["more"])}</a></p></section>')
     faq = ""
     if t.get("faq"):
-        qs = "".join(f'<details class="feat" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">{e(q)}</summary>'
-                     f'<p style="margin-top:10px">{e(a)}</p></details>' for q, a in t["faq"])
-        faq = f'<section class="feats" aria-labelledby="f-h"><h2 id="f-h">{e(t["faq_h"])}</h2>{qs}</section>'
-    flinks = "".join(f'<a href="{u}">{e(h)}</a>' for u, h, d in t.get("guides", []))
-    if t.get("guides"): flinks = '<a href="/funktioner/">Funktioner</a>' + flinks
+        qs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
+        faq = f'<section aria-labelledby="q-h"><h2 id="q-h">{e(t["faq_h"])}</h2><div class="faq">{qs}</div></section>'
+    nav = "".join(f'<a class="hide-sm" href="{u}">{e(n)}</a>' for u, n in x["nav"])
+    flinks = ('<a href="/funktioner/">Funktioner</a>' + "".join(f'<a href="{u}">{e(n)}</a>' for u, n in x["nav"][:3])) if x["nav"] else ""
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -290,80 +227,61 @@ def page(code):
 <meta name="description" content="{e(t['desc'])}">
 <link rel="canonical" href="https://mealmentorai.com{t['path']}">
 {alternates}
-<meta property="og:title" content="{e(t['title'])}">
-<meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Meal Mentor AI">
 <meta property="og:url" content="https://mealmentorai.com{t['path']}">
+<meta property="og:title" content="{e(t['title'])}">
+<meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:image" content="https://mealmentorai.com{t.get('og_image', '/icon-512.png')}">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{schema}</script>
-<meta name="theme-color" content="#F1F1F4">
+<meta name="theme-color" content="#F3F4F7">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="{x['img']}" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>{CSS}</style>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sales.css">
+<script type="application/ld+json">{schema}</script>
 <script>/* Login-links med token i adressen hører til appen */
 if(/access_token=|error_description=/.test(location.hash))location.replace('https://mealmentor.rikkedt.workers.dev'+location.pathname+location.hash);</script>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="{t['path']}"><img src="/icon-192.png" alt="" width="36" height="36">Meal Mentor AI</a>
-  <nav class="langs" aria-label="Sprog · Language">{langs}</nav>
+  <a class="brand" href="{t['path']}"><img src="/icon-192.png" alt="" width="34" height="34">Meal Mentor AI</a>
+  <nav class="nav" aria-label="Menu">{nav}<span class="langs" role="group" aria-label="{x['lang_label']}">{langs}</span></nav>
 </header>
-
 <main>
-<section class="hero">
+<section class="hero hero-split">
   <div>
-    <span class="kicker">{e(t['kicker'])}</span>
+    <p class="kicker">{e(t['kicker'])}</p>
     <h1>{e(t['h1'])}</h1>
     <p class="lead">{e(t['lead'])}</p>
-    <div class="stores">{stores}</div>
+    {stores}
     <p class="price">{e(t['price'])}</p>
   </div>
-  <div class="phone" aria-hidden="true">
-    <div class="screen">
-      <div class="hi">{e(t['phone_hello'])}</div>
-      <div class="card mentor"><b><i></i>{e(t['phone_mentor'])}</b><p>{e(t['phone_msg'])}</p></div>
-      <div class="card rings">
-        <div class="ring"><span style="--c:var(--tomato);--p:62"><em>730</em></span>{e(t['phone_kcal'])}</div>
-        <div class="ring"><span style="--c:var(--prot);--p:70"><em>63 g</em></span>Protein</div>
-        <div class="ring"><span style="--c:var(--fat);--p:48"><em>38 g</em></span>{e(t['phone_fat'])}</div>
-      </div>
-      <div class="card">
-        <p class="mh">{e(t['phone_meals'])}</p>
-        <div class="meal">{e(t['phone_m1'])}<span>420 kcal</span></div>
-        <div class="meal">{e(t['phone_m2'])}<span>310 kcal</span></div>
-      </div>
-    </div>
-  </div>
+  <figure class="phone"><div class="frame"><img src="{x['img']}" width="540" height="1169" alt="{e(x['alt'])}" fetchpriority="high"></div></figure>
 </section>
-
-<section class="feats" aria-labelledby="feat-h">
+{bs.day(code)}
+<section aria-labelledby="feat-h">
   <h2 id="feat-h">{e(t['feat_h'])}</h2>
-  <div class="grid">{feats}</div>
+  <div class="feats">{feats}</div>
   <p class="oa">{e(t['oa'])}{oa_link}</p>
   {also_p}
 </section>
-
-<section class="pricing" aria-labelledby="price-h">
-  <h2 id="price-h">{e(t['price_h'])}</h2>
-  <div class="pcard">
-    {big}
-    <ul>{plist}</ul>
-    <div class="stores">{stores}</div>
-  </div>
-</section>
-
 {guides}
+<section class="pricing" id="pris" aria-labelledby="price-h">
+  <h2 id="price-h">{e(t['price_h'])}</h2>
+  <p>{e(x['price_sub'])}</p>
+  <div class="plans">{plans}</div>
+  <ul>{plist}</ul>
+  {stores}
+</section>
 {faq}
 <p class="safe">{e(t['safe'])}</p>
 </main>
-
 <footer>
-  <span>© 2026 Sable &amp; Mons I/S · CVR 46888499 · <a href="mailto:info@mealmentorai.com">info@mealmentorai.com</a></span>
+  <span>© 2026 Sable &amp; Mons I/S, CVR 46888499, <a href="mailto:info@mealmentorai.com">info@mealmentorai.com</a></span>
   <nav>{flinks}<a href="{t['privacy_href']}">{e(t['privacy'])}</a><a href="{t['terms_href']}">{e(t['terms'])}</a></nav>
   <span>{e(t['data'])}</span>
 </footer>
