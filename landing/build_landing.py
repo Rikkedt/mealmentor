@@ -273,13 +273,14 @@ def page(code):
         cards = "".join(f'<a class="feat" href="{u}" style="text-decoration:none"><h3>{e(h)}</h3><p>{e(d)}</p></a>'
                         for u, h, d in t["guides"])
         guides = (f'<section class="feats" aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2>'
-                  f'<div class="grid">{cards}</div></section>')
+                  f'<div class="grid">{cards}</div><p class="oa"><a href="/funktioner/">Se alle funktioner i appen →</a></p></section>')
     faq = ""
     if t.get("faq"):
         qs = "".join(f'<details class="feat" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">{e(q)}</summary>'
                      f'<p style="margin-top:10px">{e(a)}</p></details>' for q, a in t["faq"])
         faq = f'<section class="feats" aria-labelledby="f-h"><h2 id="f-h">{e(t["faq_h"])}</h2>{qs}</section>'
     flinks = "".join(f'<a href="{u}">{e(h)}</a>' for u, h, d in t.get("guides", []))
+    if t.get("guides"): flinks = '<a href="/funktioner/">Funktioner</a>' + flinks
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>

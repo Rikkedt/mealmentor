@@ -97,6 +97,10 @@ PAGES = {
 }
 
 
+NAV = "".join(f'<a class="hide-sm" href="{op}">{e(o["nav"])}</a>' for op, o in PAGES.items()) + \
+      '<a class="hide-sm" href="/funktioner/">Funktioner</a>'
+
+
 def build(path, p):
     url = SITE + path
     faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in p["faq"])
@@ -117,7 +121,7 @@ def build(path, p):
                     f'<h3>{e(h)}</h3><p>{e(t)}</p></article>' for i, (ic, h, t) in enumerate(p["feats"]))
     others = "".join(f'<a class="card" href="{op}"><h3>{e(o["kicker"])}</h3><p>{e(o["h1"])}</p></a>'
                      for op, o in PAGES.items() if op != path)
-    nav = "".join(f'<a class="hide-sm" href="{op}">{e(o["nav"])}</a>' for op, o in PAGES.items())
+    nav = NAV
     page = f"""<!doctype html>
 <html lang="da">
 <head>
@@ -150,7 +154,8 @@ def build(path, p):
  {STORES}
  <p class="price">Fra 29 kr./md. · Prøv gratis i 7 dage</p>
 </section>
-<section aria-label="Sådan virker det"><h2>Sådan virker det</h2><div class="grid three steps">{steps}</div></section>
+<section aria-label="Sådan virker det"><h2>Sådan virker det</h2><div class="grid three steps">{steps}</div>
+<p style="margin-top:16px"><a href="/funktioner/">Se alle funktioner i appen →</a></p></section>
 <section aria-label="Det får du"><h2>Det får du</h2><div class="grid">{feats}</div></section>
 {PRICE}
 <section aria-label="Spørgsmål og svar"><h2>Spørgsmål og svar</h2>{faq_html}</section>
@@ -159,7 +164,7 @@ def build(path, p):
 </main>
 <footer>
  <span>© 2026 Sable &amp; Mons I/S · CVR 46888499 · <a href="mailto:{EMAIL}">{EMAIL}</a></span>
- <nav><a href="/">Forside</a><a href="/privatliv/">Privatliv</a><a href="/vilkaar/">Vilkår</a></nav>
+ <nav><a href="/">Forside</a><a href="/funktioner/">Funktioner</a><a href="/privatliv/">Privatliv</a><a href="/vilkaar/">Vilkår</a></nav>
  <span>Dine data gemmes i EU. Vi sælger dem aldrig og bruger dem ikke til reklame.</span>
 </footer>
 </div>
@@ -182,7 +187,7 @@ for path, p in PAGES.items():
 </main></body></html>
 """, encoding="utf-8")
 (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /app-login/\n\nSitemap: {SITE}/sitemap.xml\n")
-urls = [("/", "1.0")] + [(p, "0.9") for p in PAGES] + [("/en/", "0.6"), ("/es/", "0.6"), ("/privatliv/", "0.2"), ("/vilkaar/", "0.2")]
+urls = [("/", "1.0")] + [(p, "0.9") for p in PAGES] + [("/funktioner/", "0.9")] + [("/en/", "0.6"), ("/es/", "0.6"), ("/privatliv/", "0.2"), ("/vilkaar/", "0.2")]
 (PUB / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-11-30</lastmod><priority>{pr}</priority></url>\n" for u, pr in urls) + "</urlset>\n")
 print("bygget:", list(PAGES))
