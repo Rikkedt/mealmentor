@@ -379,3 +379,68 @@ summary::after,summary:hover{color:var(--violet)}
 .store.soon{box-shadow:0 6px 18px -8px rgba(17,24,39,.3)}
 .phone::before{inset:auto;left:50%;top:46%;width:128%;aspect-ratio:1;transform:translate(-50%,-50%)}
 .feats article:nth-child(5){background:var(--ink)}
+
+/* ===== December 2026: samme udtryk som forsiden (landing.css) =====
+   Schibsted Grotesk, sort tekst, kølig lysegrå, appens datafarver kun som små prikker,
+   "Det får du" som én violet flade, brugsområder som en liste, prisen på hvidt. */
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400 900;
+  src:url(/fonts/schibsted-grotesk-latin-wght-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400 900;
+  src:url(/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--display:'Schibsted Grotesk',system-ui,sans-serif;--text:'Schibsted Grotesk',system-ui,sans-serif;
+  --paper:#F2F3F6;--ink:#000;--ink-2:#2A2C31;--mute:#5E626C;--line:#D6D9E0;
+  --kcal:#E8603F;--prot:#7B57F0;--fat:#E9A30F;--violet:#4B2BD6}
+html,body{background:var(--paper)!important}
+body{font-family:var(--text);font-size:18px;color:var(--ink-2)}
+h1,h2,h3{font-family:var(--display);color:var(--ink)}
+h1{font-weight:800!important;letter-spacing:-.035em!important;line-height:.98!important}
+h2{font-weight:800!important;letter-spacing:-.03em!important}
+h3{font-weight:700!important;letter-spacing:-.01em}
+.kicker{text-transform:none!important;letter-spacing:0!important;font-size:17px!important;font-weight:600!important;color:var(--ink)!important;background:none!important;padding:0!important}
+.btn{background:#000!important;color:#fff!important;border-radius:10px!important}
+.store{background:#000!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
+.store.soon{background:#fff!important;color:#000!important;border:1.5px solid var(--line)!important}
+.store.soon small{color:var(--kcal)!important;opacity:1!important}
+
+/* Det får du: én violet flade */
+.feats{background:var(--violet)!important;border-radius:28px!important;padding:clamp(26px,4vw,48px)!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:30px 48px!important}
+.feats article,.feats article:nth-child(n){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;
+  color:#E6E1FF!important;grid-column:auto!important;min-height:0!important}
+.feats article h3,.feats article:nth-child(n) h3{color:#fff!important;font-size:21px!important;display:flex;align-items:center;gap:12px;margin:0 0 6px!important}
+.feats article h3::before{content:"";width:13px;height:13px;border-radius:50%;flex:none;background:var(--fat);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.feats article:nth-child(4n+1) h3::before{background:var(--kcal)}
+.feats article:nth-child(4n+2) h3::before{background:#B9A6FF}
+.feats article p,.feats article:nth-child(n) p{color:#E6E1FF!important;margin:0 0 0 25px!important}
+.feats .ic{display:none!important}
+@media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Brugsområder som liste */
+.others{display:block!important;border-top:1.5px solid #000!important;margin-top:28px}
+.others a,.others a:nth-child(n){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 32px;align-items:baseline;
+  background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;
+  padding:22px 4px!important;color:var(--ink-2)!important;transform:none!important}
+.others a h3,.others a:nth-child(n) h3{color:#000!important;font-size:clamp(21px,2.4vw,28px)!important;margin:0!important}
+.others a p,.others a:nth-child(n) p{color:var(--mute)!important;margin:0!important}
+.others a:hover h3{text-decoration:underline}
+@media(max-width:700px){.others a,.others a:nth-child(n){grid-template-columns:minmax(0,1fr)}}
+
+/* Pris på hvidt, årsabonnement i sort */
+.pricing{background:#fff!important;color:var(--ink-2)!important;border-radius:28px!important;box-shadow:none!important}
+.pricing::before,.pricing::after{display:none!important}
+.pricing h2{color:#000!important}
+.pricing>p{color:var(--mute)!important}
+.plan{background:#fff!important;border:1.5px solid var(--line)!important;color:var(--ink-2)!important;box-shadow:none!important}
+.plan b,.plan .big{color:#000!important}
+.plan .big small,.plan span{color:var(--mute)!important}
+.plan.best{background:#000!important;border-color:#000!important}
+.plan.best b,.plan.best .big{color:#fff!important}
+.plan.best .big small,.plan.best span{color:#C9C6D6!important}
+.pricing li{color:var(--ink-2)!important}
+.pricing li::before,.pricing li:nth-child(n)::before{background:var(--prot)!important}
+
+/* Spørgsmål */
+.faq{border-top:1.5px solid #000}
+summary{font-weight:700;color:#000}
