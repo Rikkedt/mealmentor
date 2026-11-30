@@ -146,7 +146,7 @@ T = {
 APPLE_SVG = '<svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>'
 PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 2.3c-.2.2-.3.6-.3 1v17.4c0 .4.1.8.3 1l9.7-9.7-9.7-9.7zm10.8 10.8 2.8 2.8-11.4 6.5 8.6-9.3zm3.9-3.9 3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-3.1-3.1 3.1-3.1zM5.8 1.6l11.4 6.5-2.8 2.8-8.6-9.3z"/></svg>'
 
-# Udseendet ligger i public/sales.css (fælles for forside, salgssider og /funktioner/).
+# Forsidens udseende ligger i public/landing.css. Salgssiderne og /funktioner/ bruger public/sales.css.
 
 
 def store_button(url, svg, small, name, soon):
@@ -171,9 +171,95 @@ EXTRA = {  # ekstra tekster til det nye design
 }
 
 
+import math
+
+NEW = {
+    "da": dict(
+        legend=[("kcal", "Måltider"), ("prot", "Sult"), ("fat", "Træning"), ("sleep", "Søvn")],
+        ev=[("Havregrød", "07:30"), ("Sulten", "15:00"), ("Styrke", "17:00"), ("Søvn", "22:45")],
+        day_h="Mentoren læser din dag",
+        day_intro="Du logger mad, sult, træning og søvn. Mentoren ser, hvordan det hænger sammen, og siger det kort.",
+        moments=[
+            ("07:30", "kcal", "Havregrød med skyr, 330 kcal", "God start. Lidt mere protein til frokost holder sulten væk i eftermiddag."),
+            ("15:00", "prot", "Du trykker ”Sulten”", "Du blev også sulten kl. 15 i går. Spis 30 g protein til frokost i morgen, så holder du bedre til aftensmaden."),
+            ("22:45", "sleep", "Søvn, 7 t 50 m", "Efter nætter med under 7 timers søvn har du været mere sulten dagen efter. Godt at du går tidligt i seng."),
+        ],
+        mentor="Mentoren",
+        uses_h="Hvad vil du bruge den til?",
+    ),
+    "en": dict(
+        legend=[("kcal", "Meals"), ("prot", "Hunger"), ("fat", "Training"), ("sleep", "Sleep")],
+        ev=[("Porridge", "7:30"), ("Hungry", "15:00"), ("Strength", "17:00"), ("Sleep", "22:45")],
+        day_h="The mentor reads your day",
+        day_intro="You log food, hunger, training and sleep. The mentor sees how they connect and tells you in a sentence or two.",
+        moments=[
+            ("7:30", "kcal", "Porridge with skyr, 330 kcal", "Good start. A little more protein at lunch keeps hunger away this afternoon."),
+            ("15:00", "prot", "You tap “Hungry”", "You also got hungry at 3 pm yesterday. Have 30 g of protein at lunch tomorrow to stay full until dinner."),
+            ("22:45", "sleep", "Sleep, 7 h 50 m", "After nights with less than 7 hours of sleep, you have been hungrier the next day. Good call going to bed early."),
+        ],
+        mentor="Mentor",
+        uses_h="",
+    ),
+    "es": dict(
+        legend=[("kcal", "Comidas"), ("prot", "Hambre"), ("fat", "Entreno"), ("sleep", "Sueño")],
+        ev=[("Avena", "7:30"), ("Hambre", "15:00"), ("Fuerza", "17:00"), ("Sueño", "22:45")],
+        day_h="El mentor lee tu día",
+        day_intro="Registras comida, hambre, entreno y sueño. El mentor ve cómo se relacionan y te lo dice en pocas palabras.",
+        moments=[
+            ("7:30", "kcal", "Avena con skyr, 330 kcal", "Buen comienzo. Un poco más de proteína en la comida mantiene el hambre a raya por la tarde."),
+            ("15:00", "prot", "Pulsas “Hambre”", "Ayer también tuviste hambre a las 15 h. Toma 30 g de proteína en la comida de mañana para aguantar hasta la cena."),
+            ("22:45", "sleep", "Sueño, 7 h 50 min", "Después de noches con menos de 7 horas de sueño has tenido más hambre al día siguiente. Bien hecho acostarte temprano."),
+        ],
+        mentor="Mentor",
+        uses_h="",
+    ),
+}
+FEAT_C = ["prot", "kcal", "prot", "fat", "fat"]
+COL = {"kcal": "#E8603F", "prot": "#7B57F0", "fat": "#E9A30F", "sleep": "#252A36"}
+
+
+def dial_svg(code):
+    n = NEW[code]
+    C, R = 300, 262
+    def pt(h, r=R):
+        a = math.radians(h / 24 * 360 - 90)
+        return C + r * math.cos(a), C + r * math.sin(a)
+    def arc(h1, h2, col, d):
+        x1, y1 = pt(h1); x2, y2 = pt(h2)
+        span = (h2 - h1) % 24
+        large = 1 if span > 12 else 0
+        return (f'<path class="arc seq" style="--d:{d}s" stroke="{col}" '
+                f'd="M{x1:.1f},{y1:.1f} A{R},{R} 0 {large} 1 {x2:.1f},{y2:.1f}"/>')
+    ticks = ""
+    for h in range(24):
+        x1, y1 = pt(h, R - 28); x2, y2 = pt(h, R - (40 if h % 6 == 0 else 34))
+        ticks += f'<line class="tick{" q" if h % 6 == 0 else ""}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>'
+    labs = ""
+    for h, t in ((0, "24"), (6, "06"), (12, "12"), (18, "18")):
+        x, y = pt(h, R - 60)
+        labs += f'<text class="hl" x="{x:.1f}" y="{y + 5:.1f}" text-anchor="middle">{t}</text>'
+    # søvn 22:45 → 06:45, træning 17:00–17:40
+    body = arc(22.75, 6.75, COL["sleep"], 0.15) + arc(17.0, 17.66, COL["fat"], 0.9)
+    dots = ""
+    for h, col, d in ((7.5, COL["kcal"], .35), (12.25, COL["kcal"], .55), (18.75, COL["kcal"], 1.0)):
+        x, y = pt(h)
+        dots += f'<circle class="seq" style="--d:{d}s" cx="{x:.1f}" cy="{y:.1f}" r="13" fill="{col}" stroke="#fff" stroke-width="4"/>'
+    x, y = pt(15.0)
+    dots += (f'<g class="seq" style="--d:.75s"><circle cx="{x:.1f}" cy="{y:.1f}" r="24" fill="{COL["prot"]}" opacity=".18"/>'
+             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="{COL["prot"]}" stroke="#fff" stroke-width="4"/></g>')
+    # etiketter uden for ringen
+    lab = ""
+    for (name, t), h in zip(n["ev"], (7.5, 15.0, 17.33, 22.75)):
+        x, y = pt(h, R + 34)
+        anchor = "start" if h < 12 else "end"
+        lab += (f'<g class="ev seq" style="--d:{1.1 + h / 40:.2f}s"><text x="{x:.1f}" y="{y + 5:.1f}" text-anchor="{anchor}">{name}'
+                f' <tspan class="t">{t}</tspan></text></g>')
+    return (f'<svg viewBox="0 0 600 600" aria-hidden="true"><circle class="track" cx="{C}" cy="{C}" r="{R}"/>'
+            f'{ticks}{labs}{body}{dots}{lab}</svg>')
+
+
 def page(code):
-    import build_sales as bs
-    t, x = T[code], EXTRA[code]
+    t, x, n = T[code], EXTRA[code], NEW[code]
     e = html.escape
     langs = "".join(
         f'<a href="{T[c]["path"]}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{c.upper()}</a>'
@@ -183,12 +269,20 @@ def page(code):
     alternates += '<link rel="alternate" hreflang="x-default" href="https://mealmentorai.com/">'
     stores = ('<div class="stores">' + store_button(IOS_URL, APPLE_SVG, t["ios_small"], "App Store", t["soon"])
               + store_button(ANDROID_URL, PLAY_SVG, t["android_small"], "Google Play", t["soon"]) + '</div>')
-    feats = "".join(f'<article><span class="ic" aria-hidden="true">{ic}</span><h3>{e(h)}</h3><p>{e(p)}</p></article>'
-                    for ic, h, p in t["feats"])
+    legend = "".join(f'<span><i style="background:{COL[k]}"></i>{e(v)}</span>' for k, v in n["legend"])
+    moments = "".join(
+        f'<li style="--c:{COL[c]}"><time>{e(tm)}</time><p class="what">{e(w)}</p>'
+        f'<blockquote><b>{e(n["mentor"])}</b>{e(q)}</blockquote></li>' for tm, c, w, q in n["moments"])
+    feats = "".join(f'<div><dt><i style="--c:{COL[FEAT_C[i]]}"></i>{e(h)}</dt><dd>{e(p)}</dd></div>'
+                    for i, (_, h, p) in enumerate(t["feats"]))
+    more = f'<p>{e(t["oa"])}' + (f' <a href="{t["oa_link"][0]}">{e(t["oa_link"][1])}</a>' if t.get("oa_link") else "") + '</p>'
+    if t.get("also"):
+        more += f'<p>{e(t["also"][0])} <a href="{t["also"][1]}">{e(t["also"][2])}</a></p>'
     plans = "".join(
-        f'<div class="plan{" best" if i == len(t["plans"]) - 1 else ""}"><b>{e(n)}</b>'
-        f'<div class="big">{e(pr)}<small> {e(per)}</small></div><span>{e(note)}</span></div>'
-        for i, (n, pr, per, note) in enumerate(t["plans"]))
+        f'<div class="plan{" best" if i == len(t["plans"]) - 1 else ""}"><b>{e(nm)}</b>'
+        f'<div class="amt">{e(pr)}<small> {e(per)}</small></div><span>{e(note)}</span></div>'
+        for i, (nm, pr, per, note) in enumerate(t["plans"]))
+    plans = f'<div class="plans">{plans}</div>' if plans else ""
     plist = "".join(f"<li>{e(i)}</li>" for i in t["price_list"])
     graph = [
         {"@type": "Organization", "@id": "https://mealmentorai.com/#org", "name": "Sable & Mons I/S",
@@ -205,19 +299,17 @@ def page(code):
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]})
     schema = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
-    oa_link = (f' <a href="{t["oa_link"][0]}">{e(t["oa_link"][1])}</a>' if t.get("oa_link") else "")
-    also_p = (f'<p class="oa">{e(t["also"][0])} <a href="{t["also"][1]}">{e(t["also"][2])}</a></p>' if t.get("also") else "")
-    guides = ""
+    uses = ""
     if t.get("guides"):
-        cards = "".join(f'<a href="{u}"><h3>{e(h)}</h3><p>{e(d)}</p></a>' for u, h, d in t["guides"])
-        guides = (f'<section aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2><div class="others">{cards}</div>'
-                  f'<p style="margin-top:22px"><a href="/funktioner/">{e(x["more"])}</a></p></section>')
+        rows = "".join(f'<li><a href="{u}"><h3>{e(h)}</h3><p>{e(d)}</p></a></li>' for u, h, d in t["guides"])
+        uses = (f'<section class="sec wrap" aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2><ul class="uses">{rows}</ul>'
+                f'<p class="after"><a href="/funktioner/">{e(x["more"])}</a></p></section>')
     faq = ""
     if t.get("faq"):
         qs = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
-        faq = f'<section aria-labelledby="q-h"><h2 id="q-h">{e(t["faq_h"])}</h2><div class="faq">{qs}</div></section>'
-    nav = "".join(f'<a class="hide-sm" href="{u}">{e(n)}</a>' for u, n in x["nav"])
-    flinks = ('<a href="/funktioner/">Funktioner</a>' + "".join(f'<a href="{u}">{e(n)}</a>' for u, n in x["nav"][:3])) if x["nav"] else ""
+        faq = f'<section class="sec wrap" aria-labelledby="q-h" style="padding-top:0"><h2 id="q-h">{e(t["faq_h"])}</h2><div class="faq">{qs}</div></section>'
+    nav = "".join(f'<a class="hide-sm" href="{u}">{e(nm)}</a>' for u, nm in x["nav"])
+    flinks = ('<a href="/funktioner/">Funktioner</a>' + "".join(f'<a href="{u}">{e(nm)}</a>' for u, nm in x["nav"][:3])) if x["nav"] else ""
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -234,58 +326,65 @@ def page(code):
 <meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:image" content="https://mealmentorai.com{t.get('og_image', '/icon-512.png')}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F3F4F7">
+<meta name="theme-color" content="#F2F3F6">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="{x['img']}" type="image/webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/sales.css">
+<link rel="preload" as="font" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css?v=1">
 <script type="application/ld+json">{schema}</script>
 <script>/* Login-links med token i adressen hører til appen */
 if(/access_token=|error_description=/.test(location.hash))location.replace('https://mealmentor.rikkedt.workers.dev'+location.pathname+location.hash);</script>
 </head>
 <body>
-<div class="wrap">
-<header class="top">
-  <a class="brand" href="{t['path']}"><img src="/icon-192.png" alt="" width="34" height="34">Meal Mentor AI</a>
+<header class="top wrap">
+  <a class="brand" href="{t['path']}"><img src="/icon-192.png" alt="" width="32" height="32">Meal Mentor AI</a>
   <nav class="nav" aria-label="Menu">{nav}<span class="langs" role="group" aria-label="{x['lang_label']}">{langs}</span></nav>
 </header>
 <main>
-<section class="hero hero-split">
+<section class="hero wrap">
   <div>
-    <p class="kicker">{e(t['kicker'])}</p>
     <h1>{e(t['h1'])}</h1>
+    <p class="who">{e(t['kicker'])}.</p>
     <p class="lead">{e(t['lead'])}</p>
     {stores}
     <p class="price">{e(t['price'])}</p>
   </div>
-  <figure class="phone"><div class="frame"><img src="{x['img']}" width="540" height="1169" alt="{e(x['alt'])}" fetchpriority="high"></div></figure>
+  <div>
+    <div class="dial">{dial_svg(code)}<div class="phone"><img src="{x['img']}" width="540" height="1169" alt="{e(x['alt'])}" fetchpriority="high"></div></div>
+    <p class="legend">{legend}</p>
+  </div>
 </section>
-{bs.day(code)}
-<section aria-labelledby="feat-h">
-  <h2 id="feat-h">{e(t['feat_h'])}</h2>
-  <div class="feats">{feats}</div>
-  <p class="oa">{e(t['oa'])}{oa_link}</p>
-  {also_p}
+<section class="day wrap" aria-labelledby="d-h">
+  <h2 id="d-h">{e(n['day_h'])}</h2>
+  <p class="intro">{e(n['day_intro'])}</p>
+  <ol class="moments">{moments}</ol>
 </section>
-{guides}
+<section class="get" aria-labelledby="feat-h">
+  <div class="wrap">
+    <h2 id="feat-h">{e(t['feat_h'])}</h2>
+    <dl>{feats}</dl>
+    <div class="more">{more}</div>
+  </div>
+</section>
+{uses}
+<div class="wrap">
 <section class="pricing" id="pris" aria-labelledby="price-h">
-  <h2 id="price-h">{e(t['price_h'])}</h2>
-  <p>{e(x['price_sub'])}</p>
-  <div class="plans">{plans}</div>
-  <ul>{plist}</ul>
+  <h2 id="price-h" style="font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05">{e(t['price_h'])}</h2>
+  <p class="sub">{e(x['price_sub'])}</p>
+  {plans}
+  <ul class="checks">{plist}</ul>
   {stores}
 </section>
+</div>
 {faq}
-<p class="safe">{e(t['safe'])}</p>
+<div class="wrap"><p class="safe">{e(t['safe'])}</p></div>
 </main>
-<footer>
+<footer class="wrap">
   <span>© 2026 Sable &amp; Mons I/S, CVR 46888499, <a href="mailto:info@mealmentorai.com">info@mealmentorai.com</a></span>
   <nav>{flinks}<a href="{t['privacy_href']}">{e(t['privacy'])}</a><a href="{t['terms_href']}">{e(t['terms'])}</a></nav>
   <span>{e(t['data'])}</span>
 </footer>
-</div>
 </body>
 </html>
 """

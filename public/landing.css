@@ -1,0 +1,145 @@
+/* Meal Mentor AI – forsiden (da/en/es)
+   Idé: "døgnet". Et 24-timers urskive om telefonen viser en dag i appen: søvn, måltider,
+   sult og træning i appens egne datafarver. Den er det eneste, der råber.
+   Resten er stille: kølig lysegrå, hvid, sort tekst og én violet sektion med det, man får. */
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400 900;
+  src:url(/fonts/schibsted-grotesk-latin-wght-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400 900;
+  src:url(/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  color-scheme:light;
+  --paper:#F2F3F6; --white:#FFFFFF; --ink:#000000; --ink-2:#2A2C31; --mute:#5E626C; --line:#D6D9E0;
+  --kcal:#E8603F; --prot:#7B57F0; --fat:#E9A30F; --sleep:#252A36;
+  --violet:#4B2BD6; --violet-ink:#FFFFFF;
+  --f:'Schibsted Grotesk',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;font-family:var(--f);font-size:18px;line-height:1.55;color:var(--ink-2);background:var(--paper)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,.store:focus-visible{outline:3px solid var(--prot);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 40px);margin:0 auto}
+h1,h2,h3{font-family:var(--f);color:var(--ink);margin:0;text-wrap:balance}
+p{margin:0}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:8px}
+.nav{display:flex;align-items:center;gap:22px;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;color:var(--ink-2)}
+.nav a:hover{color:var(--ink);text-decoration:underline}
+.langs{display:flex;gap:2px;margin-left:6px}
+.langs a{padding:6px 8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.langs a[aria-current]{background:var(--ink);color:#fff}
+@media(max-width:860px){.hide-sm{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,620px);gap:40px;align-items:center;padding:24px 0 72px}
+.hero h1{font-size:clamp(46px,7.2vw,92px);line-height:.95;font-weight:800;letter-spacing:-.035em}
+.hero .who{font-size:19px;font-weight:600;color:var(--ink);margin:26px 0 10px}
+.hero .lead{font-size:19px;max-width:34em;color:var(--ink-2)}
+.stores{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.store{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:8px 18px 8px 14px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:17px;line-height:1.1}
+.store svg{width:22px;height:22px;flex:none}
+.store small{display:block;font-size:11px;font-weight:500;opacity:.8}
+.store.soon{background:var(--white);color:var(--ink);border:1.5px solid var(--line)}
+.store.soon small{color:var(--kcal);opacity:1;font-weight:700}
+.hero .price{margin-top:14px;font-size:15px;color:var(--mute)}
+
+/* urskiven */
+.dial{position:relative;aspect-ratio:1;width:calc(100% - 140px);max-width:500px;margin:30px auto}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .phone{position:absolute;left:50%;top:50%;width:35%;transform:translate(-50%,-50%);
+  border-radius:30px;background:#000;padding:6px;box-shadow:0 30px 60px -20px rgba(20,22,40,.35)}
+.dial .phone img{border-radius:25px}
+.dial .track{fill:none;stroke:var(--white);stroke-width:34}
+.dial .tick{stroke:var(--line);stroke-width:2}
+.dial .tick.q{stroke:var(--mute);stroke-width:2.5}
+.dial .hl{font:600 15px var(--f);fill:var(--mute)}
+.dial .arc{fill:none;stroke-linecap:round;stroke-width:34}
+.dial .ev text{font:700 15px var(--f);fill:var(--ink)}
+.dial .ev .t{font-weight:500;fill:var(--mute)}
+.dial .seq{animation:pop .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.dial .seq{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.dial .seq{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:48px}
+  .dial{margin:10px auto;width:100%;max-width:400px}
+  .dial .ev{display:none}
+  .dial .phone{width:40%}
+  .legend{justify-content:center}
+}
+
+/* tre øjeblikke af dagen */
+.day{padding:72px 0;border-top:1px solid var(--line)}
+.day h2,.sec h2{font-size:clamp(32px,4.4vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.03em;max-width:15em}
+.day .intro{margin-top:14px;max-width:36em;color:var(--mute)}
+.moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:44px 0 0;padding:0;list-style:none}
+.moments li{border-top:4px solid var(--c);padding-top:18px}
+.moments time{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1}
+.moments .what{margin-top:8px;font-weight:600;color:var(--ink)}
+.moments blockquote{margin:16px 0 0;padding:0;font-size:17px;color:var(--ink-2)}
+.moments blockquote b{display:block;font-size:13px;font-weight:700;color:var(--prot);margin-bottom:4px}
+@media(max-width:820px){.moments{grid-template-columns:minmax(0,1fr);gap:30px}}
+
+/* det får du */
+.get{background:var(--violet);color:#E6E1FF;padding:80px 0}
+.get h2{color:#fff;font-size:clamp(32px,4.4vw,52px);line-height:1.02;font-weight:800;letter-spacing:-.03em}
+.get dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px;margin:44px 0 0}
+.get dt{color:#fff;font-weight:700;font-size:21px;display:flex;align-items:center;gap:12px}
+.get dt i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.get dd{margin:8px 0 0 26px;max-width:30em}
+.get .more{margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25);display:grid;gap:10px;max-width:46em}
+.get .more a{color:#fff}
+@media(max-width:760px){.get dl{grid-template-columns:minmax(0,1fr)}}
+
+/* sektioner */
+.sec{padding:80px 0}
+.uses{margin:36px 0 0;padding:0;list-style:none;border-top:1.5px solid var(--ink)}
+.uses li{border-bottom:1px solid var(--line)}
+.uses a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 32px;padding:24px 4px;text-decoration:none;align-items:baseline}
+.uses a:hover h3{text-decoration:underline}
+.uses h3{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.02em}
+.uses p{color:var(--mute)}
+.sec .after{margin-top:22px}
+@media(max-width:700px){.uses a{grid-template-columns:minmax(0,1fr)}}
+
+/* pris */
+.pricing{background:var(--white);border-radius:28px;padding:clamp(28px,5vw,56px);margin:0 0 80px}
+.pricing .sub{margin-top:12px;max-width:38em;color:var(--mute)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:32px;max-width:720px}
+.plan{border:1.5px solid var(--line);border-radius:18px;padding:22px 24px}
+.plan b{font-size:15px;color:var(--ink)}
+.plan .amt{font-size:46px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.1;margin-top:6px}
+.plan .amt small{font-size:17px;font-weight:600;color:var(--mute);letter-spacing:0}
+.plan span{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
+.plan.best{background:var(--ink);border-color:var(--ink)}
+.plan.best b,.plan.best .amt{color:#fff}.plan.best .amt small,.plan.best span{color:#C9C6D6}
+.checks{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;max-width:760px}
+.checks li{padding-left:28px;position:relative}
+.checks li::before{content:"";position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:2.5px solid var(--prot);border-bottom:2.5px solid var(--prot);transform:rotate(-45deg)}
+@media(max-width:640px){.plans,.checks{grid-template-columns:minmax(0,1fr)}}
+
+/* spørgsmål */
+.faq{margin-top:28px;border-top:1.5px solid var(--ink);max-width:820px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:19px;color:var(--ink);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq details p{padding:0 0 22px;max-width:40em}
+
+.safe{font-size:15px;color:var(--mute);max-width:46em;padding:0 0 40px}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;display:grid;gap:10px;font-size:14px;color:var(--mute)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--ink-2)}
