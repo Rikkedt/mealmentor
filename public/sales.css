@@ -310,3 +310,72 @@ footer{margin-top:96px}
   radial-gradient(600px 380px at 100% 0%,rgba(142,108,240,.55),transparent 65%),
   radial-gradient(520px 340px at 0% 100%,rgba(232,115,90,.40),transparent 65%),
   radial-gradient(420px 300px at 55% 110%,rgba(91,124,250,.40),transparent 70%),var(--ink)}
+
+/* =====================================================================
+   Mættede farver (ingen pastel). Lidt dybere toner af appens farver,
+   så hvid tekst er let at læse (kontrast ≥ 4.5:1). Gul bruger mørk tekst.
+   ===================================================================== */
+:root{--coral:#C8452A;--violet:#6A45E0;--blue:#3555D9;--gold:#F2B21B}
+/* baggrund: ingen blege vaske – ren og lys, farven kommer fra fladerne */
+body{background:var(--paper)}
+.kicker{color:var(--violet)}
+
+/* fordele: helt farvede kort */
+.feats article{color:#fff}
+.feats article h3{color:#fff}
+.feats article p{color:rgba(255,255,255,.9)}
+.feats article:nth-child(4n+1){background:var(--coral)}
+.feats article:nth-child(4n+2){background:var(--violet)}
+.feats article:nth-child(4n+3){background:var(--blue)}
+.feats article:nth-child(4n+4){background:var(--gold);color:var(--ink)}
+.feats article:nth-child(4n+4) h3{color:var(--ink)}
+.feats article:nth-child(4n+4) p{color:rgba(17,24,39,.82)}
+.feats .ic{background:rgba(255,255,255,.95);box-shadow:none}
+
+/* hvem er den til: farvede kort */
+.others a{color:#fff;box-shadow:none}
+.others a h3{color:#fff}
+.others a p{color:rgba(255,255,255,.9)}
+.others a:nth-child(1){background:var(--coral)}
+.others a:nth-child(2){background:var(--violet)}
+.others a:nth-child(3){background:var(--blue)}
+.others a:hover{box-shadow:0 18px 36px -16px rgba(17,24,39,.5);transform:translateY(-2px)}
+
+/* trin: kraftige tal */
+.steps>div:nth-child(1)::before{color:var(--coral)}
+.steps>div:nth-child(2)::before{color:var(--violet)}
+.steps>div:nth-child(3)::before{color:var(--blue)}
+
+/* funktioner: fyldte mærker og menupunkter */
+.fx{--cc:var(--c)}
+.fx[style*="--kcal"]{--cc:var(--coral)}
+.fx[style*="--prot"]{--cc:var(--violet)}
+.fx[style*="--carb"]{--cc:var(--blue)}
+.fx[style*="--fat"]{--cc:var(--gold)}
+.fx .tag{background:var(--cc);color:#fff}
+.fx[style*="--fat"] .tag{color:var(--ink)}
+.fx[style*="--ink"] .tag{background:var(--ink);color:#fff}
+.fx .tag i{background:#fff}
+.fx[style*="--fat"] .tag i{background:var(--ink)}
+.fx li::before{background:var(--cc)}
+.toc a{background:#fff;box-shadow:var(--sh-card)}
+.toc a i{width:10px;height:10px}
+
+/* telefoner: fyldt farvecirkel bag i stedet for bleg glød */
+.phone::before{inset:8% -18% 14%;border-radius:50%;background:var(--cc,var(--violet));filter:none;opacity:1}
+.fx[style*="--ink"] .phone::before{background:var(--violet)}
+.hero-split .phone::before{background:var(--violet)}
+.phone figcaption{position:relative}
+
+/* dagsbånd og pris: kraftigere lys i det mørke */
+.day::before{background:radial-gradient(closest-side,rgba(200,69,42,.55),transparent)}
+.day::after{background:radial-gradient(closest-side,rgba(53,85,217,.6),transparent)}
+.pricing{background:
+  radial-gradient(560px 360px at 100% 0%,rgba(106,69,224,.9),transparent 65%),
+  radial-gradient(480px 320px at 0% 100%,rgba(200,69,42,.75),transparent 65%),
+  radial-gradient(420px 300px at 55% 115%,rgba(53,85,217,.7),transparent 70%),var(--ink)}
+.plan.best{box-shadow:0 20px 40px -20px rgba(106,69,224,.9)}
+summary::after,summary:hover{color:var(--violet)}
+.store.soon{box-shadow:0 6px 18px -8px rgba(17,24,39,.3)}
+.phone::before{inset:auto;left:50%;top:46%;width:128%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.feats article:nth-child(5){background:var(--ink)}
