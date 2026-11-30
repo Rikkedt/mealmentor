@@ -1011,7 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <ul class="entries" id="entries"></ul><button class="ghost" id="entMore" hidden>Vis flere</button></section>
 
 <section class="pcard"><h2>Mål og krop</h2><form class="form plain" id="fSet">
-<label>Dit mål<select name="goal"><option value="stabil">Holde vægten stabil på GLP-1</option><option value="ned">Holde vægten, mens jeg trapper ud af GLP-1</option><option value="tab">Tabe mig</option><option value="styrke">Blive stærkere og mere markeret, men holde vægten</option></select></label>
+<label>Dit mål<select name="goal"><option value="stabil">Holde vægten stabil på GLP-1</option><option value="ned">Trappe ud af GLP-1 uden at tage på</option><option value="tab">Tabe mig</option><option value="styrke">Blive stærkere og mere markeret, men holde vægten</option></select></label>
 <label>Overgangsalder<select name="oa"><option value="nej">Ikke relevant</option><option value="peri">Måske / perimenopause</option><option value="ja">Ja, er i overgangsalderen</option><option value="efter">Efter overgangsalderen</option></select></label>
 <div class="calc">
 <b>Beregn dit behov</b>
@@ -1045,7 +1045,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="pushbanner" id="pushBanner" hidden role="status"><span class="pb-ic">M</span><div><div class="pb-h"><b>Meal Mentor AI</b><small id="pbTime">nu</small></div><b id="pbTitle"></b><span id="pbBody"></span></div></div>
 
 <section class="pcard"><h2>Abonnement</h2>
-<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">49 kr./md</span><span class="trial">Prøv gratis i 7 dage</span><ul><li>AI-scanning af alle dine måltider</li><li>Mentor med madforslag, push og analyser</li><li>Støtte til mad og vaner, mens du trapper ud</li><li>Alle træningsprogrammer</li></ul><span class="small">Opsig når som helst. Du betaler først efter 7 dage.</span><button class="go" disabled>Kommer i appen</button></div></div></section>
+<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">Fra 29 kr./md</span><span class="small">49 kr. om måneden eller 349 kr. om året (29 kr./md)</span><span class="trial">Prøv gratis i 7 dage</span><ul><li>Ubegrænset AI-scanning af mad</li><li>Mentor med madforslag, push og analyser</li><li>Hjælp til nedtrapning af GLP-1</li><li>Alle træningsprogrammer</li></ul><span class="small">Opsig når som helst. Du betaler først efter 7 dage.</span><button class="go" disabled>Kommer i appen</button></div></div></section>
 
 
 
@@ -1608,7 +1608,7 @@ function drawCards(){
 }
 /* ---------- vejleder ---------- */
 const PH={op:'Optrapning',stabil:'Stabil',ned:'Nedtrapning',stop:'Stoppet'};
-const GOAL={stabil:'holde vægten stabil på GLP-1',ned:'holde vægten under og efter nedtrapning af GLP-1',tab:'tabe sig',styrke:'blive stærkere og mere markeret og holde vægten'};
+const GOAL={stabil:'holde vægten stabil på GLP-1',ned:'trappe ud af GLP-1 uden at tage på',tab:'tabe sig',styrke:'blive stærkere og mere markeret og holde vægten'};
 const QUAL=['','dårligt','uroligt','okay','godt','rigtig godt'];
 const nf=(n,d=0)=>(+n||0).toLocaleString('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mgTxt=mg=>nf(mg,2).replace(/,?0+$/,'');
@@ -2064,7 +2064,8 @@ let noteBusy=false,noteTried=false,noteKeyTried='';
 function todayFacts(){const r=remaining(),d=r.d,hu=(D.hunger||[]).filter(x=>x.t.startsWith(today)),huTxt=hu.length?` SULT I DAG: ${hu.map(x=>`kl. ${x.t.slice(11,16)} ${['lidt sulten','sulten','meget sulten'][x.lvl-1]}${x.why&&x.why.length?' – brugeren tror: '+x.why.join(', '):''}`).join('; ')}. Sidste måltid før seneste sult: ${(()=>{const last=hu.at(-1);const m=D.meals.filter(z=>z.t<last.t&&z.t.startsWith(today)).sort((a,b)=>b.t.localeCompare(a.t))[0];return m?`kl. ${m.t.slice(11,16)} (${m.titel}, ${r0(m.kcal)} kcal, ${r0(m.protein)} g protein)`:'intet logget i dag';})()}.`:'';
   const k=r.t?(r.kLeft<0?`${nf(-r.kLeft)} kcal OVER målet (spist ${nf(d.kcal)} af ${nf(r.t.v)} kcal)`:`${nf(r.kLeft)} kcal tilbage (spist ${nf(d.kcal)} af ${nf(r.t.v)} kcal)`):`spist ${nf(d.kcal)} kcal, intet kalorimål`;
   const pr=r.pt?(r.pLeft<=0?`proteinmålet er nået (${nf(d.protein)} af ${nf(r.pt)} g)`:`${nf(r.pLeft)} g protein mangler (spist ${nf(d.protein)} af ${nf(r.pt)} g)`):`${nf(d.protein)} g protein`;
-  return `FAKTA FOR I DAG (kl. ${fmtH(r.nowH)}) – brug disse tal præcist, regn ikke selv: ${k}; ${pr}; ${d.n} måltider (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ingen'}); træning ${d.woMin} min; søvn i nat ${d.sleepH!=null?nf(d.sleepH,1)+' t':'ikke logget'}.${huTxt}`;}
+  const hh=r.nowH,part=hh<5?'om natten':hh<10?'om morgenen':hh<12?'om formiddagen':hh<14?'ved middagstid':hh<17?'om eftermiddagen':hh<22?'om aftenen':'sent om aftenen';
+  return `FAKTA FOR I DAG (klokken er ${fmtH(r.nowH)}, altså ${part}${hh<10?' – dagen er lige begyndt, så det er helt normalt at have spist lidt eller intet endnu':''}) – brug disse tal præcist, regn ikke selv. Kald aldrig tidspunktet noget andet end ${part}: ${k}; ${pr}; ${d.n} måltider (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ingen'}); træning ${d.woMin} min; søvn i nat ${d.sleepH!=null?nf(d.sleepH,1)+' t':'ikke logget'}.${huTxt}`;}
 /* Ny kommentar fra Mentor ligger øverst (før kcal-kortet), til den er set. Derefter ligger den over dagens måltider. */
 let noteKeyShown='';
 function placeNote(key){noteKeyShown=key;}
@@ -2072,13 +2073,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note3-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note4-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Ud fra det, du havde logget kl. ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);
   if(ct&&!force){show(ct,c.at);return;}
   if(noteBusy||(!force&&noteKeyTried===key))return;noteBusy=true;noteKeyTried=key;txt.innerHTML='<p class="small">Mentoren kigger på dine data …</p>';
-  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nDe seneste 14 dage: ${JSON.stringify(aiData(14))}\n\nSkriv en kort, personlig kommentar til i dag (højst 50 ord, ingen overskrifter, ingen punktopstilling). Kommentaren vises lige under et kort, der allerede viser kalorier og protein tilbage eller over målet. Derfor: nævn IKKE kcal- eller proteintal og regn ikke selv; det eneste kalorimål er det i FAKTA FOR I DAG (gennemsnit fra den stabile periode er ikke dagens mål). Er brugeren over målet, så sig det kort og venligt uden at gøre det til en stor sag, og ros aldrig et indtag over målet. Giv ét konkret råd til resten af dagen. Nævn ikke træning, medmindre der er for lidt af den (fx ingen træning i 4 dage). Spisepausen om aftenen starter kl. ${lateH()}: foreslå aldrig at spise i spisepausen. Er klokken efter kl. ${lateH()}, eller er dagens kalorier brugt, så foreslå i stedet vand, te eller at vente til morgenmaden. Rådene må ikke modsige hinanden. Skriv ikke om ærlighed, og gentag ikke appens anbefalinger.`;
+  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nDe seneste 14 dage: ${JSON.stringify(aiData(14))}\n\nSkriv en kort, personlig kommentar til i dag (højst 50 ord, ingen overskrifter, ingen punktopstilling). Kommentaren vises lige under et kort, der allerede viser kalorier og protein tilbage eller over målet. Derfor: nævn IKKE kcal- eller proteintal og regn ikke selv; det eneste kalorimål er det i FAKTA FOR I DAG (gennemsnit fra den stabile periode er ikke dagens mål). Er brugeren over målet, så sig det kort og venligt uden at gøre det til en stor sag, og ros aldrig et indtag over målet. Giv ét konkret råd til resten af dagen. Brug tidspunktet fra FAKTA FOR I DAG præcist; skriv aldrig fx "midt på dagen", hvis det er morgen. Om morgenen skal du ikke påpege, at der mangler meget protein eller mange kalorier – foreslå i stedet en god start på dagen. Nævn ikke træning, medmindre der er for lidt af den (fx ingen træning i 4 dage). Spisepausen om aftenen starter kl. ${lateH()}: foreslå aldrig at spise i spisepausen. Er klokken efter kl. ${lateH()}, eller er dagens kalorier brugt, så foreslå i stedet vand, te eller at vente til morgenmaden. Rådene må ikke modsige hinanden. Skriv ikke om ærlighed, og gentag ikke appens anbefalinger.`;
   try{const r=await sample(p,{modelTier:'quick',onText:({text})=>{txt.innerHTML=md(text);}});const at=nowT().slice(11);if(!String(r.text||'').trim())throw new Error('empty');store.set(key,{text:r.text,at});show(r.text,at);}
   catch(e){txt.innerHTML=`<p class="small">${aiErr(e)}</p>`;}finally{noteBusy=false;}
 }

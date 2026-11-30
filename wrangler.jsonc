@@ -15,5 +15,5 @@
   // Dagligt AI-loft pr. bruger: 40 AI-kald i alt, heraf højst 15 fotoscanninger.
   // Kan ændres med variablerne DAILY_LIMIT og PHOTO_LIMIT.
   "kv_namespaces": [{ "binding": "LIMITS", "id": "33ce0b9df4b54ba0ae9321386dad9d9c" }],
-  "vars": { "DAILY_LIMIT": "40", "PHOTO_LIMIT": "15" }
+  "vars": { "DAILY_LIMIT": "40", "PHOTO_LIMIT": "8" }
 }

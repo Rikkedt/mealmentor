@@ -300,7 +300,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     /* Appen henter siden fra serveren, så pluginet findes kun som window.Capacitor.Plugins.Purchases (registerPlugin findes ikke her). */
     const P = (cap.Plugins && cap.Plugins.Purchases) || (cap.registerPlugin && cap.registerPlugin('Purchases'));
     if (!P) throw new Error('Purchases plugin missing');
-    let ready = null, pkg = null, info = null;
+    let ready = null, pkg = null, info = null, plans = [];
     const init = () => ready || (ready = (async () => {
       const u = window.mmAuth.user();
       await P.configure({ apiKey: key, appUserID: u.id });
@@ -318,11 +318,15 @@ function daErr(e){const m=(e&&e.message)||'';let t;
         try {
           await init();
           const o = await P.getOfferings(), off = o.current || (o.all && o.all.default);
-          pkg = off && (off.availablePackages || []).find(x => x.packageType === 'MONTHLY') || (off && (off.availablePackages || [])[0]) || null;
-        } catch (e) { pkg = null; }
-        return pkg && { price: pkg.product.priceString, trial: !!(pkg.product.introPrice || (pkg.product.defaultOption && pkg.product.defaultOption.freePhase)) };
+          const all = (off && off.availablePackages) || [];
+          const m = all.find(x => x.packageType === 'MONTHLY') || all[0] || null, y = all.find(x => x.packageType === 'ANNUAL') || null;
+          const tr = x => !!(x.product.introPrice || (x.product.defaultOption && x.product.defaultOption.freePhase));
+          plans = [m && { id: 'month', price: m.product.priceString, trial: tr(m), pkg: m }, y && { id: 'year', price: y.product.priceString, trial: tr(y), pkg: y, perMonth: y.product.pricePerMonthString || '' }].filter(Boolean);
+          pkg = m;
+        } catch (e) { pkg = null; plans = []; }
+        return pkg && { price: pkg.product.priceString, trial: plans[0].trial, plans };
       },
-      async buy() { await init(); const r = await P.purchasePackage({ aPackage: pkg }); return read(r.customerInfo); },
+      async buy(planId) { await init(); const pl = plans.find(x => x.id === planId) || plans[0]; const r = await P.purchasePackage({ aPackage: pl ? pl.pkg : pkg }); return read(r.customerInfo); },
       async restore() { await init(); return read((await P.restorePurchases()).customerInfo); },
       manage() { const u = info && info.managementURL; if (u) window.open(u, '_blank'); }
     };
@@ -436,6 +440,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     wall = document.createElement('div'); wall.className = 'mm-gate mm-pay';
     wall.innerHTML = `<div class="mm-gate-in"><img src="/icon-192.png" alt="" width="64" height="64"><h1>Meal Mentor AI</h1>
       <ul><li>${T('AI-scanning af din mad', 'AI scanning of your food')}</li><li>${T('Mentor med madforslag og påmindelser', 'Mentor with meal ideas and reminders')}</li><li>${T('Alle træningsprogrammer og lydguider', 'All training programmes and audio guides')}</li></ul>
+      <div class="mm-plans" hidden></div>
       <p class="mm-price"></p>
       <button class="go mm-buy">${T('Continue', 'Continue')}</button>
       <p class="mm-msg"></p>
@@ -443,14 +448,30 @@ function daErr(e){const m=(e&&e.message)||'';let t;
       <p class="mm-gate-small"><a href="#" class="mm-restore">${T('Gendan køb', 'Restore purchases')}</a> · <a href="https://mealmentorai.com${window.mmTerms()}">${T('Terms', 'Terms of Use')}</a> · <a href="https://mealmentorai.com${window.mmPriv()}">${T('Privatliv', 'Privacy')}</a> · <a href="#" class="mm-out">${T('Log out', 'Log out')}</a></p></div>`;
     document.body.append(wall); document.documentElement.classList.add('mm-locked');
     const msg = wall.querySelector('.mm-msg'), buy = wall.querySelector('.mm-buy'), price = wall.querySelector('.mm-price');
-    const ps = o.price || T('49 kr.', '$8');
-    price.textContent = o.trial ? T(`7 dage gratis, derefter ${ps} om måneden`, `7 days free, then ${ps} per month`) : T(`${ps} om måneden`, `${ps} per month`);
-    buy.textContent = o.trial ? T('Start 7 dage gratis', 'Start 7 days free') : T('Start abonnement', 'Subscribe');
+    /* Måned eller år: vises kun, når butikken har begge planer. Året er valgt fra start. */
+    const plans = (o.plans || []).filter(Boolean), box = wall.querySelector('.mm-plans'), small = wall.querySelector('.mm-gate-small');
+    let sel = plans.find(x => x.id === 'year') ? 'year' : 'month';
+    const drawPrice = () => {
+      const pl = plans.find(x => x.id === sel) || { price: o.price, trial: o.trial, id: 'month' }, ps = pl.price || T('49 kr.', '$8');
+      const per = pl.id === 'year' ? T('om året', 'per year') : T('om måneden', 'per month');
+      price.textContent = pl.trial ? T(`7 dage gratis, derefter ${ps} ${per}`, `7 days free, then ${ps} ${per}`) : `${ps} ${per}`;
+      buy.textContent = pl.trial ? T('Start 7 dage gratis', 'Start 7 days free') : T('Start abonnement', 'Subscribe');
+      small.firstChild.textContent = pl.id === 'year' ? T('Abonnementet fornyes automatisk hvert år, indtil du opsiger det. ', 'The subscription renews automatically every year until you cancel. ') : T('Abonnementet fornyes automatisk hver måned, indtil du opsiger det. ', 'The subscription renews automatically every month until you cancel. ');
+      box.querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plan === sel)));
+    };
+    if (plans.length > 1) {
+      box.hidden = false;
+      box.innerHTML = plans.map(pl => `<button type="button" class="mm-plan" data-plan="${pl.id}" aria-pressed="false"><b>${pl.id === 'year' ? T('Årligt', 'Yearly') : T('Månedligt', 'Monthly')}</b><span>${pl.price}${pl.id === 'year' ? T(' om året', ' per year') : T(' om måneden', ' per month')}</span>${pl.id === 'year' ? `<small>${pl.perMonth ? pl.perMonth + T(' om måneden', ' per month') + ' · ' : ''}${T('Spar 40 %', 'Save 40%')}</small>` : ''}</button>`).join('');
+      box.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { sel = b.dataset.plan; drawPrice(); });
+      const yp = plans.find(x => x.id === 'year');
+      if (yp && yp.perMonth) { const f = document.createElement('p'); f.className = 'mm-from'; f.textContent = T('Fra ', 'From ') + yp.perMonth + T(' om måneden', ' per month'); box.before(f); }
+    }
+    drawPrice();
     const done = () => { wall.remove(); wall = null; document.documentElement.classList.remove('mm-locked'); };
     buy.onclick = async () => {
       buy.disabled = true; msg.textContent = '';
       try {
-        if (await provider.buy()) done();
+        if (await provider.buy(sel)) done();
         else if (await provider.active()) done();
         else msg.textContent = T('Købet er ikke bekræftet endnu. Prøv "Gendan køb" om lidt.', 'The purchase is not confirmed yet. Try "Restore purchases" in a moment.');
       } catch (e) {

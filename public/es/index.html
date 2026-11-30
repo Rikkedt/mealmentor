@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="730111d05c"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=3f587663"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=3f587663"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="9747ff14f8"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=ff94f68a"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=ff94f68a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1011,7 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <ul class="entries" id="entries"></ul><button class="ghost" id="entMore" hidden>Ver más</button></section>
 
 <section class="pcard"><h2>Objetivos y cuerpo</h2><form class="form plain" id="fSet">
-<label>Tu objetivo<select name="goal"><option value="stabil">Mantener el peso estable con GLP-1</option><option value="ned">Mantener mi peso mientras dejo el GLP-1</option><option value="tab">Perder peso</option><option value="styrke">Ponerme más fuerte y tonificada, pero mantener el peso</option></select></label>
+<label>Tu objetivo<select name="goal"><option value="stabil">Mantener el peso estable con GLP-1</option><option value="ned">Dejar el GLP-1 sin recuperar peso</option><option value="tab">Perder peso</option><option value="styrke">Ponerme más fuerte y tonificada, pero mantener el peso</option></select></label>
 <label>Menopausia<select name="oa"><option value="nej">No aplica</option><option value="peri">Quizá / perimenopausia</option><option value="ja">Sí, estoy en la menopausia</option><option value="efter">Después de la menopausia</option></select></label>
 <div class="calc">
 <b>Calcula tus necesidades</b>
@@ -1045,7 +1045,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="pushbanner" id="pushBanner" hidden role="status"><span class="pb-ic">M</span><div><div class="pb-h"><b>Meal Mentor AI</b><small id="pbTime">ahora</small></div><b id="pbTitle"></b><span id="pbBody"></span></div></div>
 
 <section class="pcard"><h2>Suscripción</h2>
-<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">8 USD/mes</span><span class="trial">Prueba gratis 7 días</span><ul><li>Escaneo con IA de todas tus comidas</li><li>Mentor con sugerencias de comida, avisos y análisis</li><li>Apoyo con la comida y los hábitos mientras dejas la medicación</li><li>Todos los programas de entrenamiento</li></ul><span class="small">Cancela cuando quieras. Solo pagas después de 7 días.</span><button class="go" disabled>Llega a la app</button></div></div></section>
+<div class="plans"><div class="plan cur"><b>Meal Mentor AI</b><span class="price">Desde 29 DKK/mes</span><span class="small">49 DKK al mes o 349 DKK al año (29 DKK/mes)</span><span class="trial">Prueba gratis 7 días</span><ul><li>Escaneo de comida con IA ilimitado</li><li>Mentor con sugerencias de comida, avisos y análisis</li><li>Ayuda para dejar el GLP-1</li><li>Todos los programas de entrenamiento</li></ul><span class="small">Cancela cuando quieras. Solo pagas después de 7 días.</span><button class="go" disabled>Llega a la app</button></div></div></section>
 
 
 
@@ -1608,7 +1608,7 @@ function drawCards(){
 }
 /* ---------- vejleder ---------- */
 const PH={op:'Aumento de dosis',stabil:'Estable',ned:'Reducción',stop:'Detenido'};
-const GOAL={stabil:'mantener el peso estable con GLP-1',ned:'mantener el peso durante y después de dejar el GLP-1',tab:'perder peso',styrke:'ponerme más fuerte y tonificada y mantener el peso'};
+const GOAL={stabil:'mantener el peso estable con GLP-1',ned:'dejar el GLP-1 sin recuperar peso',tab:'perder peso',styrke:'ponerme más fuerte y tonificada y mantener el peso'};
 const QUAL=['','mal','inquieta','regular','bien','muy bien'];
 const nf=(n,d=0)=>(+n||0).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mgTxt=mg=>nf(mg,2).replace(/,?0+$/,'');
@@ -2064,7 +2064,8 @@ let noteBusy=false,noteTried=false,noteKeyTried='';
 function todayFacts(){const r=remaining(),d=r.d,hu=(D.hunger||[]).filter(x=>x.t.startsWith(today)),huTxt=hu.length?` HAMBRE HOY: ${hu.map(x=>`a las ${x.t.slice(11,16)} ${['un poco de hambre','con hambre','con mucha hambre'][x.lvl-1]}${x.why&&x.why.length?' – la usuaria cree: '+x.why.join(', '):''}`).join('; ')}. Última comida antes del último hambre: ${(()=>{const last=hu.at(-1);const m=D.meals.filter(z=>z.t<last.t&&z.t.startsWith(today)).sort((a,b)=>b.t.localeCompare(a.t))[0];return m?`a las ${m.t.slice(11,16)} (${m.titel}, ${r0(m.kcal)} kcal, ${r0(m.protein)} g de proteína)`:'nada registrado hoy';})()}.`:'';
   const k=r.t?(r.kLeft<0?`${nf(-r.kLeft)} kcal POR ENCIMA del objetivo (comido ${nf(d.kcal)} de ${nf(r.t.v)} kcal)`:`${nf(r.kLeft)} kcal restantes (comido ${nf(d.kcal)} de ${nf(r.t.v)} kcal)`):`comido ${nf(d.kcal)} kcal, sin objetivo de calorías`;
   const pr=r.pt?(r.pLeft<=0?`objetivo de proteína alcanzado (${nf(d.protein)} de ${nf(r.pt)} g)`:`${nf(r.pLeft)} g de proteína faltan (comido ${nf(d.protein)} de ${nf(r.pt)} g)`):`${nf(d.protein)} g de proteína`;
-  return `DATOS DE HOY (a las ${fmtH(r.nowH)}) – usa estos números exactamente, no calcules tú: ${k}; ${pr}; ${d.n} comidas (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ninguna'}); entrenamiento ${d.woMin} min; sueño de anoche ${d.sleepH!=null?nf(d.sleepH,1)+' t':'sin registrar'}.${huTxt}`;}
+  const hh=r.nowH,part=hh<5?'de noche':hh<10?'por la mañana':hh<12?'a media mañana':hh<14?'a mediodía':hh<17?'por la tarde':hh<22?'por la noche':'tarde por la noche';
+  return `DATOS DE HOY (son las ${fmtH(r.nowH)}, es decir, ${part}${hh<10?' – el día acaba de empezar, así que es totalmente normal haber comido poco o nada todavía':''}) – usa estas cifras con exactitud, no calcules tú. Nunca llames al momento del día de otra forma que ${part}: ${k}; ${pr}; ${d.n} comidas (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ninguna'}); entrenamiento ${d.woMin} min; sueño de anoche ${d.sleepH!=null?nf(d.sleepH,1)+' t':'sin registrar'}.${huTxt}`;}
 /* Ny kommentar fra Mentor ligger øverst (før kcal-kortet), til den er set. Derefter ligger den over dagens måltider. */
 let noteKeyShown='';
 function placeNote(key){noteKeyShown=key;}
@@ -2072,13 +2073,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note3-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note4-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Según lo que habías registrado a las ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);
   if(ct&&!force){show(ct,c.at);return;}
   if(noteBusy||(!force&&noteKeyTried===key))return;noteBusy=true;noteKeyTried=key;txt.innerHTML='<p class="small">El mentor está mirando tus datos …</p>';
-  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nLos últimos 14 días: ${JSON.stringify(aiData(14))}\n\nEscribe un comentario corto y personal sobre hoy (máx. 50 palabras, sin títulos ni viñetas). El comentario se muestra justo debajo de una tarjeta que ya muestra las calorías y la proteína que quedan o el exceso sobre el objetivo. Por eso: NO menciones cifras de kcal ni de proteína y no calcules tú; el único objetivo de calorías es el de DATOS DE HOY (la media del periodo estable no es el objetivo de hoy). Si el usuario está por encima del objetivo, dilo brevemente y con amabilidad sin darle importancia, y nunca elogies una ingesta por encima del objetivo. Da un consejo concreto para el resto del día. No menciones el entrenamiento salvo que haya muy poco (p. ej. ningún entrenamiento en 4 días). La pausa de comidas nocturna empieza a las ${lateH()}: nunca sugieras comer durante la pausa de comidas. Si es después de las ${lateH()}, o si las calorías del día ya están usadas, sugiere agua, té o esperar al desayuno. Los consejos no deben contradecirse. No escribas sobre la sinceridad y no repitas las recomendaciones de la app.`;
+  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nLos últimos 14 días: ${JSON.stringify(aiData(14))}\n\nEscribe un comentario corto y personal sobre hoy (máx. 50 palabras, sin títulos ni viñetas). El comentario se muestra justo debajo de una tarjeta que ya muestra las calorías y la proteína que quedan o el exceso sobre el objetivo. Por eso: NO menciones cifras de kcal ni de proteína y no calcules tú; el único objetivo de calorías es el de DATOS DE HOY (la media del periodo estable no es el objetivo de hoy). Si el usuario está por encima del objetivo, dilo brevemente y con amabilidad sin darle importancia, y nunca elogies una ingesta por encima del objetivo. Da un consejo concreto para el resto del día. Usa la hora de DATOS DE HOY con exactitud; nunca escribas p. ej. "a mitad del día" si es por la mañana. Por la mañana no señales que falta mucha proteína o muchas calorías; sugiere en cambio un buen comienzo del día. No menciones el entrenamiento salvo que haya muy poco (p. ej. ningún entrenamiento en 4 días). La pausa de comidas nocturna empieza a las ${lateH()}: nunca sugieras comer durante la pausa de comidas. Si es después de las ${lateH()}, o si las calorías del día ya están usadas, sugiere agua, té o esperar al desayuno. Los consejos no deben contradecirse. No escribas sobre la sinceridad y no repitas las recomendaciones de la app.`;
   try{const r=await sample(p,{modelTier:'quick',onText:({text})=>{txt.innerHTML=md(text);}});const at=nowT().slice(11);if(!String(r.text||'').trim())throw new Error('empty');store.set(key,{text:r.text,at});show(r.text,at);}
   catch(e){txt.innerHTML=`<p class="small">${aiErr(e)}</p>`;}finally{noteBusy=false;}
 }
