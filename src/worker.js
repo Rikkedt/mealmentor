@@ -24,6 +24,33 @@ export function landingFor(url) {
   return page ? { page } : null;
 }
 
+// mealmentorai.com: rigtige filer (guides, privatliv, robots.txt, sitemap.xml …) serveres normalt.
+// Findes siden ikke, svarer vi med en rigtig 404 i stedet for app-skallen (ellers ser Google
+// tusindvis af "sider", der alle er appen).
+async function siteAsset(request, env, url) {
+  const res = await env.ASSETS.fetch(request);
+  let missing = res.status === 404;
+  if (!missing && res.status === 200 && (res.headers.get('Content-Type') || '').includes('text/html')) {
+    const shell = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+    const a = res.headers.get('ETag'), b = shell.headers.get('ETag');
+    missing = !!a && a === b; // SPA-fallback = app-skallen
+  }
+  if (!missing) return res;
+  const nf = await env.ASSETS.fetch(new Request(new URL('/404.html', url), { method: 'GET' }));
+  return new Response(nf.body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+}
+
+// App-adressen (workers.dev) skal ikke i Google – den er kun til app-skallen.
+async function appAsset(request, env, url) {
+  if (url.pathname === '/robots.txt') {
+    return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+  const res = await env.ASSETS.fetch(request);
+  const out = new Response(res.body, res);
+  out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return out;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -35,7 +62,8 @@ export default {
     const landing = landingFor(url);
     if (landing && landing.redirect) return Response.redirect(landing.redirect, 302);
     if (landing && landing.page) return env.ASSETS.fetch(new Request(new URL(landing.page, url), request));
-    return env.ASSETS.fetch(request);
+    if (url.hostname === SITE_HOST) return siteAsset(request, env, url);
+    return appAsset(request, env, url);
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(runPushCron(env)); }
 };

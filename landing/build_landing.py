@@ -8,6 +8,7 @@ fortsat på mealmentor.rikkedt.workers.dev, som app-skallen (Capacitor) åbner.
 Når appen er udgivet: sæt IOS_URL og ANDROID_URL herunder og kør scriptet igen.
 """
 import html
+import json
 import pathlib
 
 IOS_URL = ""      # fx https://apps.apple.com/dk/app/meal-mentor-ai/id0000000000
@@ -51,6 +52,24 @@ T = {
         "privacy": "Privatliv", "privacy_href": "/privatliv/",
         "terms": "Vilkår", "terms_href": "/vilkaar/",
         "data": "Dine data gemmes i EU. Vi sælger dem aldrig og bruger dem ikke til reklame.",
+        "og_image": "/og-image.png",
+        "oa_link": ("/overgangsalder-app/", "Se hvordan"),
+        "also": ("Vil du bare tabe dig eller holde styr på din dag? Appen virker også uden medicin.", "/kalorie-app/", "Se hvordan"),
+        "guides_h": "Hvad vil du bruge den til?",
+        "guides": [
+            ("/glp-1-app/", "Trappe ud af vægttabsmedicin", "Hold fast i det, du har opnået, når appetitten vender tilbage."),
+            ("/kalorie-app/", "Tabe mig eller få overblik", "Tag et billede af maden, og følg din dag med en mentor."),
+            ("/overgangsalder-app/", "Holde vægten i overgangsalderen", "Mentoren tager højde for hedeture, søvn og muskler."),
+        ],
+        "faq_h": "Spørgsmål og svar",
+        "faq": [
+            ("Hvem er Meal Mentor AI til?", "Først og fremmest til dig, der trapper ud af vægttabsmedicin (GLP-1) og vil holde fast i det, du har opnået. Men du kan også bare bruge den til at tabe dig eller holde styr på din dag – mad, søvn, træning og sult. Er du i overgangsalderen, kan du slå det til, så tager mentoren også højde for det."),
+            ("Kan jeg bruge appen uden vægttabsmedicin?", "Ja. Du kan bruge Meal Mentor AI til at tabe dig, holde vægten eller bare få overblik over din dag. Medicin-delen er noget, du selv vælger at bruge."),
+            ("Hjælper appen med selve medicinen?", "Nej. Meal Mentor AI giver generelle råd om mad og vaner og aldrig om medicin eller doser. Planen for din medicin lægger du med din læge."),
+            ("Hvor præcis er det at logge maden med et billede?", "Tallene er estimater og kan afvige 20–30 %. Du retter bare mængden, og mad du har logget før, kan du vælge igen."),
+            ("Hvad koster det?", "Fra 29 kr./md. Du kan prøve gratis i 7 dage første gang. Derefter 49 kr. om måneden eller 349 kr. om året."),
+            ("Kan jeg bruge den på computeren?", "Nej, Meal Mentor AI er en app til iPhone og Android."),
+        ],
     },
     "en": {
         "lang": "en",
@@ -232,6 +251,35 @@ def page(code):
         f'<div class="big">{e(pr)}<small>{e(per)}</small></div><span>{e(note)}</span></div>'
         for i, (n, pr, per, note) in enumerate(t["plans"]))
     big = f'<div class="plans">{big}</div>' if big else ""
+    graph = [
+        {"@type": "Organization", "@id": "https://mealmentorai.com/#org", "name": "Sable & Mons I/S",
+         "url": "https://mealmentorai.com/", "email": "info@mealmentorai.com", "taxID": "46888499"},
+        {"@type": "WebSite", "url": "https://mealmentorai.com" + t["path"], "name": "Meal Mentor AI",
+         "inLanguage": t["lang"], "publisher": {"@id": "https://mealmentorai.com/#org"}},
+        {"@type": "MobileApplication", "name": "Meal Mentor AI", "operatingSystem": "iOS, Android",
+         "applicationCategory": "HealthApplication", "inLanguage": t["lang"], "description": t["desc"],
+         "publisher": {"@id": "https://mealmentorai.com/#org"},
+         "offers": [{"@type": "Offer", "price": "49", "priceCurrency": "DKK"},
+                    {"@type": "Offer", "price": "349", "priceCurrency": "DKK"}]},
+    ]
+    if t.get("faq"):
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]})
+    schema = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    oa_link = (f' <a href="{t["oa_link"][0]}">{e(t["oa_link"][1])}</a>' if t.get("oa_link") else "")
+    also_p = (f'<p class="oa">{e(t["also"][0])} <a href="{t["also"][1]}">{e(t["also"][2])}</a></p>' if t.get("also") else "")
+    guides = ""
+    if t.get("guides"):
+        cards = "".join(f'<a class="feat" href="{u}" style="text-decoration:none"><h3>{e(h)}</h3><p>{e(d)}</p></a>'
+                        for u, h, d in t["guides"])
+        guides = (f'<section class="feats" aria-labelledby="g-h"><h2 id="g-h">{e(t["guides_h"])}</h2>'
+                  f'<div class="grid">{cards}</div></section>')
+    faq = ""
+    if t.get("faq"):
+        qs = "".join(f'<details class="feat" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">{e(q)}</summary>'
+                     f'<p style="margin-top:10px">{e(a)}</p></details>' for q, a in t["faq"])
+        faq = f'<section class="feats" aria-labelledby="f-h"><h2 id="f-h">{e(t["faq_h"])}</h2>{qs}</section>'
+    flinks = "".join(f'<a href="{u}">{e(h)}</a>' for u, h, d in t.get("guides", []))
     return f"""<!doctype html>
 <html lang="{t['lang']}">
 <head>
@@ -243,7 +291,12 @@ def page(code):
 {alternates}
 <meta property="og:title" content="{e(t['title'])}">
 <meta property="og:description" content="{e(t['desc'])}">
-<meta property="og:image" content="https://mealmentorai.com/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meal Mentor AI">
+<meta property="og:url" content="https://mealmentorai.com{t['path']}">
+<meta property="og:image" content="https://mealmentorai.com{t.get('og_image', '/icon-512.png')}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{schema}</script>
 <meta name="theme-color" content="#F1F1F4">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -290,7 +343,8 @@ if(/access_token=|error_description=/.test(location.hash))location.replace('http
 <section class="feats" aria-labelledby="feat-h">
   <h2 id="feat-h">{e(t['feat_h'])}</h2>
   <div class="grid">{feats}</div>
-  <p class="oa">{e(t['oa'])}</p>
+  <p class="oa">{e(t['oa'])}{oa_link}</p>
+  {also_p}
 </section>
 
 <section class="pricing" aria-labelledby="price-h">
@@ -302,12 +356,14 @@ if(/access_token=|error_description=/.test(location.hash))location.replace('http
   </div>
 </section>
 
+{guides}
+{faq}
 <p class="safe">{e(t['safe'])}</p>
 </main>
 
 <footer>
   <span>© 2026 Sable &amp; Mons I/S · CVR 46888499 · <a href="mailto:info@mealmentorai.com">info@mealmentorai.com</a></span>
-  <nav><a href="{t['privacy_href']}">{e(t['privacy'])}</a><a href="{t['terms_href']}">{e(t['terms'])}</a></nav>
+  <nav>{flinks}<a href="{t['privacy_href']}">{e(t['privacy'])}</a><a href="{t['terms_href']}">{e(t['terms'])}</a></nav>
   <span>{e(t['data'])}</span>
 </footer>
 </div>
