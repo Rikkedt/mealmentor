@@ -10,14 +10,14 @@ Mad og vaner efter GLP-1
 Trapper du ud af vægttabsmedicin? Meal Mentor AI hjælper dig med mad og vaner, når appetitten vender tilbage – så du holder fast i det, du har opnået.
 
 ## Beskrivelse (maks. 4.000)
-Meal Mentor AI er din personlige mentor til mad, vægt og vaner – lavet til dig, der trapper ud af vægttabsmedicin. Du logger din dag på få sekunder, og mentoren giver dig konkrete råd ud fra det, du faktisk har spist, sovet og mærket.
+Meal Mentor AI er din personlige mentor til mad, vægt og vaner – lavet til dig, der trapper ud af vægttabsmedicin, og til dig, der bare vil tabe dig eller holde styr på din dag. Du logger din dag på få sekunder, og mentoren giver dig konkrete råd ud fra det, du faktisk har spist, sovet og mærket.
 
 STØTTE NÅR DU TRAPPER UD AF VÆGTTABSMEDICIN
-- Hold øje med appetit og vægt, mens du trapper ned
+- Hold øje med appetit og vægt, mens du trapper ud
 - Få hjælp til mad og vaner, når appetitten vender tilbage
 - Se hvordan din appetit ændrer sig hen over ugen
 
-LOG MADEN HURTIGT
+LOG MADEN MED ET BILLEDE – KALORIETÆLLER UDEN BESVÆR
 - Tag et billede af maden, så foreslår appen kalorier og protein
 - Fotografér næringsdeklarationen på pakken, så aflæser appen tallene
 - Vælg mad, du har spist før, og justér mængden
@@ -41,7 +41,7 @@ OGSÅ TIL OVERGANGSALDEREN (SLÅ DET TIL, HVIS DU VIL)
 - Få råd, der passer til den fase, du er i
 
 ABONNEMENT
-Fuld adgang kræver et månedligt abonnement. Det fornyes automatisk, indtil du opsiger det i dine Apple-indstillinger senest 24 timer før næste periode.
+Fra 29 kr. om måneden: 49 kr. om måneden eller 349 kr. om året. 7 dage gratis første gang. Abonnementet fornyes automatisk, indtil du opsiger det i dine Apple-indstillinger senest 24 timer før næste periode.
 
 Meal Mentor AI giver generelle råd om mad og vaner og erstatter ikke din læge. Tal med din læge, før du ændrer din medicin.
 
@@ -49,7 +49,7 @@ Vilkår: https://mealmentorai.com/vilkaar
 Privatliv: https://mealmentorai.com/privatliv
 
 ## Nøgleord (maks. 100, komma uden mellemrum)
-GLP-1,vægttabsmedicin,nedtrapning,kalorier,protein,madscanner,vægt,madlog,vaner,sult,overgangsalder
+kalorietæller,kalorier,protein,vægttabsmedicin,vægttab,madscanner,madlog,vægt,sult,overgangsalder
 
 ## Support-URL
 https://mealmentorai.com
@@ -79,7 +79,7 @@ Food & habits after GLP-1
 Tapering off weight-loss medication? Meal Mentor AI helps with food and habits as your appetite returns – so you keep the progress you have made.
 
 ## Description
-Meal Mentor AI is your personal mentor for food, weight and habits – made for anyone tapering off weight-loss medication. Log your day in seconds, and your mentor gives you concrete advice based on what you have actually eaten, how you slept and how you feel.
+Meal Mentor AI is your personal mentor for food, weight and habits – made for anyone tapering off weight-loss medication, and for anyone who just wants to lose weight or keep track of their day. Log your day in seconds, and your mentor gives you concrete advice based on what you have actually eaten, how you slept and how you feel.
 
 SUPPORT WHILE TAPERING OFF WEIGHT-LOSS MEDICATION
 - Keep an eye on appetite and weight while you taper
@@ -110,7 +110,7 @@ ALSO FOR MENOPAUSE (TURN IT ON IF YOU WANT)
 - Get advice that fits the phase you are in
 
 SUBSCRIPTION
-Full access requires a monthly subscription. It renews automatically until you cancel it in your Apple settings at least 24 hours before the next period.
+Monthly or yearly subscription (the yearly plan saves about 40 %). 7 days free the first time. It renews automatically until you cancel it in your Apple settings at least 24 hours before the next period.
 
 Meal Mentor AI gives general advice about food and habits and does not replace your doctor. Talk to your doctor before changing your medication.
 
@@ -118,7 +118,7 @@ Terms: https://mealmentorai.com/vilkaar
 Privacy: https://mealmentorai.com/privatliv
 
 ## Keywords
-GLP-1,weight loss medication,tapering,calories,protein,food scanner,food log,habits,hunger,menopause
+calorie counter,calories,protein,weight loss medication,food scanner,food log,hunger,menopause
 
 ## Support URL / Marketing URL
 https://mealmentorai.com/en/
@@ -165,7 +165,7 @@ TAMBIÉN PARA LA MENOPAUSIA (ACTÍVALO SI QUIERES)
 - Recibe consejos adaptados a la etapa en la que estás
 
 SUSCRIPCIÓN
-El acceso completo requiere una suscripción mensual. Se renueva automáticamente hasta que la canceles en los ajustes de Apple, al menos 24 horas antes del siguiente periodo.
+Suscripción mensual o anual (la anual ahorra un 40 % aprox.). 7 días gratis la primera vez. Se renueva automáticamente hasta que la canceles en los ajustes de Apple, al menos 24 horas antes del siguiente periodo.
 
 Meal Mentor AI da consejos generales sobre alimentación y hábitos y no sustituye a tu médico. Habla con tu médico antes de cambiar tu medicación.
 
@@ -173,7 +173,7 @@ Términos: https://mealmentorai.com/vilkaar
 Privacidad: https://mealmentorai.com/privatliv
 
 ## Palabras clave (máx. 100)
-GLP-1,medicación adelgazar,calorías,proteína,escáner comida,diario,hábitos,hambre,menopausia
+contador calorías,calorías,proteína,medicación adelgazar,escáner comida,diario,hambre,menopausia
 
 ## URL de soporte / marketing
 https://mealmentorai.com/es/
