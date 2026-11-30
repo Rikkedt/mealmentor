@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /app-login/
+
+Sitemap: https://mealmentorai.com/sitemap.xml

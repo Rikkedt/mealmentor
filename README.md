@@ -30,6 +30,12 @@ Supabase' indbyggede login-mail har et lavt loft pr. time. Til flere testere: **
 1. Ligger mealmentorai.com ikke allerede i Cloudflare: **Add a domain** → skift navneservere hos den forhandler, hvor du købte det.
 2. Worker'en → **Settings → Domains & Routes → Add → Custom domain** → `mealmentorai.com`, og igen for `www.mealmentorai.com`.
 
+## Landingsside (mealmentorai.com)
+mealmentorai.com, /en/ og /es/ viser landingssiden (`public/l/`). Selve appen ligger på `mealmentor.rikkedt.workers.dev`, som app-skallen åbner – så appen kan ikke bruges fra hjemmesiden. Routingen står i `src/worker.js` (`landingFor`).
+- Ret tekster i `landing/build_landing.py` og kør `python3 landing/build_landing.py`.
+- Når appen er udgivet: sæt `IOS_URL` og `ANDROID_URL` øverst i samme fil og kør den igen. Indtil da viser knapperne "Kommer snart".
+- Privatliv, vilkår og `/app-login/` ligger stadig på mealmentorai.com. Login-svar med `?code=` sendes videre til appen.
+
 ## Opdatering af appen
 Når prototypen ændres: læg den nye `madscanner.html` ved siden af mappen og kør `python3 build.py`, commit og push – Cloudflare udgiver automatisk.
 

@@ -1,0 +1,381 @@
+/* Meal Mentor AI – salgssider og /funktioner/
+   Idé: "din dag" – et sort dagsbånd med appens egne datafarver er det eneste, der råber.
+   Resten er roligt: kølig lysegrå, hvid, rigtig sort. */
+:root{
+  color-scheme:light;
+  --paper:#F3F4F7; --paper-2:#E9EBF0; --white:#FFFFFF; --ink:#000000; --ink-2:#2B2D33; --mute:#646873; --line:#D9DCE3;
+  --kcal:#E8735A; --prot:#8E6CF0; --carb:#5B7CFA; --fat:#E0A526; --sleep:#3A3F4B;
+  --r-xl:40px; --r-l:24px; --r-m:14px;
+  --display:'Bricolage Grotesque','Inter Tight',system-ui,sans-serif;
+  --text:'Inter Tight',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;font-family:var(--text);font-size:17px;line-height:1.6;color:var(--ink-2);
+  background:radial-gradient(1200px 600px at 85% -10%,#FFFFFF 0%,transparent 60%),var(--paper)}
+a{color:var(--ink)}
+img{max-width:100%;height:auto}
+.wrap{width:min(1120px,100% - 40px);margin:0 auto}
+.narrow{width:min(680px,100% - 40px);margin:0 auto}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--prot);outline-offset:3px;border-radius:8px}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px;border-radius:9px}
+.nav{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:500}
+.nav a{text-decoration:none;color:var(--mute)}
+.nav a:hover{color:var(--ink)}
+@media(max-width:760px){.nav a.hide-sm{display:none}}
+.btn{display:inline-block;background:var(--ink);color:#fff!important;text-decoration:none;padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px}
+.btn.sm{padding:8px 15px;font-size:14px}
+
+/* typografi */
+h1,h2,h3{font-family:var(--display);color:var(--ink);font-weight:700}
+h1{font-size:clamp(42px,7.4vw,88px);line-height:.98;letter-spacing:-.035em;margin:10px 0 20px;max-width:13ch;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,50px);line-height:1.02;letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+.lead{font-size:clamp(18px,2.1vw,21px);line-height:1.5;color:var(--mute);max-width:36em;margin:0 0 26px}
+.kicker{display:inline-block;font-size:15px;font-weight:600;color:var(--mute);margin:0}
+.crumbs{font-size:14px;color:var(--mute)}
+.crumbs a{color:var(--mute)}
+.price{margin:14px 0 0;font-size:15px;color:var(--mute)}
+
+/* hero */
+.hero{padding:28px 0 36px}
+.stores{display:flex;flex-wrap:wrap;gap:10px}
+.store{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 20px 0 16px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.1}
+.store svg{width:24px;height:24px;flex:none}
+.store small{display:block;font-size:11px;font-weight:500;opacity:.7}
+.store.soon{background:var(--white);color:var(--ink);border:1px solid var(--line)}
+.store.soon small{color:var(--kcal);opacity:1;font-weight:700}
+
+/* DAGSBÅNDET – sidens ene store greb */
+.day{margin:8px 0 0;background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:28px 28px 24px;position:relative;overflow:hidden}
+.day::after{content:"";position:absolute;inset:auto -10% -60% 30%;height:120%;background:radial-gradient(closest-side,rgba(142,108,240,.28),transparent);pointer-events:none}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px;position:relative;z-index:1}
+.day-head b{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em}
+.day-head span{font-size:14px;color:rgba(255,255,255,.62)}
+.day-scroll{overflow-x:auto;position:relative;z-index:1;scrollbar-width:none}
+.day-scroll::-webkit-scrollbar{display:none}
+.day-grid{min-width:760px;display:grid;grid-template-columns:72px 1fr;row-gap:10px;align-items:center}
+.day-grid .lab{font-size:13px;color:rgba(255,255,255,.6);font-weight:500}
+.lane{position:relative;height:38px;border-radius:12px;background:rgba(255,255,255,.06)}
+.ev{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px;font-weight:600;color:#fff}
+.ev i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent);flex:none}
+.ev em{font-style:normal;font-weight:500;color:rgba(255,255,255,.6)}
+.band{position:absolute;top:7px;bottom:7px;border-radius:9px;background:var(--c);opacity:.9}
+.hours{grid-column:2;position:relative;height:16px;font-size:12px;color:rgba(255,255,255,.45)}
+.hours span{position:absolute;transform:translateX(-50%)}
+.day-foot{position:relative;z-index:1;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:rgba(255,255,255,.7)}
+.day-foot strong{color:#fff;font-weight:600}
+.day-note{position:relative;z-index:1;margin:14px 0 0;max-width:52em;font-size:15px;line-height:1.5;color:#fff;background:rgba(255,255,255,.08);border-radius:var(--r-m);padding:12px 16px}
+
+/* sektioner */
+section{padding:56px 0 8px}
+.intro{max-width:40em}
+.steps{display:grid;gap:28px;margin-top:22px;counter-reset:s}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps>div{counter-increment:s}
+.steps>div::before{content:counter(s);display:block;font-family:var(--display);font-size:44px;font-weight:700;line-height:1;color:var(--ink);margin-bottom:10px}
+.steps p,.feats p{margin:0;color:var(--mute)}
+.feats{display:grid;gap:12px;margin-top:22px}
+@media(min-width:760px){.feats{grid-template-columns:1fr 1fr}}
+.feats article{background:var(--white);border-radius:var(--r-l);padding:22px 24px}
+.feats .ic{font-size:24px;display:block;margin-bottom:8px}
+
+/* funktioner: tekst + telefon */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+.toc a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--white);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14px}
+.toc a i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink))}
+.fx{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:center;padding:72px 0 8px}
+@media(min-width:880px){.fx{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px}.fx.flip .phone{order:-1}}
+.fx>*{min-width:0}
+.fx .tag{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:10px}
+.fx .tag i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.fx p{color:var(--mute);margin:0}
+.fx ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.fx li{padding-left:24px;position:relative}
+.fx li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:3px;border-radius:2px;background:var(--c)}
+.phone{justify-self:center;width:min(300px,80vw);margin:0}
+.phone .frame{position:relative;border-radius:46px;padding:9px;background:var(--ink)}
+.phone .frame::before{content:"";position:absolute;inset:-28px -40px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 32%,transparent),transparent)}
+.phone img{display:block;width:100%;border-radius:38px}
+.phone figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:12px}
+.more{display:grid;gap:0;margin-top:18px;border-top:1px solid var(--line)}
+@media(min-width:760px){.more{grid-template-columns:1fr 1fr;column-gap:48px}}
+.more article{padding:20px 0;border-bottom:1px solid var(--line)}
+.more p{margin:0;color:var(--mute)}
+
+/* hvem / andre sider */
+.others{display:grid;gap:12px;margin-top:18px}
+@media(min-width:820px){.others{grid-template-columns:repeat(3,1fr)}}
+.others a{display:block;text-decoration:none;background:var(--white);border-radius:var(--r-l);padding:22px 24px}
+.others a:hover h3{text-decoration:underline}
+.others p{margin:0;color:var(--mute);font-size:15px}
+
+/* pris – sort blok */
+.pricing{margin:64px 0 0;background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:clamp(28px,5vw,56px)}
+.pricing h2{color:#fff}
+.pricing>p{color:rgba(255,255,255,.66);margin:0 0 24px;max-width:36em}
+.plans{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:620px}
+.plan{border-radius:var(--r-l);padding:20px 22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.plan.best{background:#fff;color:var(--ink);border-color:#fff}
+.plan b{font-size:15px;font-weight:600}
+.plan .big{font-family:var(--display);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px}
+.plan .big small{font-family:var(--text);font-size:15px;font-weight:500;opacity:.6;letter-spacing:0}
+.plan span{display:block;font-size:14px;opacity:.7}
+.pricing ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:720px}
+.pricing li{color:rgba(255,255,255,.86)}
+.pricing li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prot);margin-right:12px;vertical-align:middle}
+.pricing .store.soon{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}
+
+/* spørgsmål og svar */
+.faq{max-width:760px;border-top:1px solid var(--line);margin-top:10px}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--display);font-size:24px;line-height:1;color:var(--mute)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin:10px 0 0;max-width:40em}
+.safe{font-size:14px;color:var(--mute);margin:40px 0 0;max-width:46em}
+
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer nav{display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+
+@media(max-width:560px){.day{padding:22px 18px 18px;border-radius:28px}.pricing{border-radius:28px}}
+
+.day-list{display:none;list-style:none;margin:0;padding:0;position:relative;z-index:1}
+.day-list li{display:grid;grid-template-columns:48px 14px auto 1fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.day-list time{font-size:13px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.day-list i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.day-list em{font-style:normal;color:rgba(255,255,255,.6)}
+@media(max-width:640px){.day-scroll{display:none}.day-list{display:block}}
+
+/* ---------- Farver: appens fire datafarver brugt som flader ---------- */
+:root{--kcal-t:#FDE9E3;--prot-t:#EEE8FE;--carb-t:#E6ECFF;--fat-t:#FCF2D9}
+body{background:
+  radial-gradient(900px 520px at 92% -8%,rgba(142,108,240,.30),transparent 62%),
+  radial-gradient(760px 460px at -6% 8%,rgba(91,124,250,.20),transparent 60%),
+  radial-gradient(700px 420px at 60% 38%,rgba(232,115,90,.10),transparent 65%),
+  var(--paper)}
+.kicker{color:var(--prot);font-weight:700}
+.store.soon{border:0;box-shadow:0 6px 24px rgba(91,124,250,.14)}
+/* trin: hvert tal i sin farve */
+.steps>div:nth-child(1)::before{color:var(--kcal)}
+.steps>div:nth-child(2)::before{color:var(--prot)}
+.steps>div:nth-child(3)::before{color:var(--carb)}
+/* fordele: farvede flader */
+.feats article{position:relative;overflow:hidden}
+.feats article:nth-child(4n+1){background:var(--kcal-t)}
+.feats article:nth-child(4n+2){background:var(--prot-t)}
+.feats article:nth-child(4n+3){background:var(--carb-t)}
+.feats article:nth-child(4n+4){background:var(--fat-t)}
+.feats .ic{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#fff;font-size:24px;margin-bottom:12px}
+.feats p{color:var(--ink-2)}
+/* hvem er den til: farvede kort */
+.others a:nth-child(1){background:linear-gradient(140deg,var(--kcal-t),#fff 80%)}
+.others a:nth-child(2){background:linear-gradient(140deg,var(--prot-t),#fff 80%)}
+.others a:nth-child(3){background:linear-gradient(140deg,var(--carb-t),#fff 80%)}
+/* funktioner: farvet felt bag telefonen + farvet mærke */
+.fx .tag{background:color-mix(in srgb,var(--c) 16%,#fff);padding:6px 12px 6px 10px;border-radius:999px}
+.fx[style*="--ink"] .tag{background:#fff}
+.phone .frame::before{inset:-48px -70px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
+.fx li::before{height:4px}
+.toc a{border:0;background:color-mix(in srgb,var(--c,#9aa0ad) 14%,#fff)}
+.more article:nth-child(5n+1) h3{color:var(--kcal)}
+.more article:nth-child(5n+2) h3{color:var(--prot)}
+.more article:nth-child(5n+3) h3{color:var(--carb)}
+.more article:nth-child(5n+4) h3{color:#B07D0B}
+/* dagsbånd og pris: mere farve i det sorte */
+.day::before{content:"";position:absolute;inset:-40% 55% auto -10%;height:110%;background:radial-gradient(closest-side,rgba(232,115,90,.26),transparent);pointer-events:none}
+.day::after{background:radial-gradient(closest-side,rgba(91,124,250,.34),transparent)}
+.lane{background:rgba(255,255,255,.08)}
+.pricing{position:relative;overflow:hidden;background:
+  radial-gradient(600px 380px at 100% 0%,rgba(142,108,240,.55),transparent 65%),
+  radial-gradient(520px 340px at 0% 100%,rgba(232,115,90,.40),transparent 65%),
+  radial-gradient(420px 300px at 55% 110%,rgba(91,124,250,.40),transparent 70%),#000}
+.pricing li:nth-child(4n+1)::before{background:var(--kcal)}
+.pricing li:nth-child(4n+2)::before{background:var(--prot)}
+.pricing li:nth-child(4n+3)::before{background:var(--carb)}
+.pricing li:nth-child(4n+4)::before{background:var(--fat)}
+.plan{background:rgba(255,255,255,.10)}
+summary::after{color:var(--prot)}
+
+/* ---------- Forside: tekst + rigtigt skærmbillede ---------- */
+.hero-split{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center}
+@media(min-width:900px){.hero-split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.hero-split>*{min-width:0}
+.hero-split .phone{--c:var(--prot)}
+.langs{display:flex;gap:2px;font-size:14px;font-weight:600}
+.langs a{padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--mute)}
+.langs a[aria-current]{background:#fff;color:var(--ink)}
+.oa{color:var(--mute);margin:18px 0 0}
+html,body{overflow-x:clip}
+/* glød bag telefonen (på figuren, så den ligger bag rammen og over sidens baggrund) */
+.phone{position:relative;isolation:isolate}
+.phone .frame::before{content:none}
+.phone::before{content:"";position:absolute;z-index:-1;inset:-14% -34% -6%;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 60%,transparent),transparent)}
+.hero-split .phone::before{background:
+  radial-gradient(closest-side at 35% 35%,rgba(142,108,240,.55),transparent),
+  radial-gradient(closest-side at 70% 70%,rgba(232,115,90,.40),transparent)}
+@media(min-width:760px){.feats article:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* =====================================================================
+   Polering (design elevation) – ét lag ovenpå, så alt følger samme system
+   Farver: Tailwind gray-skala i stedet for ren sort/hvid. Afstand: 8px-rytme.
+   Hjørner: 999 (piller/knapper), 16 (små flader), 24 (kort), 32 (store blokke).
+   ===================================================================== */
+:root{
+  --ink:#111827;        /* gray-900 */
+  --ink-2:#374151;      /* gray-700 */
+  --mute:#6B7280;       /* gray-500 */
+  --line:#E5E7EB;       /* gray-200 */
+  --paper:#F6F7F9;
+  --r-xl:32px; --r-l:24px; --r-m:16px;
+  --sh-card:0 1px 2px rgba(17,24,39,.04),0 8px 24px -12px rgba(17,24,39,.10);
+}
+body{font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* fastgjort menu med blød frostet baggrund i fuld bredde */
+header.top{position:sticky;top:0;z-index:30;padding:14px 0}
+header.top::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;
+  background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.nav a{transition:color .15s ease-out}
+.btn,.store{transition:transform .15s ease-out,box-shadow .15s ease-out}
+.btn:hover{box-shadow:0 8px 20px -8px rgba(17,24,39,.45)}
+a.store:hover{transform:translateY(-1px)}
+
+/* rytme mellem sektioner: 96/64 px */
+section{padding:96px 0 0}
+section.hero{padding:40px 0 48px}
+.day{margin-top:16px}
+section+.day,.hero+.day{margin-top:0}
+@media(max-width:760px){section{padding-top:64px}section.hero{padding:24px 0 32px}}
+h2{margin-bottom:24px}
+.intro,.fx p,.lead{max-width:36em}
+
+/* typografi: stramt i display, rolige brødtekster, faste talbredder */
+h1{letter-spacing:-.04em}
+h2{letter-spacing:-.032em}
+h3{font-size:19px;font-weight:600;letter-spacing:-.012em}
+.plan .big,.day-list time,.ev em,.day-foot,.hours{font-variant-numeric:tabular-nums}
+.kicker{letter-spacing:-.005em}
+
+/* kort: ens hjørner, blød farvet skygge i stedet for kanter */
+.feats article,.others a,.store.soon{border-radius:var(--r-l)}
+.store{border-radius:var(--r-m)}
+.others a{box-shadow:var(--sh-card);transition:box-shadow .15s ease-out,transform .15s ease-out}
+.others a:hover{box-shadow:0 2px 4px rgba(17,24,39,.04),0 16px 32px -14px rgba(142,108,240,.35)}
+.others a:hover h3{text-decoration:none}
+.others h3{margin-bottom:8px}
+.feats article{padding:28px 28px 26px}
+.feats .ic{box-shadow:0 6px 16px -6px rgba(17,24,39,.18)}
+.feats p,.others p{line-height:1.6}
+
+/* dagsbånd: lidt mere luft og ens hjørner */
+.day{border-radius:var(--r-xl);padding:32px 32px 28px}
+.lane{height:40px;border-radius:var(--r-m)}
+.day-note{border-radius:var(--r-m);padding:14px 18px}
+@media(max-width:560px){.day{padding:24px 20px 20px;border-radius:var(--r-l)}}
+
+/* funktioner: telefoner i ens størrelse, luft omkring */
+.fx{padding:112px 0 0;gap:48px}
+@media(max-width:879px){.fx{padding-top:72px;gap:32px}}
+.phone{width:min(292px,78vw)}
+.phone .frame{border-radius:44px;padding:8px;box-shadow:0 30px 60px -24px rgba(17,24,39,.45)}
+.phone img{border-radius:36px}
+.toc{gap:8px}
+.toc a{transition:background .15s ease-out}
+.more article{padding:24px 0}
+
+/* pris */
+.pricing{border-radius:var(--r-xl);margin-top:112px}
+.plan{border-radius:var(--r-l);padding:24px}
+.plan.best{box-shadow:0 20px 40px -20px rgba(142,108,240,.6)}
+@media(max-width:760px){.pricing{margin-top:72px}}
+
+/* spørgsmål og svar */
+details{padding:20px 0}
+summary{transition:color .15s ease-out}
+summary:hover{color:var(--prot)}
+.safe{margin-top:56px}
+footer{margin-top:96px}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pricing{background:
+  radial-gradient(600px 380px at 100% 0%,rgba(142,108,240,.55),transparent 65%),
+  radial-gradient(520px 340px at 0% 100%,rgba(232,115,90,.40),transparent 65%),
+  radial-gradient(420px 300px at 55% 110%,rgba(91,124,250,.40),transparent 70%),var(--ink)}
+
+/* =====================================================================
+   Mættede farver (ingen pastel). Lidt dybere toner af appens farver,
+   så hvid tekst er let at læse (kontrast ≥ 4.5:1). Gul bruger mørk tekst.
+   ===================================================================== */
+:root{--coral:#C8452A;--violet:#6A45E0;--blue:#3555D9;--gold:#F2B21B}
+/* baggrund: ingen blege vaske – ren og lys, farven kommer fra fladerne */
+body{background:var(--paper)}
+.kicker{color:var(--violet)}
+
+/* fordele: helt farvede kort */
+.feats article{color:#fff}
+.feats article h3{color:#fff}
+.feats article p{color:rgba(255,255,255,.9)}
+.feats article:nth-child(4n+1){background:var(--coral)}
+.feats article:nth-child(4n+2){background:var(--violet)}
+.feats article:nth-child(4n+3){background:var(--blue)}
+.feats article:nth-child(4n+4){background:var(--gold);color:var(--ink)}
+.feats article:nth-child(4n+4) h3{color:var(--ink)}
+.feats article:nth-child(4n+4) p{color:rgba(17,24,39,.82)}
+.feats .ic{background:rgba(255,255,255,.95);box-shadow:none}
+
+/* hvem er den til: farvede kort */
+.others a{color:#fff;box-shadow:none}
+.others a h3{color:#fff}
+.others a p{color:rgba(255,255,255,.9)}
+.others a:nth-child(1){background:var(--coral)}
+.others a:nth-child(2){background:var(--violet)}
+.others a:nth-child(3){background:var(--blue)}
+.others a:hover{box-shadow:0 18px 36px -16px rgba(17,24,39,.5);transform:translateY(-2px)}
+
+/* trin: kraftige tal */
+.steps>div:nth-child(1)::before{color:var(--coral)}
+.steps>div:nth-child(2)::before{color:var(--violet)}
+.steps>div:nth-child(3)::before{color:var(--blue)}
+
+/* funktioner: fyldte mærker og menupunkter */
+.fx{--cc:var(--c)}
+.fx[style*="--kcal"]{--cc:var(--coral)}
+.fx[style*="--prot"]{--cc:var(--violet)}
+.fx[style*="--carb"]{--cc:var(--blue)}
+.fx[style*="--fat"]{--cc:var(--gold)}
+.fx .tag{background:var(--cc);color:#fff}
+.fx[style*="--fat"] .tag{color:var(--ink)}
+.fx[style*="--ink"] .tag{background:var(--ink);color:#fff}
+.fx .tag i{background:#fff}
+.fx[style*="--fat"] .tag i{background:var(--ink)}
+.fx li::before{background:var(--cc)}
+.toc a{background:#fff;box-shadow:var(--sh-card)}
+.toc a i{width:10px;height:10px}
+
+/* telefoner: fyldt farvecirkel bag i stedet for bleg glød */
+.phone::before{inset:8% -18% 14%;border-radius:50%;background:var(--cc,var(--violet));filter:none;opacity:1}
+.fx[style*="--ink"] .phone::before{background:var(--violet)}
+.hero-split .phone::before{background:var(--violet)}
+.phone figcaption{position:relative}
+
+/* dagsbånd og pris: kraftigere lys i det mørke */
+.day::before{background:radial-gradient(closest-side,rgba(200,69,42,.55),transparent)}
+.day::after{background:radial-gradient(closest-side,rgba(53,85,217,.6),transparent)}
+.pricing{background:
+  radial-gradient(560px 360px at 100% 0%,rgba(106,69,224,.9),transparent 65%),
+  radial-gradient(480px 320px at 0% 100%,rgba(200,69,42,.75),transparent 65%),
+  radial-gradient(420px 300px at 55% 115%,rgba(53,85,217,.7),transparent 70%),var(--ink)}
+.plan.best{box-shadow:0 20px 40px -20px rgba(106,69,224,.9)}
+summary::after,summary:hover{color:var(--violet)}
+.store.soon{box-shadow:0 6px 18px -8px rgba(17,24,39,.3)}
+.phone::before{inset:auto;left:50%;top:46%;width:128%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.feats article:nth-child(5){background:var(--ink)}
