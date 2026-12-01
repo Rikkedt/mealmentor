@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="bf6242a6ef"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=ff94f68a"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=ff94f68a"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="320e5a51b0"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=ff94f68a"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=ff94f68a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#1b1413);--ink:light-dark(#22160f,#f6ece6);--mute:light-dark(#6f5d52,#bba89c);
 --tomato:#e4432a;--tomato-d:light-dark(#c3331d,#ff6a4f);--line:light-dark(#efe2da,#3a2b27);--card:light-dark(#fff,#241a18);
---soft:light-dark(#fff6f2,#2a1d1a);--prot:#2f7d4f;--fat:#f2a516;--carb:#4f7fd9}
+--soft:light-dark(#fff6f2,#2a1d1a);--prot:#2f7d4f;--fat:#f2a516;--carb:#4f7fd9;--fib:#2e9d6a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -344,7 +344,7 @@ html,body{max-width:100%;overflow-x:hidden}
 :root{--bg:light-dark(#F1F1F4,#16181C);--g1:light-dark(#FAFAFB,#1C1E23);--g2:light-dark(#E2E3E8,#121317);
 --ink:light-dark(#111111,#F2F3F5);--mute:light-dark(#6B6E76,#9BA1AB);--line:light-dark(#E4E5EA,#30333B);
 --card:light-dark(#FFFFFF,#22252B);--card2:light-dark(#F4F4F6,#1D2025);--soft:light-dark(#F1F1F4,#2A2D34);
---tomato:#E8735A;--tomato-d:light-dark(#C2412D,#FF9B85);--prot:#8E6CF0;--fat:#E0A526;--carb:#5B7CFA;
+--tomato:#E8735A;--tomato-d:light-dark(#C2412D,#FF9B85);--prot:#8E6CF0;--fat:#E0A526;--carb:#5B7CFA;--fib:#3FAF7A;
 --acc:light-dark(#111111,#F2F3F5);--accInk:light-dark(#FFFFFF,#111111);
 --sh:0 6px 22px light-dark(rgba(17,17,17,.07),rgba(0,0,0,.35));--dark:linear-gradient(135deg,#5E6168 0%,#34363C 55%,#1C1D21 100%)}
 body{font-family:'Inter Tight',system-ui,sans-serif;background:var(--bg) linear-gradient(180deg,var(--g1) 0%,var(--g2) 100%) fixed;letter-spacing:-.1px}
@@ -788,6 +788,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),.qt:focus:not(:focu
 /* forsiden skal ikke kunne scrolle, når indholdet kan være der */
 body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
 #v-vej>main.band{padding-bottom:8px}
+.mq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}.mq small{flex:1 0 100%;opacity:.8}.mqc{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);opacity:.9}.mqc.ok{color:var(--ok,#2e9d6a);font-weight:600}.mqline{margin:4px 0 8px;opacity:.8}
 .eaten{margin:6px 0 10px}.eaten summary{cursor:pointer;font-size:14px;opacity:.8}.eatl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.eatl button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px}.eatl small{white-space:nowrap;opacity:.75}
 </style>
 </head>
@@ -915,6 +916,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <span class="small" id="mealAIMsg"></span>
 <div class="row"><label>Dato<input class="t" type="date" name="d" required></label><label>Kl.<input class="t" type="time" name="tm" required></label></div>
 <div class="row3"><label>kcal<input class="t" type="number" name="kcal" min="0" inputmode="numeric" required></label><label>Protein g<input class="t" type="number" name="protein" min="0" step="0.1" inputmode="decimal"></label><label>Fedt g<input class="t" type="number" name="fedt" min="0" step="0.1" inputmode="decimal"></label></div>
+<input type="hidden" name="fiber"><input type="hidden" name="ufedt">
 <div class="fbtn"><button class="go">Gem</button><a href="#mad" class="small">Eller scan med kamera</a><span class="ok-msg"></span></div></form>
 
 <form class="form sleepf" id="fSleep" hidden><h3>Søvn</h3>
@@ -1200,45 +1202,46 @@ document.querySelectorAll('#scanMode [data-m]').forEach(b=>b.onclick=()=>{scanMo
   hintEl.innerHTML=hints[scanMode];go.textContent=scanMode==='label'?'Aflæs deklaration':'Beregn næringsindhold';$('extra').placeholder=scanMode==='label'?'Fx: jeg spiste halvdelen af pakken':'Fx: stegt i smør, stor portion, 2 skiver rugbrød';});
 const labelPrompt=extra=>`Billedet viser en fødevarepakke, typisk næringsdeklarationen. Aflæs produktnavnet og næringsindholdet pr. 100 g (eller pr. 100 ml for drikke).
 ${extra?'Brugerens ekstra info: '+extra:''}
-Svar KUN med JSON: {"titel":"produktnavn på dansk","pr100":{"kcal":0,"protein":0,"fedt":0,"kulhydrat":0},"portion_g":null,"sikkerhed":"lav|middel|høj","note":"kort sætning"}
-"portion_g" er den mængde brugeren sandsynligvis har spist i gram: brug brugerens info, ellers en angivet portion på pakken, ellers pakkens størrelse hvis den er lille (fx en bar), ellers 100. Står deklarationen i kJ, så omregn til kcal. Kan du ikke se en deklaration, så estimér ud fra produktet og sæt sikkerhed til "lav".`;
+Svar KUN med JSON: {"titel":"produktnavn på dansk","pr100":{"kcal":0,"protein":0,"fedt":0,"maettet_fedt":0,"kulhydrat":0,"fiber":0},"portion_g":null,"sikkerhed":"lav|middel|høj","note":"kort sætning"}
+"portion_g" er den mængde brugeren sandsynligvis har spist i gram: brug brugerens info, ellers en angivet portion på pakken, ellers pakkens størrelse hvis den er lille (fx en bar), ellers 100. Står deklarationen i kJ, så omregn til kcal. "maettet_fedt" er "heraf mættede fedtsyrer", og "fiber" er kostfibre; står de ikke på deklarationen, så estimér dem ud fra produktet. Kan du ikke se en deklaration, så estimér ud fra produktet og sæt sikkerhed til "lav".`;
 const prompt=extra=>`Du er ernæringsekspert. Analysér maden på billedet og estimér næringsindholdet så præcist som muligt.
 Brug danske fødevarenavne og typiske danske portionsstørrelser. Medregn sandsynligt skjult fedt (olie, smør, dressing).
 ${extra?'Brugerens ekstra info: '+extra:''}
 Svar KUN med JSON i dette format:
-{"titel":"kort dansk navn på måltidet","emner":[{"navn":"...","gram":0,"kcal":0,"protein":0,"fedt":0,"kulhydrat":0}],"sikkerhed":"lav|middel|høj","note":"én kort sætning om usikkerhed eller antagelser"}
-Værdierne pr. emne gælder for den angivne mængde i gram. Hvis der ikke er mad på billedet, returnér {"titel":"Ingen mad fundet","emner":[],"sikkerhed":"lav","note":"..."}.`;
+{"titel":"kort dansk navn på måltidet","emner":[{"navn":"...","gram":0,"kcal":0,"protein":0,"fedt":0,"umaettet_fedt":0,"kulhydrat":0,"fiber":0}],"sikkerhed":"lav|middel|høj","note":"én kort sætning om usikkerhed eller antagelser"}
+Værdierne pr. emne gælder for den angivne mængde i gram. "fiber" er kostfibre i gram. "umaettet_fedt" er den del af fedtet, der er umættet (sundt fedt fra fx olivenolie, rapsolie, nødder, frø, fed fisk og avocado); mættet fedt fra smør, fløde, ost og fedt kød tæller ikke med. Hvis der ikke er mad på billedet, returnér {"titel":"Ingen mad fundet","emner":[],"sikkerhed":"lav","note":"..."}.`;
 go.onclick=async()=>{
   if(!blob||!sample)return;go.disabled=true;
   res.innerHTML=`<div class="empty"><div><div class="spin"></div>${scanMode==='label'?'Aflæser deklarationen …':'Kigger på din tallerken …'}</div></div>`;
   try{if(scanMode==='label'){const L=await sample.json(labelPrompt($('extra').value.trim()),{images:[blob],modelTier:'quick'}),q=L.pr100||{};
       current={titel:L.titel||'Produkt',sikkerhed:L.sikkerhed||'middel',note:(L.note?L.note+' ':'')+'Tallene er pr. 100 g fra deklarationen. Skriv hvor mange gram du spiste.',
-        emner:[{navn:L.titel||'Produkt',gram:+L.portion_g||100,base:100,kcal:+q.kcal||0,protein:+q.protein||0,fedt:+q.fedt||0,kulhydrat:+q.kulhydrat||0}]};render();return;}
+        emner:[{navn:L.titel||'Produkt',gram:+L.portion_g||100,base:100,kcal:+q.kcal||0,protein:+q.protein||0,fedt:+q.fedt||0,kulhydrat:+q.kulhydrat||0,fiber:+q.fiber||0,ufedt:Math.max(0,(+q.fedt||0)-(+q.maettet_fedt||0))}]};render();return;}
     const data=await sample.json(prompt($('extra').value.trim()),{images:[blob],modelTier:'default'});
     current={titel:data.titel||'Måltid',sikkerhed:data.sikkerhed||'middel',note:data.note||'',
-      emner:(data.emner||[]).map(e=>({navn:e.navn,gram:+e.gram||0,base:+e.gram||1,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0}))};
+      emner:(data.emner||[]).map(e=>({navn:e.navn,gram:+e.gram||0,base:+e.gram||1,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0,fiber:+e.fiber||0,ufedt:Math.min(+e.fedt||0,+e.umaettet_fedt||0)}))};
     render();
   }catch(e){res.innerHTML=`<div class="empty"><div><p class="err">Det gik ikke.</p><p>${e&&['login','daily_limit','photo_limit','rate_limited'].includes(e.code)?aiErr(e):e&&e.code==='not_granted'?'AI-adgang blev ikke givet.':'Prøv igen med et tydeligere billede.'}</p></div></div>`;}
   finally{go.disabled=!blob;}
 };
-function sums(list){return list.reduce((a,e)=>{const f=e.base?e.gram/e.base:0;a.kcal+=e.kcal*f;a.protein+=e.protein*f;a.fedt+=e.fedt*f;a.kulhydrat+=e.kulhydrat*f;a.gram+=e.gram;return a;},{kcal:0,protein:0,fedt:0,kulhydrat:0,gram:0});}
+function sums(list){return list.reduce((a,e)=>{const f=e.base?e.gram/e.base:0;a.kcal+=e.kcal*f;a.protein+=e.protein*f;a.fedt+=e.fedt*f;a.kulhydrat+=e.kulhydrat*f;a.fiber+=(+e.fiber||0)*f;a.ufedt+=(+e.ufedt||0)*f;a.gram+=e.gram;return a;},{kcal:0,protein:0,fedt:0,kulhydrat:0,fiber:0,ufedt:0,gram:0});}
 function ring(t){const kp=t.protein*4,kf=t.fedt*9,kk=t.kulhydrat*4,tot=kp+kf+kk||1,C=2*Math.PI*52;let off=0;
   const seg=(v,col)=>{const len=v/tot*C;const s=`<circle cx="64" cy="64" r="52" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`;off+=len;return s;};
   return `<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="52" fill="none" stroke="var(--line)" stroke-width="16"/>${seg(kp,'var(--prot)')}${seg(kf,'var(--fat)')}${seg(kk,'var(--carb)')}</svg>`;}
 function render(){
   const c=current;
   if(!c.emner.length){res.innerHTML=`<div class="empty"><div><p class="title">${esc(c.titel)}</p><p>${esc(c.note)}</p></div></div>`;return;}
-  const t=sums(c.emner),mx=Math.max(t.protein,t.fedt,t.kulhydrat,1);
+  const t=sums(c.emner),mx=Math.max(t.protein,t.fedt,t.kulhydrat,t.fiber,1),q=mealQ({kcal:t.kcal,protein:t.protein,fedt:t.fedt,fiber:t.fiber,ufedt:t.ufedt});
   const mrow=(n,v,col)=>`<div class="m"><span>${n}</span><div class="bar"><i style="width:${v/mx*100}%;background:${col}"></i></div><b>${r1(v)} g</b></div>`;
   res.innerHTML=`<div class="head"><div class="ring">${ring(t)}<div class="c"><div><div class="big">${r0(t.kcal)}</div><div class="unit">kcal</div></div></div></div>
   <div><div class="title">${esc(c.titel)}</div><div class="conf">Sikkerhed: ${esc(c.sikkerhed)} · ca. ${r0(t.gram)} g i alt</div></div></div>
-  <div class="macros">${mrow('Protein',t.protein,'var(--prot)')}${mrow('Fedt',t.fedt,'var(--fat)')}${mrow('Kulhydrat',t.kulhydrat,'var(--carb)')}</div>
+  <div class="macros">${mrow('Protein',t.protein,'var(--prot)')}${mrow('Fedt',t.fedt,'var(--fat)')}${mrow('Kulhydrat',t.kulhydrat,'var(--carb)')}${mrow('Fiber',t.fiber,'var(--fib)')}</div>
+  <p class="small mqline">${MQT.healthy}: ${r1(t.ufedt)} g${q?' · '+(q.good?MQT.good:MQT.miss+' '+andList(q.miss.map(x=>x.toLowerCase()))):''}</p>
   <table><thead><tr><th>Indhold</th><th class="n">Gram</th><th class="n">kcal</th><th class="n">Prot.</th><th class="n">Fedt</th></tr></thead><tbody>
   ${c.emner.map((e,i)=>{const f=e.gram/e.base;return `<tr><td>${esc(e.navn)}</td><td class="n"><input type="number" min="0" step="5" inputmode="numeric" value="${r0(e.gram)}" data-i="${i}" aria-label="Gram ${esc(e.navn)}"></td><td class="n">${r0(e.kcal*f)}</td><td class="n">${r1(e.protein*f)}</td><td class="n">${r1(e.fedt*f)}</td></tr>`;}).join('')}
   </tbody></table>${c.note?`<p class="note">${esc(c.note)}</p>`:''}
   <div class="btns" style="align-items:center"><label class="small" for="mtime">Spist kl.</label><input class="t" type="time" id="mtime" value="${nowT().slice(11)}" style="width:8em"><button class="go" id="add">Læg til dagens log</button></div>`;
   res.querySelectorAll('td input').forEach(inp=>inp.onchange=()=>{c.emner[+inp.dataset.i].gram=Math.max(0,+inp.value||0);render();});
-  $('add').onclick=()=>{const s=sums(c.emner);D.meals.push({id:uid(),t:today+'T'+($('mtime').value||nowT().slice(11)),titel:c.titel,kcal:s.kcal,protein:s.protein,fedt:s.fedt,kulhydrat:s.kulhydrat,...(s.gram>0?{gram:Math.round(s.gram)}:{})});save();drawLog();toast(`${c.titel} er tilføjet · ${nf(r0(s.kcal))} kcal`);$('reset').click();window.scrollTo({top:0,behavior:'smooth'});};
+  $('add').onclick=()=>{const s=sums(c.emner);D.meals.push({id:uid(),t:today+'T'+($('mtime').value||nowT().slice(11)),titel:c.titel,kcal:s.kcal,protein:s.protein,fedt:s.fedt,kulhydrat:s.kulhydrat,fiber:r1(s.fiber),ufedt:r1(s.ufedt),...(s.gram>0?{gram:Math.round(s.gram)}:{})});save();drawLog();toast(`${c.titel} er tilføjet · ${nf(r0(s.kcal))} kcal`);$('reset').click();window.scrollTo({top:0,behavior:'smooth'});};
 }
 function drawLog(){
   const log=D.meals.filter(m=>m.t.startsWith(today)).sort((a,b)=>b.t.localeCompare(a.t)).map(m=>({...m,tid:m.t.slice(11)}));
@@ -1622,16 +1625,22 @@ const lateH=()=>+S().late||20;
 const isOA=()=>!!S().oa&&S().oa!=='nej';
 const OAT={peri:'perimenopause',ja:'i overgangsalderen',efter:'efter overgangsalderen'};
 function doseOn(k){let cur=null;for(const d of [...D.doses].sort((a,b)=>a.d.localeCompare(b.d))){if(d.d<=k)cur=d;else break;}return cur;}
+/* Godt måltid: mindst 20 g protein, 5 g fiber, og mindst halvdelen af fedtet er sundt (umættet). Små mellemmåltider (under 150 kcal) og måltider uden fiberdata vurderes ikke. */
+const Q_MISS={protein:'Protein',fiber:'Fiber',fedt:'Sundt fedt'},MQT={good:'✓ Godt måltid',goodS:'✓ godt',miss:'Mangler',missS:'mangler',healthy:'Heraf sundt fedt',today:'Gode måltider i dag'};
+function mealQ(m){if(!m||m.fiber==null||(+m.kcal||0)<150)return null;const miss=[];
+  if((+m.protein||0)<20)miss.push(Q_MISS.protein);if((+m.fiber||0)<5)miss.push(Q_MISS.fiber);if((+m.fedt||0)>=5&&(+m.ufedt||0)/(+m.fedt)<0.5)miss.push(Q_MISS.fedt);
+  return {t:m.t,titel:m.titel,good:!miss.length,miss};}
 function day(k){
   const entries=D.meals.filter(m=>m.t.startsWith(k)).sort((a,b)=>a.t.localeCompare(b.t)),meals=[];
   entries.forEach(e=>{const g=meals.at(-1);
-    if(g&&hr(e.t)-hr(g.lastT)<=0.5){g.items.push(e);g.lastT=e.t;g.titel=g.items.map(x=>x.titel).join(' + ');['kcal','protein','fedt','kulhydrat'].forEach(f=>g[f]=(+g[f]||0)+(+e[f]||0));}
-    else meals.push({t:e.t,lastT:e.t,titel:e.titel,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0,items:[e]});});
+    if(g&&hr(e.t)-hr(g.lastT)<=0.5){g.items.push(e);g.lastT=e.t;g.titel=g.items.map(x=>x.titel).join(' + ');['kcal','protein','fedt','kulhydrat'].forEach(f=>g[f]=(+g[f]||0)+(+e[f]||0));if(g.fiber!=null&&e.fiber!=null){g.fiber+=+e.fiber||0;g.ufedt+=+e.ufedt||0;}else if(+e.kcal>=60){g.fiber=null;g.ufedt=null;}}
+    else meals.push({t:e.t,lastT:e.t,titel:e.titel,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0,fiber:e.fiber!=null?+e.fiber||0:null,ufedt:e.fiber!=null?+e.ufedt||0:null,items:[e]});});
   const sum=f=>meals.reduce((a,m)=>a+(+m[f]||0),0),wo=D.workouts.filter(x=>x.t.startsWith(k)),dose=doseOn(k),wt=D.weights.find(x=>x.d===k),sl=D.sleep.find(x=>x.d===k);
   let gap=0,gapMeal=0;
   for(let i=1;i<meals.length;i++){const g=hr(meals[i].t)-hr(meals[i-1].t);if(g>gap){gap=g;gapMeal=meals[i].kcal;}}
   const kcal=sum('kcal');
-  return {k,meals,n:meals.length,kcal,protein:sum('protein'),fedt:sum('fedt'),kulhydrat:sum('kulhydrat'),
+  const qs=meals.map(mealQ).filter(Boolean);
+  return {k,meals,n:meals.length,kcal,protein:sum('protein'),fedt:sum('fedt'),kulhydrat:sum('kulhydrat'),fiber:meals.every(m=>m.fiber!=null)?sum('fiber'):null,ufedt:meals.every(m=>m.fiber!=null)?sum('ufedt'):null,qN:qs.length,qGood:qs.filter(q=>q.good).length,qs,
     first:meals.length?hr(meals[0].t):null,last:meals.length?hr(meals[meals.length-1].t):null,
     lateKcal:meals.filter(m=>hr(m.t)>=lateH()).reduce((a,m)=>a+(+m.kcal||0),0),gap,gapShare:kcal?gapMeal/kcal:0,
     wo,woMin:wo.reduce((a,x)=>a+(+x.min||0),0),weight:wt?+wt.kg:null,dose,sleep:sl||null,sleepH:sl?sleepLen(sl.from,sl.to):null,
@@ -1780,7 +1789,7 @@ function drawLeft(){
   const pTxt=x=>x.prot!=null?` · ${isOA()?'mindst ':''}${nf(isOA()?Math.max(25,x.prot):x.prot)} g protein`:'';
   el.innerHTML=(D.meals.length?'':startCard(true))+`<div class="lgrid">${big('Kalorier tilbage',r.kLeft,'',kp,r.d.kcal,r.t.v)}${r.pt?big('Protein tilbage',r.pLeft,' g',pp,r.d.protein,r.pt):''}</div>
   <p class="lstatus">${parts.map(esc).join(' · ')}</p>
-  ${(()=>{const tm=D.meals.filter(m=>m.t.slice(0,10)===today).sort((a,b)=>a.t.localeCompare(b.t));return tm.length?`<details class="more eaten"><summary>Spist i dag (${tm.length}) · tryk for at rette</summary><ul class="eatl">${tm.map(m=>`<li><button type="button" class="ghost" data-medit="${m.id}"><span>${m.t.slice(11,16)} ${esc(m.titel)}</span><small>${nf(r0(m.kcal))} kcal ✎</small></button></li>`).join('')}</ul></details>`:'';})()}
+  ${(()=>{const tm=D.meals.filter(m=>m.t.slice(0,10)===today).sort((a,b)=>a.t.localeCompare(b.t));const dq=day(today).qs;return (dq.length?`<div class="mq"><small>${MQT.today}: <b>${dq.filter(q=>q.good).length} af ${dq.length}</b></small>${dq.map(q=>`<span class="mqc${q.good?' ok':''}">${q.t.slice(11,16)} ${q.good?MQT.goodS:MQT.missS+' '+andList(q.miss.map(x=>x.toLowerCase()))}</span>`).join('')}</div>`:'')+(tm.length?`<details class="more eaten"><summary>Spist i dag (${tm.length}) · tryk for at rette</summary><ul class="eatl">${tm.map(m=>`<li><button type="button" class="ghost" data-medit="${m.id}"><span>${m.t.slice(11,16)} ${esc(m.titel)}</span><small>${nf(r0(m.kcal))} kcal ✎</small></button></li>`).join('')}</ul></details>`:'');})()}
   ${next?`<div class="sec-h spis-h"><b>SPIS</b><span>${r.d.n} af ${r.pat.typ}</span></div><div class="lnext"><button class="lswap" id="lSwap" type="button" aria-label="Byt forslag" title="Byt forslag"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></button><small>Næste måltid · ${next.late?'snarest':`ca. kl. ${kl(next.h)}`}</small><b>${next.name}: ${foodFor(next.name,next.kcal)}</b><div class="lbar"><i style="width:${kp}%"></i></div><div class="lrow"><span><b>${nf(Math.round(next.kcal/10)*10)} kcal</b>${pTxt(next)}</span><span class="lact"><button class="lcheck" id="lCheck" aria-label="Log ${next.name.toLowerCase()}">✓</button></span></div>${r.slots.length>1?`<span class="lthen">Derefter: ${r.slots.slice(1).map(x=>`${x.name.toLowerCase()} ca. kl. ${kl(x.h)}, ${nf(Math.round(x.kcal/10)*10)} kcal`).join(' · ')}</span>`:''}</div>`:''}
   ${r.missed&&r.missed.length&&!over?r.missed.map(m=>`<div class="lmiss"><span>Har du spist ${m.name.toLowerCase()}?</span><span class="lmiss-b"><button type="button" class="ghost" data-mlog="${m.name}" data-mh="${m.h}">Ja, log den</button><button type="button" class="ghost" data-mskip="${m.name}">Sprang over</button></span></div>`).join(''):''}
 `;
@@ -2024,7 +2033,7 @@ function drawCorr(){if(!$('corr'))return;const c=correlations();$('corr').innerH
 
 /* AI */
 function aiData(n){
-  return range(n).map(d=>({dato:d.k,maaltider:d.n,kcal:r0(d.kcal),protein_g:r0(d.protein),fedt_g:r0(d.fedt),
+  return range(n).map(d=>({dato:d.k,maaltider:d.n,kcal:r0(d.kcal),protein_g:r0(d.protein),fedt_g:r0(d.fedt),...(d.fiber!=null?{fiber_g:r0(d.fiber),sundt_fedt_g:r0(d.ufedt)}:{}),...(d.qN?{gode_maaltider:`${d.qGood} af ${d.qN}`}:{}),
     foerste:d.first!=null?fmtH(d.first):null,sidste:d.last!=null?fmtH(d.last):null,kcal_i_spisepausen:r0(d.lateKcal),traening_min:d.woMin,
     soevn:d.sleep?`${d.sleep.from}-${d.sleep.to} (${nf(d.sleepH,1)} t, ${QUAL[d.sleep.q]}${d.sleep.hot?', hedeture':''})`:null,
     vaegt_kg:d.weight,glp1:d.dose?`${d.dose.med||'GLP-1'} ${d.dose.mg} mg`:null,fase:d.dose?PH[d.dose.phase]:null,dage_efter_dosis:d.sinceDose,
@@ -2065,7 +2074,7 @@ function todayFacts(){const r=remaining(),d=r.d,hu=(D.hunger||[]).filter(x=>x.t.
   const k=r.t?(r.kLeft<0?`${nf(-r.kLeft)} kcal OVER målet (spist ${nf(d.kcal)} af ${nf(r.t.v)} kcal)`:`${nf(r.kLeft)} kcal tilbage (spist ${nf(d.kcal)} af ${nf(r.t.v)} kcal)`):`spist ${nf(d.kcal)} kcal, intet kalorimål`;
   const pr=r.pt?(r.pLeft<=0?`proteinmålet er nået (${nf(d.protein)} af ${nf(r.pt)} g)`:`${nf(r.pLeft)} g protein mangler (spist ${nf(d.protein)} af ${nf(r.pt)} g)`):`${nf(d.protein)} g protein`;
   const hh=r.nowH,part=hh<5?'om natten':hh<10?'om morgenen':hh<12?'om formiddagen':hh<14?'ved middagstid':hh<17?'om eftermiddagen':hh<22?'om aftenen':'sent om aftenen';
-  return `FAKTA FOR I DAG (klokken er ${fmtH(r.nowH)}, altså ${part}${hh<10?' – dagen er lige begyndt, så det er helt normalt at have spist lidt eller intet endnu':''}) – brug disse tal præcist, regn ikke selv. Kald aldrig tidspunktet noget andet end ${part}: ${k}; ${pr}; ${d.n} måltider (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ingen'}); træning ${d.woMin} min; søvn i nat ${d.sleepH!=null?nf(d.sleepH,1)+' t':'ikke logget'}.${huTxt}`;}
+  return `FAKTA FOR I DAG (klokken er ${fmtH(r.nowH)}, altså ${part}${hh<10?' – dagen er lige begyndt, så det er helt normalt at have spist lidt eller intet endnu':''}) – brug disse tal præcist, regn ikke selv. Kald aldrig tidspunktet noget andet end ${part}: ${k}; ${pr}; ${d.n} måltider (${d.meals.map(m=>m.t.slice(11)+' '+m.titel+' '+r0(m.kcal)+' kcal').join('; ')||'ingen'}); træning ${d.woMin} min; søvn i nat ${d.sleepH!=null?nf(d.sleepH,1)+' t':'ikke logget'}.${d.qs.length?` MÅLTIDSKVALITET (et godt måltid har mindst 20 g protein, 5 g fiber og mest sundt, umættet fedt): ${d.qs.map(q=>`kl. ${q.t.slice(11,16)} ${q.good?'godt':'mangler '+q.miss.map(x=>x.toLowerCase()).join(' og ')}`).join('; ')}.`:''}${huTxt}`;}
 /* Ny kommentar fra Mentor ligger øverst (før kcal-kortet), til den er set. Derefter ligger den over dagens måltider. */
 let noteKeyShown='';
 function placeNote(key){noteKeyShown=key;}
@@ -2079,7 +2088,7 @@ async function autoNote(force){
   const ct=c&&(typeof c==='string'?c:c.text);
   if(ct&&!force){show(ct,c.at);return;}
   if(noteBusy||(!force&&noteKeyTried===key))return;noteBusy=true;noteKeyTried=key;txt.innerHTML='<p class="small">Mentoren kigger på dine data …</p>';
-  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nDe seneste 14 dage: ${JSON.stringify(aiData(14))}\n\nSkriv en kort, personlig kommentar til i dag (højst 50 ord, ingen overskrifter, ingen punktopstilling). Kommentaren vises lige under et kort, der allerede viser kalorier og protein tilbage eller over målet. Derfor: nævn IKKE kcal- eller proteintal og regn ikke selv; det eneste kalorimål er det i FAKTA FOR I DAG (gennemsnit fra den stabile periode er ikke dagens mål). Er brugeren over målet, så sig det kort og venligt uden at gøre det til en stor sag, og ros aldrig et indtag over målet. Giv ét konkret råd til resten af dagen. Brug tidspunktet fra FAKTA FOR I DAG præcist; skriv aldrig fx "midt på dagen", hvis det er morgen. Om morgenen skal du ikke påpege, at der mangler meget protein eller mange kalorier – foreslå i stedet en god start på dagen. Nævn ikke træning, medmindre der er for lidt af den (fx ingen træning i 4 dage). Spisepausen om aftenen starter kl. ${lateH()}: foreslå aldrig at spise i spisepausen. Er klokken efter kl. ${lateH()}, eller er dagens kalorier brugt, så foreslå i stedet vand, te eller at vente til morgenmaden. Rådene må ikke modsige hinanden. Skriv ikke om ærlighed, og gentag ikke appens anbefalinger.`;
+  const p=`${rules}\n\n${context()}\n\n${todayFacts()}\n\nDe seneste 14 dage: ${JSON.stringify(aiData(14))}\n\nSkriv en kort, personlig kommentar til i dag (højst 50 ord, ingen overskrifter, ingen punktopstilling). Kommentaren vises lige under et kort, der allerede viser kalorier og protein tilbage eller over målet. Derfor: nævn IKKE kcal- eller proteintal og regn ikke selv; det eneste kalorimål er det i FAKTA FOR I DAG (gennemsnit fra den stabile periode er ikke dagens mål). Er brugeren over målet, så sig det kort og venligt uden at gøre det til en stor sag, og ros aldrig et indtag over målet. Giv ét konkret råd til resten af dagen. Står der MÅLTIDSKVALITET, og manglede et måltid fiber, protein eller sundt fedt, så må rådet gerne være, hvordan næste måltid får det med (fx grønt, rugbrød, bælgfrugter, nødder, olivenolie, fisk). Brug tidspunktet fra FAKTA FOR I DAG præcist; skriv aldrig fx "midt på dagen", hvis det er morgen. Om morgenen skal du ikke påpege, at der mangler meget protein eller mange kalorier – foreslå i stedet en god start på dagen. Nævn ikke træning, medmindre der er for lidt af den (fx ingen træning i 4 dage). Spisepausen om aftenen starter kl. ${lateH()}: foreslå aldrig at spise i spisepausen. Er klokken efter kl. ${lateH()}, eller er dagens kalorier brugt, så foreslå i stedet vand, te eller at vente til morgenmaden. Rådene må ikke modsige hinanden. Skriv ikke om ærlighed, og gentag ikke appens anbefalinger.`;
   try{const r=await sample(p,{modelTier:'quick',onText:({text})=>{txt.innerHTML=md(text);}});const at=nowT().slice(11);if(!String(r.text||'').trim())throw new Error('empty');store.set(key,{text:r.text,at});show(r.text,at);}
   catch(e){txt.innerHTML=`<p class="small">${aiErr(e)}</p>`;}finally{noteBusy=false;}
 }
@@ -2171,12 +2180,12 @@ $('nNext').onclick=()=>{if(nightKey<today)setNight(addDays(nightKey,1));};
 $('fSleep').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const [n,d]=b.dataset.s.split(':'),inp=$('fSleep').elements[n];let m=Math.round(hm(inp.value||'00:00')*60)+(+d);m=((m%1440)+1440)%1440;inp.value=pad(Math.floor(m/60))+':'+pad(m%60);updSleepLen();});
 const val=(f,n)=>f.elements[n].value;
 $('fMeal').onsubmit=e=>{e.preventDefault();const f=e.target;
-  const at=amtTxt(f);D.meals.push({id:uid(),t:val(f,'d')+'T'+val(f,'tm'),titel:val(f,'titel').trim()+(at?` (${at})`:''),kcal:+val(f,'kcal')||0,protein:+val(f,'protein')||0,fedt:+val(f,'fedt')||0,kulhydrat:0,...(f.elements.unit&&f.elements.unit.value==='g'&&+val(f,'amt')>0?{gram:+val(f,'amt')}:{})});
-  ['titel','kcal','protein','fedt','amt'].forEach(n=>f.elements[n].value='');f.elements.unit.value='portion';mealBase=null;f.querySelectorAll('[data-p]').forEach(x=>x.removeAttribute('aria-pressed'));$('mealAIMsg').textContent='';save();drawLog();flash(f,'Gemt');};
+  const at=amtTxt(f);D.meals.push({id:uid(),t:val(f,'d')+'T'+val(f,'tm'),titel:val(f,'titel').trim()+(at?` (${at})`:''),kcal:+val(f,'kcal')||0,protein:+val(f,'protein')||0,fedt:+val(f,'fedt')||0,kulhydrat:0,...(val(f,'fiber')!==''?{fiber:+val(f,'fiber'),ufedt:Math.min(+val(f,'fedt')||0,+val(f,'ufedt')||0)}:{}),...(f.elements.unit&&f.elements.unit.value==='g'&&+val(f,'amt')>0?{gram:+val(f,'amt')}:{})});
+  ['titel','kcal','protein','fedt','amt','fiber','ufedt'].forEach(n=>f.elements[n].value='');f.elements.unit.value='portion';mealBase=null;f.querySelectorAll('[data-p]').forEach(x=>x.removeAttribute('aria-pressed'));$('mealAIMsg').textContent='';save();drawLog();flash(f,'Gemt');};
 let mealBase=null;
 const amtTxt=f=>{const a=+val(f,'amt'),u=val(f,'unit');return a?`${nf(a,a%1?1:0)} ${u==='g'?'g':u==='portion'?(a===1?'portion':'portioner'):u}`:'';};
 function scaleMeal(){const f=$('fMeal'),a=+val(f,'amt');if(!mealBase||!a||val(f,'unit')!==mealBase.unit)return;const k=a/mealBase.amt;
-  f.elements.kcal.value=r0(mealBase.kcal*k);f.elements.protein.value=r1(mealBase.protein*k);f.elements.fedt.value=r1(mealBase.fedt*k);}
+  f.elements.kcal.value=r0(mealBase.kcal*k);f.elements.protein.value=r1(mealBase.protein*k);f.elements.fedt.value=r1(mealBase.fedt*k);f.elements.fiber.value=r1(mealBase.fiber*k);f.elements.ufedt.value=r1(mealBase.ufedt*k);}
 $('fMeal').elements.amt.oninput=scaleMeal;
 $('fMeal').elements.unit.onchange=()=>{if(mealBase&&val($('fMeal'),'unit')!==mealBase.unit)$('mealAIMsg').textContent='Ny enhed: tryk Beregn igen.';};
 $('fMeal').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const f=$('fMeal');
@@ -2190,14 +2199,14 @@ $('mealAI').onclick=async()=>{
   const a=+val(f,'amt'),u=val(f,'unit');
   b.disabled=true;msg.textContent='Beregner …';
   try{const r=await sample.json(`Du er ernæringsekspert. Estimér næringsindholdet for dette måltid, beskrevet på dansk: "${q}".${a?` Mængde: ${a} ${u}${u==='portion'?' (1 portion = en typisk dansk voksenportion)':''}.`:' Ingen mængde angivet: antag en typisk dansk voksenportion.'}
-Svar KUN med JSON: {"kcal":0,"protein":0,"fedt":0,"kulhydrat":0,"maengde":0,"enhed":"g|stk|skiver|dl|portion","antagelse":"kort sætning om hvad portionen består af"}. "maengde" og "enhed" skal beskrive den mængde, tallene gælder for${a?` (altså ${a} ${u})`:''}.`,{modelTier:'quick'});
+Svar KUN med JSON: {"kcal":0,"protein":0,"fedt":0,"umaettet_fedt":0,"kulhydrat":0,"fiber":0,"maengde":0,"enhed":"g|stk|skiver|dl|portion","antagelse":"kort sætning om hvad portionen består af"}. "fiber" er kostfibre i gram, og "umaettet_fedt" er den sunde, umættede del af fedtet. "maengde" og "enhed" skal beskrive den mængde, tallene gælder for${a?` (altså ${a} ${u})`:''}.`,{modelTier:'quick'});
     const unit=['g','stk','skiver','dl','portion'].includes(r.enhed)?r.enhed:(a?u:'portion'),amt=a||+r.maengde||1;
     f.elements.amt.value=amt;f.elements.unit.value=unit;
-    mealBase={amt,unit,kcal:+r.kcal||0,protein:+r.protein||0,fedt:+r.fedt||0};scaleMeal();
+    mealBase={amt,unit,kcal:+r.kcal||0,protein:+r.protein||0,fedt:+r.fedt||0,fiber:+r.fiber||0,ufedt:Math.min(+r.fedt||0,+r.umaettet_fedt||0)};scaleMeal();
     msg.textContent=(r.antagelse?r.antagelse+'. ':'')+'Ændr mængden, så regnes tallene om.';}
   catch(e){msg.textContent=aiErr(e);}finally{b.disabled=false;}
 };
-$('fMeal').elements.titel.oninput=()=>{if(mealBase){mealBase=null;$('mealAIMsg').textContent='';}};
+$('fMeal').elements.titel.oninput=()=>{const f=$('fMeal');f.elements.fiber.value='';f.elements.ufedt.value='';if(mealBase){mealBase=null;$('mealAIMsg').textContent='';}};
 $('fSleep').onsubmit=e=>{e.preventDefault();const f=e.target;
   D.sleep=D.sleep.filter(s=>s.d!==nightKey);D.sleep.push({id:uid(),d:nightKey,from:val(f,'from'),to:val(f,'to'),hot:isOA()&&f.elements.hot.checked,q:+(f.querySelector('[name=q]:checked')||{value:3}).value});save();$('sleepSave').textContent='Opdatér søvn';flash(f,'Gemt');if(nightKey===today)store.set('mm-saX-'+today,true);try{drawSleepAsk();drawTodo();drawLeft();}catch(x){}setTimeout(()=>{if(!panel.hidden&&!$('fSleep').hidden)$('panelClose').click()},900);};
 $('fWeight').onsubmit=e=>{e.preventDefault();const f=e.target;
@@ -2534,7 +2543,7 @@ function openMealEdit(m,mode){const add=mode==='add',now=nowT();let f=1;
   el.querySelectorAll('.mamt [data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
   $('mPct').oninput=()=>{const v=+$('mPct').value;if(v>0){f=Math.max(.05,Math.min(5,v/100));{const b=base();$('mGram').value=b?Math.round(b*f):'';}el.querySelectorAll('.mamt [data-f]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===f));res();}};
   res();if(m.gram)$('mGram').value=Math.round(m.gram);
-  $('mSave').onclick=()=>{const tm=$('mTime').value||now.slice(11,16),nv={kcal:val('kcal'),protein:val('protein'),fedt:val('fedt'),kulhydrat:val('kulhydrat')},pct=Math.round(f*100);
+  $('mSave').onclick=()=>{const tm=$('mTime').value||now.slice(11,16),nv={kcal:val('kcal'),protein:val('protein'),fedt:val('fedt'),kulhydrat:val('kulhydrat'),...(m.fiber!=null?{fiber:r1((+m.fiber||0)*f),ufedt:r1((+m.ufedt||0)*f)}:{})},pct=Math.round(f*100);
     const b=base(),g=b?Math.round(b*f):0;nv.gram=g||undefined;if(!g)delete nv.gram;
     const titel=String(m.titel||'Måltid').replace(/ \(\d+ %\)$/,'').replace(/ \(\d+ g\)$/,'')+(add&&g&&pct!==100?` (${g} g)`:pct!==100&&add?` (${pct} %)`:'');
     if(add){D.meals.push({id:uid(),t:`${today}T${tm}`,titel,...nv});toast(`${titel} tilføjet · ${nf(nv.kcal)} kcal`);}
@@ -2582,6 +2591,11 @@ function drawAnl(){const L=logged(range(56)),cards=[];const open=drawAnl.open||{
   const mi=mealCountInsight();
   if(mi){cards.push({k:'meals',sub:'Antal måltider om dagen',h:`${mi.best.lab} måltider passer bedst til dig`,badge:['Godt','b-ok'],
     body:bars(mi.groups.map(g=>({l:g.lab+' mål.',v:g.kcal,g})),x=>x.l,x=>x.g===mi.best,'var(--acc)'),more:mi.groups.map(g=>`${g.lab} måltider: ${nf(Math.round(g.kcal/10)*10)} kcal i snit (${g.n} dage)`).join(' · ')+'.'});}
+  const QL=L.slice(-14).flatMap(d=>d.qs);
+  if(QL.length>=5){const pct=f=>Math.round(QL.filter(f).length/QL.length*100),g=pct(q=>q.good),rows=[['Nok protein',pct(q=>!q.miss.includes(Q_MISS.protein)),Q_MISS.protein],['Nok fiber',pct(q=>!q.miss.includes(Q_MISS.fiber)),Q_MISS.fiber],['Mest sundt fedt',pct(q=>!q.miss.includes(Q_MISS.fedt)),Q_MISS.fedt]],worst=[...rows].sort((a,b)=>a[1]-b[1])[0];
+    cards.push({k:'mq',sub:'Gode måltider',h:`${g} % af dine måltider var gode`,badge:g>=60?['Godt','b-ok']:['Hold øje','b-pat'],
+      body:`<ul class="wd">${rows.map(([l,v])=>`<li><span>${l}</span><b>${v} %</b></li>`).join('')}</ul>`,
+      more:`Ud fra ${QL.length} måltider de seneste 14 dage. Et godt måltid har mindst 20 g protein, 5 g fiber og mest sundt, umættet fedt. Små mellemmåltider tæller ikke med.${worst[1]<70?` Det, der oftest mangler: ${worst[2].toLowerCase()}.`:''}`});}
   const wd=weightDrivers();
   if(wd){cards.push({k:'wdrv',sub:'Før vægten stiger',h:wd.top.length?`Oftest: ${wd.top[0].l}`:'Ingen tydelig årsag endnu',badge:wd.top.length?['Mønster','b-pat']:['Stabilt','b-ok'],
     body:wd.top.length?`<ul class="wd">${wd.top.map(x=>`<li><span>${esc(x.l)}</span><b>${nf(Math.round(x.a*100))} %</b><small>mod ${nf(Math.round(x.b*100))} % ellers</small></li>`).join('')}</ul>`:'',
