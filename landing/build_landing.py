@@ -14,7 +14,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 IOS_URL = ""      # fx https://apps.apple.com/dk/app/meal-mentor-ai/id0000000000
-ANDROID_URL = ""  # fx https://play.google.com/store/apps/details?id=dk.sableandmons.mealmentor
+ANDROID_URL = "https://play.google.com/store/apps/details?id=dk.sableandmons.mealmentor"  # fx https://play.google.com/store/apps/details?id=dk.sableandmons.mealmentor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "l"
