@@ -493,7 +493,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (!window.mmAuth.user()) return;
     if (window.mmAuth.refresh) await window.mmAuth.refresh(); /* hent nyeste markering som tester */
     const u = window.mmAuth.user(); if (!u || wall) return;
-    if (u.app_metadata && u.app_metadata.tester) return;
+    if (await isOwner()) return;
     const store = platform === 'android' ? 'Google Play' : 'App Store';
     wall = document.createElement('div'); wall.className = 'mm-gate mm-pay';
     wall.innerHTML = `<div class="mm-gate-in"><img src="/icon-192.png" alt="" width="64" height="64"><h1>Meal Mentor AI</h1>
@@ -504,12 +504,20 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     wall.querySelector('.mm-retry').onclick = () => location.reload();
     wall.querySelector('.mm-out').onclick = async e => { e.preventDefault(); if (window.mmAuth) await window.mmAuth.logout(); };
   }
+  /* Ejerkonti: fuld adgang uden abonnement. Markeres med app_metadata.owner i Supabase (sættes af databasen, kan ikke ændres fra appen). */
+  async function isOwner() {
+    if (window.mmAuth.refresh) await window.mmAuth.refresh();
+    const u = window.mmAuth.user(); if (!u) return false;
+    const m = u.app_metadata || {};
+    return !!(m.owner || m.tester);
+  }
   async function gate() {
     if (!provider || !window.mmAuth) return;
     await window.mmAuth.ready.catch(() => {});
     if (!window.mmAuth.user()) return;
     const onb = document.getElementById('onb');
     if (onb && !onb.hidden) { new MutationObserver((m, o) => { if (onb.hidden) { o.disconnect(); gate(); } }).observe(onb, { attributes: true, attributeFilter: ['hidden'] }); return; }
+    if (await isOwner()) return; /* ejere (Rikke, Michael) bruger appen gratis */
     if (await provider.active()) return;
     const o = await provider.offer();
     if (!o) { if (native) lockNoStore('B1'); return; } /* tilbuddet kunne ikke hentes fra butikken */
