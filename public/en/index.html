@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="dad9cc29b9"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=78d4b3f3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=78d4b3f3"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="4c0665d6b6"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=78d4b3f3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=78d4b3f3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,10 @@ td input{width:5.5em;font:16px Inter,sans-serif;padding:6px 8px;border-radius:8p
 .tile i{font-style:normal;font-size:13px;color:var(--mute);display:block}
 .flags{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
 .flags li{padding:10px 14px;border-radius:12px;background:var(--soft);border-left:5px solid var(--prot)}
-.flags li.warn{border-left-color:var(--fat)}.flags li.bad{border-left-color:var(--tomato)}
+.flags li.warn{border-left-color:var(--fat)}
+.dstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.dstat small{width:100%;color:var(--mute)}
+.dstat button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px}
+.dstat button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.dstat p{width:100%;margin:2px 0 0;font-size:14px;color:var(--mute)}.flags li.bad{border-left-color:var(--tomato)}
 .chart{position:relative;height:300px;margin:12px 0}
 .chart svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
@@ -990,6 +993,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="strip" hidden><svg id="strip"></svg></div>
 <ol class="dtl" id="dayList" aria-label="Today's timeline"></ol>
 <div class="tiles" id="dTiles"></div>
+<div class="dstat" id="dStat" role="group" aria-label="Is the day logged?"></div>
 <ul class="flags" id="dFlags"></ul>
 </section>
 
@@ -1630,6 +1634,10 @@ const Q_MISS={protein:'Protein',fiber:'Fibre',fedt:'Healthy fat'},MQT={good:'✓
 function mealQ(m){if(!m||m.fiber==null||(+m.kcal||0)<150)return null;const miss=[];
   if((+m.protein||0)<20)miss.push(Q_MISS.protein);if((+m.fiber||0)<5)miss.push(Q_MISS.fiber);if((+m.fedt||0)>=5&&(+m.ufedt||0)/(+m.fedt)<0.5)miss.push(Q_MISS.fedt);
   return {t:m.t,titel:m.titel,good:!miss.length,miss};}
+/* Dage, brugeren har markeret som 'ikke logget' eller 'kun delvist logget', tælles ikke med i gennemsnit og mønstre. */
+const DFL={none:'Not logged',part:'Only partly logged'};
+const dayFlag=k=>(S().dayFlag||{})[k]||null;
+function setDayFlag(k,v){const f={...(S().dayFlag||{})};Object.keys(f).forEach(x=>{if(x<addDays(today,-180))delete f[x];});if(v)f[k]=v;else delete f[k];D.settings={...S(),dayFlag:f};save();}
 function day(k){
   const entries=D.meals.filter(m=>m.t.startsWith(k)).sort((a,b)=>a.t.localeCompare(b.t)),meals=[];
   entries.forEach(e=>{const g=meals.at(-1);
@@ -1640,14 +1648,14 @@ function day(k){
   for(let i=1;i<meals.length;i++){const g=hr(meals[i].t)-hr(meals[i-1].t);if(g>gap){gap=g;gapMeal=meals[i].kcal;}}
   const kcal=sum('kcal');
   const qs=meals.map(mealQ).filter(Boolean);
-  return {k,meals,n:meals.length,kcal,protein:sum('protein'),fedt:sum('fedt'),kulhydrat:sum('kulhydrat'),fiber:meals.every(m=>m.fiber!=null)?sum('fiber'):null,ufedt:meals.every(m=>m.fiber!=null)?sum('ufedt'):null,qN:qs.length,qGood:qs.filter(q=>q.good).length,qs,
+  return {k,flag:dayFlag(k),meals,n:meals.length,kcal,protein:sum('protein'),fedt:sum('fedt'),kulhydrat:sum('kulhydrat'),fiber:meals.every(m=>m.fiber!=null)?sum('fiber'):null,ufedt:meals.every(m=>m.fiber!=null)?sum('ufedt'):null,qN:qs.length,qGood:qs.filter(q=>q.good).length,qs,
     first:meals.length?hr(meals[0].t):null,last:meals.length?hr(meals[meals.length-1].t):null,
     lateKcal:meals.filter(m=>hr(m.t)>=lateH()).reduce((a,m)=>a+(+m.kcal||0),0),gap,gapShare:kcal?gapMeal/kcal:0,
     wo,woMin:wo.reduce((a,x)=>a+(+x.min||0),0),weight:wt?+wt.kg:null,dose,sleep:sl||null,sleepH:sl?sleepLen(sl.from,sl.to):null,
     sinceDose:dose?Math.round((new Date(k+'T12:00')-new Date(dose.d+'T12:00'))/864e5):null};
 }
 const range=(n,end=today)=>Array.from({length:n},(_,i)=>day(addDays(end,i-n+1)));
-const logged=a=>a.filter(d=>d.n>0);
+const logged=a=>a.filter(d=>d.n>0&&!d.flag);
 const avg=(a,f)=>a.length?a.reduce((s,d)=>s+f(d),0)/a.length:null;
 function baseline(){const st=logged(range(120)).filter(d=>d.dose&&d.dose.phase==='stabil');return st.length>=5?avg(st,d=>d.kcal):null;}
 function target(){const s=+S().kcal;if(s)return {v:s,src:'your goal'};const b=baseline();return b?{v:Math.round(b/10)*10,src:'stable period'}:null;}
@@ -1717,21 +1725,22 @@ function missing(){
   if(R.weight&&new Date().getDay()===1&&h>=6&&t.weight==null)out.push(['fWeight',today,'Monday: time to weigh yourself']);
   const ld=doseOn(today);if(R.dose&&ld&&ld.phase!=='stop'&&addDays(ld.d,7)===today)out.push(['fDose',today,'Today is your dose day']);
   if((h>=12||store.get('mm-saX-'+today,false))&&h>=6&&!t.sleep)out.push(['fSleep',today,'Last night\'s sleep is not logged']);
-  if(h>=11&&!t.n)out.push(['fMeal',today,'No meals logged today']);
+  if(t.flag){}else if(h>=11&&!t.n)out.push(['fMeal',today,'No meals logged today']);
   else if(h>=20&&t.n===1)out.push(['fMeal',today,'Only one meal logged today']);
   [1,2].forEach(i=>{const k=addDays(today,-i),d=day(k),nm=i===1?'yesterday':'the day before yesterday';
-    if(!d.n)out.push(['fMeal',k,`No food logged ${nm}`]);else if(d.n===1)out.push(['fMeal',k,`Only one meal logged ${nm}`]);
+    if(d.flag){}else if(!d.n)out.push(['fMeal',k,`No food logged ${nm}`]);else if(d.n===1)out.push(['fMeal',k,`Only one meal logged ${nm}`]);
     if(!d.sleep&&D.sleep.length)out.push(['fSleep',k,`Sleep missing for the night before ${nm}`]);});
   if(R.work&&h>=17&&!t.woMin)out.push(['fWork',today,'Have you trained today?']);
   const dis=new Set(S().dismissed||[]);
   return out.filter(x=>(R.meal||x[0]!=='fMeal')&&(R.sleep||x[0]!=='fSleep')&&!dis.has(x[0]+':'+x[1])).slice(0,5);
 }
-function gaps(){const ds=range(7,addDays(today,-1)),miss=ds.filter(d=>!d.n),thin=ds.filter(d=>d.n===1),noSleep=D.sleep.length?ds.filter(d=>!d.sleep):[];return {miss,thin,noSleep,n:miss.length+thin.length};}
+function gaps(){const ds=range(7,addDays(today,-1)).filter(d=>!d.flag),miss=ds.filter(d=>!d.n),thin=ds.filter(d=>d.n===1),noSleep=D.sleep.length?ds.filter(d=>!d.sleep):[];return {miss,thin,noSleep,n:miss.length+thin.length};}
 function drawTodo(){
   const m=missing();$('todo').hidden=!m.length;$('todoSum').innerHTML=`<span class="td-ic">!</span><span class="td-t">Anything left to log?</span><span class="td-n">${m.length}</span>`;
-  $('todoList').innerHTML=m.map(([f,k,t],i)=>`<li><span>${esc(t)}</span><span class="td-btns"><button class="ghost" data-i="${i}">Log</button><button class="td-x" type="button" data-x="${i}" aria-label="Skjul – der er ikke noget at logge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`).join('');
+  $('todoList').innerHTML=m.map(([f,k,t],i)=>`<li><span>${esc(t)}</span><span class="td-btns"><button class="ghost" data-i="${i}">Log</button>${f==='fMeal'&&k<today?`<button class="ghost td-skip" type="button" data-sk="${i}">Don't count</button>`:''}<button class="td-x" type="button" data-x="${i}" aria-label="Skjul – der er ikke noget at logge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>`).join('');
   $('todoList').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const [f,k]=m[+b.dataset.x];const keep=(S().dismissed||[]).filter(x=>x.split(':')[1]>=addDays(today,-7));
     D.settings={...S(),dismissed:[...keep,f+':'+k]};save();toast('Hidden – you can still log it under + Log');const op=$('todo').open;drawTodo();$('todo').open=op&&missing().length>0;});
+  $('todoList').querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const [,k]=m[+b.dataset.sk];setDayFlag(k,day(k).n?'part':'none');toast('The day is not counted in Insight. You can change this under Insights → Day');const op=$('todo').open;drawLog();$('todo').open=op&&missing().length>0;});
   $('todoList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [f,k]=m[+b.dataset.i];openForm(f,k,true);});
 }
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null;};
@@ -1845,7 +1854,8 @@ function drawDay(){
   const isT=vKey===today;
   $('dTiles').innerHTML=(isT?'':tile('Calories',nf(d.kcal),t?`of ${nf(t.v)}`:'')+tile('Protein',nf(d.protein)+' g',pt?`of ${nf(pt)} g`:''))+tile('Meals',d.n,d.first!=null?`${fmtH(d.first)}–${fmtH(d.last)}`:'')
     +tile('Sleep',d.sleepH!=null?nf(d.sleepH,1)+' t':'–',d.sleep?QUAL[d.sleep.q]:'')+tile('Training',d.woMin?d.woMin+' min':'–')+tile('Weight',d.weight!=null?nf(d.weight,1):'–',d.weight!=null?'kg':'');
-  $('dFlags').hidden=isT;$('dFlags').innerHTML=isT?'':flagsFor(d).map(([c,s])=>`<li class="${c}">${s}</li>`).join('');
+  $('dStat').innerHTML=`<small>Is the day logged?</small>`+[['','All logged'],['part','Only partly'],['none','Not logged']].map(([v,l])=>`<button type="button" data-df="${v}" aria-pressed="${(d.flag||'')===v}">${l}</button>`).join('')+(d.flag?`<p>The day is not counted in your averages, patterns or the mentor's advice.</p>`:'');
+  $('dFlags').hidden=isT||!!d.flag;$('dFlags').innerHTML=isT||d.flag?'':flagsFor(d).map(([c,s])=>`<li class="${c}">${s}</li>`).join('');
   drawStrip();
 }
 function drawStrip(){
@@ -1861,6 +1871,7 @@ function drawStrip(){
   rows.sort((a,b)=>a.h-b.h);
   el.innerHTML=(d.n?'':'<li class="dtl-empty">No meals logged yet</li>')+rows.map(r=>`<li class="${r.cls}${r.ids?' tap':''}"${r.ids?` data-mids="${r.ids}" role="button" tabindex="0" aria-label="Edit or delete meal"`:''}><span class="dtl-t">${r.time}</span><span class="dtl-dot">${r.ic}</span><span class="dtl-b"><b>${r.title}</b>${r.sub?`<small>${r.sub}</small>`:''}</span></li>`).join('');
 }
+$('dStat').addEventListener('click',e=>{const b=e.target.closest('[data-df]');if(!b)return;setDayFlag(vKey,b.dataset.df||null);drawLog();});
 $('dayList').addEventListener('click',e=>{const li=e.target.closest('[data-mids]');if(li)openMealPick(li.dataset.mids.split(','));});
 $('dayList').addEventListener('keydown',e=>{const li=e.target.closest('[data-mids]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMealPick(li.dataset.mids.split(','));}});
 const stripRO=new ResizeObserver(drawStrip);stripRO.observe($('strip'));
@@ -1891,7 +1902,7 @@ function drawChart(){
     label('dose','Dose','');}
   /* kcal */
   {const l=L.kcal,mx=Math.max(t?t.v:0,...ds.map(d=>d.kcal),1000)*1.08,Yk=v=>l.y0+l.h-v/mx*(l.h-16);
-    ds.forEach((d,i)=>{if(!d.kcal)return;const yy=Yk(d.kcal),lh=d.lateKcal/mx*(l.h-16);o+=`<rect x="${X(i)-bar/2}" y="${yy}" width="${bar}" height="${l.y0+l.h-yy}" rx="2" fill="var(--tomato)" opacity=".8"><title>${d.k}: ${r0(d.kcal)} kcal, of which ${r0(d.lateKcal)} in the eating break</title></rect>`+(lh?`<rect x="${X(i)-bar/2}" y="${yy}" width="${bar}" height="${lh}" rx="2" fill="color-mix(in srgb,var(--tomato) 45%,#000)"/>`:'');});
+    ds.forEach((d,i)=>{if(!d.kcal)return;const yy=Yk(d.kcal),lh=d.lateKcal/mx*(l.h-16);o+=`<rect x="${X(i)-bar/2}" y="${yy}" width="${bar}" height="${l.y0+l.h-yy}" rx="2" fill="var(--tomato)" opacity="${d.flag?'.25':'.8'}"><title>${d.k}: ${r0(d.kcal)} kcal, of which ${r0(d.lateKcal)} in the eating break</title></rect>`+(lh?`<rect x="${X(i)-bar/2}" y="${yy}" width="${bar}" height="${lh}" rx="2" fill="color-mix(in srgb,var(--tomato) 45%,#000)"/>`:'');});
     if(t)o+=`<line x1="${pL}" x2="${W-pR}" y1="${Yk(t.v)}" y2="${Yk(t.v)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text x="${pL-6}" y="${Yk(t.v)+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">goal ${nf(t.v)}</text>`;
     const L7=logged(ds.slice(-7));label('kcal','Kcal',L7.length?`${nf(avg(L7,d=>d.kcal))} on average`:'');sep('kcal');}
   /* protein */
@@ -1980,7 +1991,7 @@ function weightDrivers(){
     ['high stress',k=>(oaOn(k)||{}).stress===3],
     ['hedeture',k=>(oaOn(k)||{}).hot>0],
     ['the days before bleeding',pre],
-    ['no training',k=>{const d=day(k);return d.n>0&&!d.woMin;}]];
+    ['no training',k=>{const d=day(k);return d.n>0&&!d.flag&&!d.woMin;}]];
   const res=F.map(([l,f])=>{const a=up.filter(e=>before(e,f)).length/up.length,b=rest.filter(e=>before(e,f)).length/rest.length;return {l,a,b,diff:a-b};}).filter(x=>x.a>=0.4&&x.diff>=0.2).sort((x,y)=>y.diff-x.diff);
   return {n:up.length,m:rest.length,top:res.slice(0,3)};}
 function cycleInfo(){const days=(D.oa||[]).filter(o=>o.bleed>=2).map(o=>o.d).sort();if(!days.length)return null;
@@ -2033,7 +2044,7 @@ function drawCorr(){if(!$('corr'))return;const c=correlations();$('corr').innerH
 
 /* AI */
 function aiData(n){
-  return range(n).map(d=>({dato:d.k,maaltider:d.n,kcal:r0(d.kcal),protein_g:r0(d.protein),fedt_g:r0(d.fedt),...(d.fiber!=null?{fiber_g:r0(d.fiber),sundt_fedt_g:r0(d.ufedt)}:{}),...(d.qN?{gode_maaltider:`${d.qGood} of ${d.qN}`}:{}),
+  return range(n).map(d=>d.flag?{dato:d.k,logning:d.flag==='none'?'not logged – the day is not counted':'only partly logged – the food numbers are incomplete and must not be used',...(d.sleep?{soevn:`${d.sleep.from}-${d.sleep.to} (${nf(d.sleepH,1)} t)`}:{}),vaegt_kg:d.weight,traening_min:d.woMin}:({dato:d.k,maaltider:d.n,kcal:r0(d.kcal),protein_g:r0(d.protein),fedt_g:r0(d.fedt),...(d.fiber!=null?{fiber_g:r0(d.fiber),sundt_fedt_g:r0(d.ufedt)}:{}),...(d.qN?{gode_maaltider:`${d.qGood} of ${d.qN}`}:{}),
     foerste:d.first!=null?fmtH(d.first):null,sidste:d.last!=null?fmtH(d.last):null,kcal_i_spisepausen:r0(d.lateKcal),traening_min:d.woMin,
     soevn:d.sleep?`${d.sleep.from}-${d.sleep.to} (${nf(d.sleepH,1)} t, ${QUAL[d.sleep.q]}${d.sleep.hot?', hot flashes':''})`:null,
     vaegt_kg:d.weight,glp1:d.dose?`${d.dose.med||'GLP-1'} ${d.dose.mg} mg`:null,fase:d.dose?PH[d.dose.phase]:null,dage_efter_dosis:d.sinceDose,

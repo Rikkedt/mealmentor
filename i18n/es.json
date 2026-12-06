@@ -1428,5 +1428,15 @@
 "Nok fiber": "Suficiente fibra",
 "Mest sundt fedt": "Sobre todo grasa saludable",
 "Fiber": "Fibra",
-"Sundt fedt": "Grasa saludable"
+"Sundt fedt": "Grasa saludable",
+"Dagen tælles ikke med i indsigt. Du kan ændre det under Indsigt → Dag": "El día no se cuenta en Resumen. Puedes cambiarlo en Resumen → Día",
+"kun delvist logget – madtallene er ufuldstændige og skal ikke bruges": "registrado solo en parte – las cifras de comida están incompletas y no deben usarse",
+"Dagen tælles ikke med i dine gennemsnit, mønstre og mentorens råd.": "El día no se cuenta en tus medias, patrones ni en los consejos del mentor.",
+"ikke logget – dagen tælles ikke med": "no registrado – el día no se cuenta",
+"Tæl ikke med": "No contar",
+"Er dagen logget?": "¿Está registrado el día?",
+"Alt logget": "Todo registrado",
+"Kun delvist": "Solo en parte",
+"Ikke logget": "No registrado",
+"Kun delvist logget": "Registrado solo en parte"
 }
