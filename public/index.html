@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="4c0665d6b6"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=78d4b3f3"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=78d4b3f3"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="ce427bf7cd"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=797d29a2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=797d29a2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2093,7 +2093,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note4-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note4-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Ud fra det, du havde logget kl. ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);
@@ -2722,7 +2722,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');i
 /* ===== sprog ===== */
 (function(){const cur=['en','es'].includes(document.documentElement.lang)?document.documentElement.lang:'da';const box=document.getElementById('langSeg');if(!box)return;
   box.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.lang===cur));b.onclick=()=>{try{localStorage.setItem('mm-lang',b.dataset.lang);}catch(e){}
-    if(b.dataset.lang!==cur&&location.protocol!=='file:')location.href=b.dataset.lang==='da'?'/':'/'+b.dataset.lang+'/';};});})();
+    if(b.dataset.lang!==cur&&location.protocol!=='file:')location.href=(b.dataset.lang==='da'?'/':'/'+b.dataset.lang+'/')+(location.hash||'#profil');};});})();
 </script>
 </body>
 </html>

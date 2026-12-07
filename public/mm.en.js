@@ -233,6 +233,9 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     const s = await fresh();
     if (!s) throw Object.assign(new Error('login'), { code: 'login' });
     const images = await Promise.all((o.images || []).map(toB64));
+    // Sprog: instruktionerne er skrevet på dansk, så AI'en svarer på dansk, medmindre vi beder om andet (Rikke, 7. dec. 2026)
+    const LG = { en: 'Always answer in English (the instructions above are in Danish, but the user reads English).', es: 'Responde siempre en español (las instrucciones de arriba están en danés, pero el usuario lee español).' }[document.documentElement.lang];
+    if (LG) { if (typeof input === 'string') input = input + '\n\n' + LG; else if (Array.isArray(input) && input.length) { const last = input[input.length - 1]; if (last && last.role === 'user') { input = input.slice(); input[input.length - 1] = { ...last, content: typeof last.content === 'string' ? last.content + '\n\n' + LG : Array.isArray(last.content) ? [...last.content, { type: 'text', text: LG }] : last.content }; } } }
     const body = { tier: o.modelTier || 'quick', images, json: !!o.json, system: o.system || undefined, ...(typeof input === 'string' ? { prompt: input } : { messages: input }) };
     const r = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body), signal: o.signal });
     if (r.status === 429) { const t = await r.text().catch(() => ''); throw Object.assign(new Error('rate'), { code: t === 'limit' ? 'daily_limit' : t === 'photo_limit' ? 'photo_limit' : 'rate_limited' }); }

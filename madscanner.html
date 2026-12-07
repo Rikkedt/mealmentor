@@ -2093,7 +2093,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note4-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note4-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Ud fra det, du havde logget kl. ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);
@@ -2722,7 +2722,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-start]');i
 /* ===== sprog ===== */
 (function(){const cur=['en','es'].includes(document.documentElement.lang)?document.documentElement.lang:'da';const box=document.getElementById('langSeg');if(!box)return;
   box.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.lang===cur));b.onclick=()=>{try{localStorage.setItem('mm-lang',b.dataset.lang);}catch(e){}
-    if(b.dataset.lang!==cur&&location.protocol!=='file:')location.href=b.dataset.lang==='da'?'/':'/'+b.dataset.lang+'/';};});})();
+    if(b.dataset.lang!==cur&&location.protocol!=='file:')location.href=(b.dataset.lang==='da'?'/':'/'+b.dataset.lang+'/')+(location.hash||'#profil');};});})();
 </script>
 </body>
 </html>
