@@ -30,3 +30,5 @@ html.mm-locked,html.mm-locked body{overflow:hidden}
 
 .mm-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.mm-plan{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;cursor:pointer}.mm-plan[aria-pressed=true]{border-color:#E8735A;background:rgba(232,115,90,.12)}.mm-plan b{font-size:15px}.mm-plan span{font-size:14px}.mm-plan small{font-size:12px;color:#E8735A;font-weight:700}
 .mm-from{margin:10px 0 0;font-size:20px;font-weight:800;color:#E8735A}
+/* iPhone: når man scroller, må indholdet ikke ligge synligt under uret – baggrundsfarvet stribe bag statuslinjen (Rikke, 7. dec. 2026) */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:2147482000;pointer-events:none}
