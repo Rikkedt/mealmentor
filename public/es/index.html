@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="ce427bf7cd"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=797d29a2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=797d29a2"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="fa50940c21"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=797d29a2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=797d29a2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -115,7 +115,7 @@ td input{width:5.5em;font:16px Inter,sans-serif;padding:6px 8px;border-radius:8p
 .chip{background:var(--soft);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .chip.ph{background:var(--prot);color:#fff}.chip.ph.ned{background:var(--fat);color:#22160f}.chip.ph.op{background:var(--carb);color:#fff}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
-.langrow + .langrow{margin-top:10px}.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.seg button{min-height:40px;background:transparent}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.langrow + .langrow{margin-top:10px}.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.seg button{min-height:40px;background:transparent}.langrow>small{flex:none}.langrow .seg{flex:0 1 auto;min-width:0}.langrow .seg button{padding:0 11px;font-size:15px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .dnav{display:flex;align-items:center;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
 .dnav button{min-height:40px;padding:0 14px}
 .dnav b{font:700 22px Rubik,sans-serif;min-width:9em}
@@ -1055,7 +1055,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 
 
 
-<section class="pcard" id="pSetup"><h2>Ajustes</h2><p id="syncInfo2" class="small"></p><div class="langrow"><small>Apariencia</small><div class="seg" id="themeSeg"><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Oscuro</button><button type="button" data-th="auto">Automático</button></div></div><div class="langrow"><small>Sprog · Language</small><div class="seg" id="langSeg"><button type="button" data-lang="da">Dansk</button><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div></div></section>
+<section class="pcard" id="pSetup"><h2>Ajustes</h2><p id="syncInfo2" class="small"></p><div class="langrow"><small>Apariencia</small><div class="seg" id="themeSeg"><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Oscuro</button><button type="button" data-th="auto">Automático</button></div></div><div class="langrow"><small>Idioma</small><div class="seg" id="langSeg"><button type="button" data-lang="da">Dansk</button><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div></div></section>
 
 <section class="pcard"><h2>Cuenta y datos</h2><p class="small" id="syncInfo">Solo en este dispositivo.</p>
 <div class="btns"><button class="go" id="authBtn" hidden>Iniciar sesión</button><button class="ghost" id="delAcc" hidden>Eliminar mi cuenta</button></div>
