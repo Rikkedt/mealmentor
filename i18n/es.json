@@ -1439,5 +1439,8 @@
 "Alt logget": "Todo registrado",
 "Kun delvist": "Solo en parte",
 "Ikke logget": "No registrado",
-"Kun delvist logget": "Registrado solo en parte"
+"Kun delvist logget": "Registrado solo en parte",
+"Du kender ikke brugerens navn. Skriv aldrig et navn til brugeren.": "No conoces el nombre del usuario. No escribas nunca un nombre al usuario.",
+". Brug det højst én gang, og kun hvis det falder naturligt.": ". Úsalo como mucho una vez y solo si encaja de forma natural.",
+"Brugerens fornavn er": "El nombre del usuario es"
 }

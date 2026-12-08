@@ -255,3 +255,5 @@ X.update({'\\n\\nSkriv en kort, personlig kommentar til i dag (højst 50 ord, in
 X.update({'Sundt fedt':'Healthy fat'})
 
 X.update({'Dagen tælles ikke med i indsigt. Du kan ændre det under Indsigt → Dag':'The day is not counted in Insight. You can change this under Insights → Day','kun delvist logget – madtallene er ufuldstændige og skal ikke bruges':'only partly logged – the food numbers are incomplete and must not be used','Dagen tælles ikke med i dine gennemsnit, mønstre og mentorens råd.':'The day is not counted in your averages, patterns or the mentor\'s advice.','ikke logget – dagen tælles ikke med':'not logged – the day is not counted','Tæl ikke med':'Don\'t count','Er dagen logget?':'Is the day logged?','Alt logget':'All logged','Kun delvist':'Only partly','Ikke logget':'Not logged','Kun delvist logget':'Only partly logged'})
+
+X.update({'Du kender ikke brugerens navn. Skriv aldrig et navn til brugeren.':'You do not know the user\'s name. Never address the user by a name.','. Brug det højst én gang, og kun hvis det falder naturligt.':'. Use it at most once, and only if it fits naturally.','Brugerens fornavn er':'The user\'s first name is'})

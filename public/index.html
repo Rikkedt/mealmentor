@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="4be60d1efb"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=8d5a7da9"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=8d5a7da9"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="c71074c91a"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=8d5a7da9"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=8d5a7da9"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2063,9 +2063,11 @@ Regler:
 - OVERGANGSALDER: Bruger brugeren 'Krop og hormoner', så kig efter sammenhænge mellem cyklus, hedeture, oppustethed, trang til sødt, stress, alkohol, søvn og vægt. Hjælp hende med at se, hvad der går forud for vægtøgning, så hun kan undgå det. Væske og dagene op til blødning kan give midlertidig vægtstigning; sig det, så hun ikke bliver bekymret. Stil aldrig diagnoser, og henvis til lægen ved kraftige eller uventede blødninger eller blødning efter overgangsalderen.
 - Skriv korrekt dansk, fx "en god start" (ikke "et godt start").
 - Mangler der logning nogle dage (se 'Manglende logning'), så nævn kort at vurderingen derfor er usikker, og at brugeren kan efterregistrere, hvis hun har glemt det. Dage med 0 måltider betyder sandsynligvis manglende logning, ikke faste.`;
+/* Fornavn fra kontoen. Uden navn må AI'en aldrig finde på et. */
+function firstName(){try{const md=(window.mmAuth&&window.mmAuth.user&&window.mmAuth.user()||{}).user_metadata||{},n=String(md.full_name||md.name||'').trim().split(/\s+/)[0]||'';return n&&!n.includes('@')&&n.length<=30?n:'';}catch(e){return '';}}
 function context(){
-  const t=target(),dg=S().diet||[],veg=dg.includes('veg'),dn=dg.filter(d=>d!=='veg').map(d=>(DIETS.find(x=>x[0]===d)||[])[1]).filter(Boolean).map(x=>x.toLowerCase()),dk=S().dislike;
-  return `${veg||dn.length||dk?`Kost – foreslå ALDRIG mad, der bryder dette (det kan være allergi eller intolerance): ${[veg?'er vegetar':'',dn.length?'spiser ikke '+dn.join(', '):'',dk?'spiser heller ikke: '+dk:''].filter(Boolean).join('; ')}. `:''}Mål: ${S().goal?GOAL[S().goal]:'ikke angivet'}.${isOA()?` Brugeren er ${OAT[S().oa]}: læg vægt på protein fordelt over dagen (mindst 25–30 g pr. måltid), styrketræning 2–3 gange om ugen, fibre og kalk; skeln mellem vægtøgning fra overgangsalderen og fra nedtrapning af GLP-1. Nævn kun overgangsalderen, når det er relevant.`:''} Kalorimål: ${t?nf(t.v)+' kcal ('+t.src+')':'ikke angivet'}. Proteinmål: ${protTarget()?protTarget()+' g':'ikke angivet'}. Spisepausen om aftenen starter kl. ${lateH()}; kald det altid "spisepausen om aftenen", ikke "efter kl. X".
+  const fn=firstName(),t=target(),dg=S().diet||[],veg=dg.includes('veg'),dn=dg.filter(d=>d!=='veg').map(d=>(DIETS.find(x=>x[0]===d)||[])[1]).filter(Boolean).map(x=>x.toLowerCase()),dk=S().dislike;
+  return `${fn?`Brugerens fornavn er ${fn}. Brug det højst én gang, og kun hvis det falder naturligt. `:'Du kender ikke brugerens navn. Skriv aldrig et navn til brugeren. '}${veg||dn.length||dk?`Kost – foreslå ALDRIG mad, der bryder dette (det kan være allergi eller intolerance): ${[veg?'er vegetar':'',dn.length?'spiser ikke '+dn.join(', '):'',dk?'spiser heller ikke: '+dk:''].filter(Boolean).join('; ')}. `:''}Mål: ${S().goal?GOAL[S().goal]:'ikke angivet'}.${isOA()?` Brugeren er ${OAT[S().oa]}: læg vægt på protein fordelt over dagen (mindst 25–30 g pr. måltid), styrketræning 2–3 gange om ugen, fibre og kalk; skeln mellem vægtøgning fra overgangsalderen og fra nedtrapning af GLP-1. Nævn kun overgangsalderen, når det er relevant.`:''} Kalorimål: ${t?nf(t.v)+' kcal ('+t.src+')':'ikke angivet'}. Proteinmål: ${protTarget()?protTarget()+' g':'ikke angivet'}. Spisepausen om aftenen starter kl. ${lateH()}; kald det altid "spisepausen om aftenen", ikke "efter kl. X".
 Appens egne anbefalinger lige nu: ${recs().map(r=>r[1]+': '+r[2]).join(' | ')}.
 Sammenhænge: ${correlations().map(c=>c.t+': '+c.v+'. '+c.s).join(' | ')||'ingen endnu'}.
 Analysernes sikkerhed: ${trust().map(r=>r.t+': '+r.lvl+' ('+r.have+')').join('; ')}. Sig tydeligt, hvor sikker du er, og konkludér ikke mere, end sikkerheden tillader.${(()=>{const w=weightDrivers();return w&&w.top.length?' Før vægtstigninger ses oftest: '+w.top.map(x=>x.l+' ('+Math.round(x.a*100)+' % mod '+Math.round(x.b*100)+' %)').join(', ')+'.':'';})()}
@@ -2093,7 +2095,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note4-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note5-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Ud fra det, du havde logget kl. ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);

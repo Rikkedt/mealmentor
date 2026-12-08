@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="4be60d1efb"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=8d5a7da9"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=8d5a7da9"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="c71074c91a"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=8d5a7da9"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=8d5a7da9"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2063,9 +2063,11 @@ Reglas:
 - MENOPAUSIA: Si la usuaria usa 'Cuerpo y hormonas', busca relaciones entre ciclo, sofocos, hinchazón, antojos de dulce, estrés, alcohol, sueño y peso. Ayúdala a ver qué ocurre antes de que suba el peso para que pueda evitarlo. Los líquidos y los días antes del sangrado pueden causar una subida de peso temporal; dilo para que no se preocupe. Nunca diagnostiques, y remite al médico ante sangrados abundantes o inesperados o sangrados después de la menopausia.
 - Escribe en un español correcto y natural.
 - Si faltan registros algunos días (ver 'Registros que faltan'), menciona brevemente que la valoración es por tanto incierta y que la usuaria puede añadirlos después si se le olvidó. Los días con 0 comidas probablemente significan registros que faltan, no ayuno.`;
+/* Fornavn fra kontoen. Uden navn må AI'en aldrig finde på et. */
+function firstName(){try{const md=(window.mmAuth&&window.mmAuth.user&&window.mmAuth.user()||{}).user_metadata||{},n=String(md.full_name||md.name||'').trim().split(/\s+/)[0]||'';return n&&!n.includes('@')&&n.length<=30?n:'';}catch(e){return '';}}
 function context(){
-  const t=target(),dg=S().diet||[],veg=dg.includes('veg'),dn=dg.filter(d=>d!=='veg').map(d=>(DIETS.find(x=>x[0]===d)||[])[1]).filter(Boolean).map(x=>x.toLowerCase()),dk=S().dislike;
-  return `${veg||dn.length||dk?`Dieta: NUNCA sugieras comida que incumpla esto (puede ser una alergia o intolerancia): ${[veg?'es vegetariana':'',dn.length?'no come '+dn.join(', '):'',dk?'tampoco come: '+dk:''].filter(Boolean).join('; ')}. `:''}Objetivo: ${S().goal?GOAL[S().goal]:'no indicado'}.${isOA()?` La usuaria está ${OAT[S().oa]}: haz hincapié en la proteína repartida durante el día (al menos 25–30 g por comida), fuerza 2–3 veces por semana, fibra y calcio; distingue entre el aumento de peso por la menopausia y por dejar el GLP-1. Menciona la menopausia solo cuando sea relevante.`:''} Objetivo de calorías: ${t?nf(t.v)+' kcal ('+t.src+')':'no indicado'}. Objetivo de proteína: ${protTarget()?protTarget()+' g':'no indicado'}. La pausa de comidas nocturna empieza a las ${lateH()}; llámala siempre "la pausa de comidas nocturna", no "después de las X".
+  const fn=firstName(),t=target(),dg=S().diet||[],veg=dg.includes('veg'),dn=dg.filter(d=>d!=='veg').map(d=>(DIETS.find(x=>x[0]===d)||[])[1]).filter(Boolean).map(x=>x.toLowerCase()),dk=S().dislike;
+  return `${fn?`El nombre del usuario es ${fn}. Úsalo como mucho una vez y solo si encaja de forma natural. `:'No conoces el nombre del usuario. No escribas nunca un nombre al usuario. '}${veg||dn.length||dk?`Dieta: NUNCA sugieras comida que incumpla esto (puede ser una alergia o intolerancia): ${[veg?'es vegetariana':'',dn.length?'no come '+dn.join(', '):'',dk?'tampoco come: '+dk:''].filter(Boolean).join('; ')}. `:''}Objetivo: ${S().goal?GOAL[S().goal]:'no indicado'}.${isOA()?` La usuaria está ${OAT[S().oa]}: haz hincapié en la proteína repartida durante el día (al menos 25–30 g por comida), fuerza 2–3 veces por semana, fibra y calcio; distingue entre el aumento de peso por la menopausia y por dejar el GLP-1. Menciona la menopausia solo cuando sea relevante.`:''} Objetivo de calorías: ${t?nf(t.v)+' kcal ('+t.src+')':'no indicado'}. Objetivo de proteína: ${protTarget()?protTarget()+' g':'no indicado'}. La pausa de comidas nocturna empieza a las ${lateH()}; llámala siempre "la pausa de comidas nocturna", no "después de las X".
 Recomendaciones actuales de la app: ${recs().map(r=>r[1]+': '+r[2]).join(' | ')}.
 Relaciones: ${correlations().map(c=>c.t+': '+c.v+'. '+c.s).join(' | ')||'ninguno aún'}.
 Fiabilidad de los análisis: ${trust().map(r=>r.t+': '+r.lvl+' ('+r.have+')').join('; ')}. Di claramente lo seguro que estás, y no concluyas más de lo que permite la fiabilidad.${(()=>{const w=weightDrivers();return w&&w.top.length?' Antes de que suba el peso, lo más frecuente: '+w.top.map(x=>x.l+' ('+Math.round(x.a*100)+' % frente a '+Math.round(x.b*100)+' %)').join(', ')+'.':'';})()}
@@ -2093,7 +2095,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteKeySho
 async function autoNote(force){
   const box=$('aiNote'),txt=$('aiNoteTxt');
   if(!sample||logged(range(7)).length<3){box.hidden=true;return;}
-  const td=day(today),key='ai-note4-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
+  const td=day(today),key='ai-note5-'+(document.documentElement.lang||'da')+'-'+today+(D.demo?'-demo':'')+'-'+[(target()||{}).v,gaps().n,td.n,Math.round(td.kcal/50),Math.round(td.protein/10),td.woMin,td.sleep?1:0,(D.hunger||[]).filter(x=>x.t.startsWith(today)).length].join('.'),c=store.get(key,null);
   box.hidden=false;
   const show=(t,at)=>{txt.innerHTML=md(t)+(at?`<p class="small" style="margin-top:6px">Según lo que habías registrado a las ${at}</p>`:'');placeNote(key);};
   const ct=c&&(typeof c==='string'?c:c.text);
