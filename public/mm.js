@@ -387,6 +387,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
           const now = Date.now();
           const t = (r.purchases || []).filter(p => p.productIdentifier === PRODUCT && (p.isActive || (p.expirationDate && Date.parse(p.expirationDate) > now)));
           const until = t.reduce((m, p) => Math.max(m, p.expirationDate ? Date.parse(p.expirationDate) : now + 3600e3), 0);
+          if (!until && cachedOk()) return true; /* nyt køb, som Apple endnu ikke viser i listen */
           remember(until); return !!until;
         } catch (e) { return cachedOk(); }
       },
@@ -396,8 +397,14 @@ function daErr(e){const m=(e&&e.message)||'';let t;
       },
       async buy() {
         const u = window.mmAuth && window.mmAuth.user();
-        await P.purchaseProduct({ productIdentifier: PRODUCT, productType: 'subs', quantity: 1, ...(u ? { appAccountToken: u.id } : {}) });
-        return this.active();
+        const t = await P.purchaseProduct({ productIdentifier: PRODUCT, productType: 'subs', quantity: 1, ...(u ? { appAccountToken: u.id } : {}) });
+        /* Apple har gennemført købet og givet en transaktion: brug den med det samme. getPurchases kan være et øjeblik om at vise et nyt køb (især prøveperioden). */
+        if (t && t.transactionId && (!t.productIdentifier || t.productIdentifier === PRODUCT)) {
+          const exp = t.expirationDate ? Date.parse(t.expirationDate) : 0;
+          remember(exp > Date.now() ? exp : Date.now() + 24 * 3600e3); return true;
+        }
+        for (let i = 0; i < 4; i++) { if (await this.active()) return true; await new Promise(r => setTimeout(r, 1500)); }
+        return false;
       },
       async restore() { try { await P.restorePurchases(); } catch (e) {} return this.active(); },
       manage() { P.manageSubscriptions(); }
