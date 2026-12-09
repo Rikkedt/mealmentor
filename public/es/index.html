@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="7c3e680335"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=fb24e114"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=fb24e114"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="e136c61ab1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=fb24e114"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=fb24e114"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -438,6 +438,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .sheet-c{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg) linear-gradient(180deg,var(--g1),var(--g2));border-radius:26px 26px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.2);animation:shUp .25s ease-out}
 @media(min-width:700px){.sheet-c{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:20px;border-radius:26px}}
 @keyframes shUp{from{translate:0 40px;opacity:0}to{translate:0 0;opacity:1}}
+.srcline{margin:6px 0 14px;text-align:center}.srclist h3{font-size:15px;margin:16px 0 6px}.srclist ul{list-style:none;padding:0;margin:0}.srclist li{padding:8px 0;border-bottom:1px solid var(--line)}.srclist li a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;line-height:1.4}.srclist li small{display:block;color:var(--mute);margin-top:2px}
 .sheet-h{display:flex;align-items:center;gap:10px}.sheet-h b{font-size:26px;font-weight:800;letter-spacing:-.8px;flex:1}
 .sheet-h .close{position:static}
 .qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -877,6 +878,10 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="regwrap"><button class="hungerbtn" id="hungerBtn" type="button" aria-label="Tengo hambre">😋 ¿Hambre?</button><button class="logbtn" id="regBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Registrar"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Registrar</button>
 <div class="regmenu" id="regMenu" role="menu" hidden><button role="menuitem" data-f="fMeal">Comida</button><button role="menuitem" data-scan="1">Escanea la comida con la cámara</button><button role="menuitem" data-f="fSleep">Sueño</button><button role="menuitem" data-f="fWeight">Peso</button><button role="menuitem" data-f="fWork">Entrenamiento</button><button role="menuitem" data-f="fDose">Dosis de GLP-1</button></div></div></div>
 <div class="chips" id="vchips" hidden></div>
+<div class="sheet" id="srcSheet" hidden><div class="sheet-bg" data-srcclose></div><div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="srcH">
+<div class="sheet-h"><b id="srcH">Fuentes</b><button class="close" data-srcclose aria-label="Cerrar">×</button></div>
+<p class="small">Los consejos, objetivos y cálculos de Meal Mentor AI se basan en estas recomendaciones y estudios. Las calorías y los nutrientes de las comidas escaneadas son estimaciones. La app no sustituye a tu médico ni a tu dietista.</p>
+<div class="srclist"><h3>Energía y pérdida de peso</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">Mifflin MD et al. (1990): Una nueva ecuación para el gasto energético en reposo en personas sanas. Am J Clin Nutr 51:241–247</a><small>Se usa para: metabolismo en reposo y gasto diario en la calculadora</small></li><li><a href="https://pub.norden.org/nord2023-003/" target="_blank" rel="noopener">Recomendaciones Nutricionales Nórdicas 2023 (NNR 2023)</a><small>Se usa para: energía, grasa, fibra, proteína y hábitos alimentarios</small></li><li><a href="https://altomkost.dk/raad-og-anbefalinger/de-officielle-kostraad/" target="_blank" rel="noopener">Agencia Danesa de Alimentos: Guías alimentarias oficiales</a><small>Se usa para: buenas comidas, verduras, cereales integrales y fibra</small></li></ul><h3>Proteína y músculo</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/25926512/" target="_blank" rel="noopener">Leidy HJ et al. (2015): El papel de la proteína en la pérdida y el mantenimiento del peso. Am J Clin Nutr 101:1320S–1329S</a><small>Se usa para: más proteína durante la pérdida de peso</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/23867520/" target="_blank" rel="noopener">Bauer J et al. (2013): Recomendaciones de proteína para personas mayores (PROT-AGE). J Am Med Dir Assoc 14:542–559</a><small>Se usa para: más proteína a partir de los 65 años</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noopener">Jäger R et al. (2017): Posición de la ISSN: proteína y ejercicio. J Int Soc Sports Nutr 14:20</a><small>Se usa para: proteína con entrenamiento de fuerza y proteína por comida</small></li></ul><h3>Alimentación con medicación para perder peso</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/40450457/" target="_blank" rel="noopener">Mozaffarian D et al. (2025): Nutritional priorities to support GLP-1 therapy for obesity. Am J Clin Nutr 122:344–367</a><small>Se usa para: comidas pequeñas, proteína, líquidos, fibra y ejercicio durante y después del tratamiento</small></li></ul><h3>Menopausia</h3><ul><li><a href="https://www.nice.org.uk/guidance/ng23" target="_blank" rel="noopener">NICE (2024): Menopause: identification and management (NG23)</a><small>Se usa para: síntomas y cuándo hablar con el médico</small></li></ul><h3>Actividad y sueño</h3><ul><li><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">OMS (2020): Directrices sobre actividad física y comportamientos sedentarios</a><small>Se usa para: 150–300 minutos de actividad a la semana y entrenamiento de fuerza</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/25979105/" target="_blank" rel="noopener">Watson NF et al. (2015): Horas de sueño recomendadas para adultos. Sleep 38:843–844</a><small>Se usa para: 7 horas de sueño o más</small></li></ul></div></div></div>
 <div class="sheet" id="qSheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="qH">
 <div class="sheet-h"><b id="qH">Registro rápido</b><span class="small" id="qDate"></span><button class="close" data-close aria-label="Cerrar">×</button></div>
 <div class="sec-h"><span class="sq">🍽</span><b>COMIDA</b></div>
@@ -897,13 +902,14 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <section class="ci" id="checkin" hidden><div class="sec-h"><span class="sq">🌙</span><b>CHECK-IN DE LA NOCHE</b><span id="ciWhen"></span></div>
 <div class="ci-card"><b class="ci-q">¿Qué tal ha ido el día?</b><span class="small">Elige todas las que quieras</span><div class="moods" id="moods"></div>
 <div class="ci-reply" id="ciReply" hidden><span class="mtag">Mentor</span><span id="ciReplyTxt"></span></div><button class="go" id="ciDone" type="button" hidden style="margin-top:12px">Hecho</button></div></section>
-<div class="ainote" id="aiNote" hidden><div class="ainote-h"><b>Meal Mentor AI dice</b><button class="link" id="aiRefresh">Actualizar</button></div><div id="aiNoteTxt"></div></div>
+<div class="ainote" id="aiNote" hidden><div class="ainote-h"><b>Meal Mentor AI dice</b><span><button class="link" type="button" data-src>Fuentes</button><button class="link" id="aiRefresh">Actualizar</button></span></div><div id="aiNoteTxt"></div></div>
 <div class="sleepask" id="sleepAsk" hidden><div class="sa-t"><b>¿Qué tal has dormido?</b><span>Registra el sueño de anoche con dos toques para que el mentor lo tenga en cuenta hoy.</span></div><div class="sa-b"><button type="button" class="go" id="saLog">Registrar sueño</button><button type="button" class="td-x" id="saX" aria-label="Ocultar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 <div class="lift" id="lift" hidden></div>
 <details class="todo" id="todo" hidden><summary id="todoSum"></summary><ul id="todoList"></ul></details>
 <section class="hero"><div class="left" id="left" aria-live="polite"></div>
 </section>
 <ul class="recs" id="recs" aria-live="polite"></ul>
+<p class="srcline"><button class="link" type="button" data-src>Fuentes de los consejos y cálculos</button></p>
 
 
 
@@ -1005,6 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <p class="insight" id="sleepLate"></p>
 </section>
 
+<p class="srcline"><button class="link" type="button" data-src>Fuentes de los consejos y cálculos</button></p>
 <section class="anl" id="anlSec" hidden><div class="sec-h"><span class="sq">📊</span><b>ANÁLISIS</b><span>Últimas 8 semanas · toca para más</span></div><div class="anl-list" id="anl"></div></section>
 <details class="trust" id="trust" hidden></details>
 </div></main>
@@ -2276,7 +2283,7 @@ $('calcBtn').onclick=()=>{
   if(!o.age||!o.cm||!o.kg){out.innerHTML='<span class="err">Rellena edad, altura y peso.</span>';return;}
   if(o.age<18){out.innerHTML='<span class="err">La calculadora es para adultos. Pregunta a un médico o dietista.</span>';return;}
   const r=calcEnergy(o);f.elements.act.value=r.pal.toFixed(3);f.elements.kcal.value=r.kcal;f.elements.protein.value=r.protein;
-  let t=`Quemas unas <b>${nf(r.tdee)} kcal</b> al día (metabolismo basal ${nf(r.bmr)} kcal). Propuesta: <b>${nf(r.kcal)} kcal</b> y <b>${r.protein} g de proteína</b> (${r.lo}–${r.hi} g).`;
+  let t=`Quemas unas <b>${nf(r.tdee)} kcal</b> al día (metabolismo basal ${nf(r.bmr)} kcal). Propuesta: <b>${nf(r.kcal)} kcal</b> y <b>${r.protein} g de proteína</b> (${r.lo}–${r.hi} g). <button class="link" type="button" data-src>Fuentes</button>`;
   if(o.goal==='tab')t+=` Son ${nf(r.def)} kcal menos de lo que quemas, unos ${nf(r.perWeek,2)} kg a la semana.`+(r.real?` A ese ritmo llegas a ${nf(o.tkg,1)} kg en unas ${r.real} semanas.`:'');
   if(r.clip)t+=' <b>Hemos hecho el ritmo más tranquilo:</b> si comes demasiado poco, tienes hambre, pierdes músculo y quemas menos, y la pérdida de peso se frena.';
   if(o.goal==='ned')t+=' Al dejar la medicación, el objetivo es mantener el peso: come lo que quemas y mantén alta la proteína.';
@@ -2566,6 +2573,7 @@ function openMealEdit(m,mode){const add=mode==='add',now=nowT();let f=1;
     D.meals=D.meals.filter(x=>x.id!==m.id);save();el.hidden=true;drawLog();toast('La comida se ha eliminado');};}
 }
 function closeSheet(){$('qSheet').hidden=true;$('regBtn').setAttribute('aria-expanded','false');}
+document.addEventListener('click',e=>{if(e.target.closest('[data-src]')){e.preventDefault();const sh=$('srcSheet');sh.hidden=false;document.body.style.overflow='hidden';return;}if(e.target.closest('[data-srcclose]')){$('srcSheet').hidden=true;document.body.style.overflow='';}});
 $('qSheet').addEventListener('click',e=>{if(e.target.closest('[data-hunger]')){closeSheet();setTimeout(()=>window.openHunger&&window.openHunger(),200);return;}const t=e.target.closest('[data-close],[data-scan],[data-f]');if(!t)return;closeSheet();
   if(t.dataset.close){backFrom=null;return;}
   backFrom={hash:location.hash||'#vejleder',sheet:true};
@@ -2708,7 +2716,7 @@ const LEGAL=/claude|usercontent|^$/.test(location.hostname)||location.protocol==
 const PRIV={en:'/en/privacy/',es:'/es/privacidad/'}[document.documentElement.lang]||'/privatliv/';
 const TERMS={en:'/en/terms/',es:'/es/terminos/'}[document.documentElement.lang]||'/vilkaar/';
 $('lnkTerms').href=LEGAL+TERMS;$('lnkPriv').href=LEGAL+PRIV;
-$('legalLinks').innerHTML=`<a href="${LEGAL}${PRIV}" target="_blank" rel="noopener">Política de privacidad</a> · <a href="${LEGAL}${TERMS}" target="_blank" rel="noopener">Términos</a>`;
+$('legalLinks').innerHTML="<button class=\"link\" type=\"button\" data-src>Fuentes</button> · "+`<a href="${LEGAL}${PRIV}" target="_blank" rel="noopener">Política de privacidad</a> · <a href="${LEGAL}${TERMS}" target="_blank" rel="noopener">Términos</a>`;
 
 
 $('onbOk').addEventListener('change',()=>{if(!$('onb').hidden)drawOnb();});

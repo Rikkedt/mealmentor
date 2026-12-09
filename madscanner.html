@@ -438,6 +438,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .sheet-c{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg) linear-gradient(180deg,var(--g1),var(--g2));border-radius:26px 26px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.2);animation:shUp .25s ease-out}
 @media(min-width:700px){.sheet-c{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:20px;border-radius:26px}}
 @keyframes shUp{from{translate:0 40px;opacity:0}to{translate:0 0;opacity:1}}
+.srcline{margin:6px 0 14px;text-align:center}.srclist h3{font-size:15px;margin:16px 0 6px}.srclist ul{list-style:none;padding:0;margin:0}.srclist li{padding:8px 0;border-bottom:1px solid var(--line)}.srclist li a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;line-height:1.4}.srclist li small{display:block;color:var(--mute);margin-top:2px}
 .sheet-h{display:flex;align-items:center;gap:10px}.sheet-h b{font-size:26px;font-weight:800;letter-spacing:-.8px;flex:1}
 .sheet-h .close{position:static}
 .qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -877,6 +878,10 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <div class="regwrap"><button class="hungerbtn" id="hungerBtn" type="button" aria-label="Jeg er sulten">😋 Sulten?</button><button class="logbtn" id="regBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Log"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Log</button>
 <div class="regmenu" id="regMenu" role="menu" hidden><button role="menuitem" data-f="fMeal">Måltid</button><button role="menuitem" data-scan="1">Scan mad med kamera</button><button role="menuitem" data-f="fSleep">Søvn</button><button role="menuitem" data-f="fWeight">Vægt</button><button role="menuitem" data-f="fWork">Træning</button><button role="menuitem" data-f="fDose">GLP-1 dosis</button></div></div></div>
 <div class="chips" id="vchips" hidden></div>
+<div class="sheet" id="srcSheet" hidden><div class="sheet-bg" data-srcclose></div><div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="srcH">
+<div class="sheet-h"><b id="srcH">Kilder</b><button class="close" data-srcclose aria-label="Luk">×</button></div>
+<p class="small">Meal Mentor AI's råd, mål og udregninger bygger på disse anbefalinger og studier. Kalorier og næringsstoffer i scannede måltider er skøn. Appen erstatter ikke din læge eller diætist.</p>
+<div class="srclist"><h3>Energi og vægttab</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">Mifflin MD et al. (1990): En ny ligning for hvilestofskiftet hos raske personer. Am J Clin Nutr 51:241–247</a><small>Bruges til: Hvilestofskifte og dagligt forbrug i beregneren</small></li><li><a href="https://pub.norden.org/nord2023-003/" target="_blank" rel="noopener">Nordiske Næringsstofanbefalinger 2023 (NNR 2023)</a><small>Bruges til: Energi, fedt, fibre, protein og madvaner</small></li><li><a href="https://altomkost.dk/raad-og-anbefalinger/de-officielle-kostraad/" target="_blank" rel="noopener">Fødevarestyrelsen: De officielle kostråd</a><small>Bruges til: Gode måltider, grøntsager, fuldkorn og fibre</small></li></ul><h3>Protein og muskler</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/25926512/" target="_blank" rel="noopener">Leidy HJ et al. (2015): Proteinets rolle i vægttab og vægtvedligehold. Am J Clin Nutr 101:1320S–1329S</a><small>Bruges til: Mere protein under vægttab</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/23867520/" target="_blank" rel="noopener">Bauer J et al. (2013): Anbefalinger for protein til ældre (PROT-AGE). J Am Med Dir Assoc 14:542–559</a><small>Bruges til: Mere protein fra 65 år</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noopener">Jäger R et al. (2017): ISSN position stand: protein og træning. J Int Soc Sports Nutr 14:20</a><small>Bruges til: Protein ved styrketræning og protein pr. måltid</small></li></ul><h3>Mad ved vægttabsmedicin</h3><ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/40450457/" target="_blank" rel="noopener">Mozaffarian D et al. (2025): Nutritional priorities to support GLP-1 therapy for obesity. Am J Clin Nutr 122:344–367</a><small>Bruges til: Små måltider, protein, væske, fibre og træning under og efter behandling</small></li></ul><h3>Overgangsalder</h3><ul><li><a href="https://www.nice.org.uk/guidance/ng23" target="_blank" rel="noopener">NICE (2024): Menopause: identification and management (NG23)</a><small>Bruges til: Symptomer og hvornår man bør tale med lægen</small></li></ul><h3>Bevægelse og søvn</h3><ul><li><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">WHO (2020): Retningslinjer for fysisk aktivitet og stillesiddende adfærd</a><small>Bruges til: 150–300 minutters aktivitet om ugen og styrketræning</small></li><li><a href="https://pubmed.ncbi.nlm.nih.gov/25979105/" target="_blank" rel="noopener">Watson NF et al. (2015): Anbefalet søvn for voksne. Sleep 38:843–844</a><small>Bruges til: 7 timers søvn eller mere</small></li></ul></div></div></div>
 <div class="sheet" id="qSheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="qH">
 <div class="sheet-h"><b id="qH">Log hurtigt</b><span class="small" id="qDate"></span><button class="close" data-close aria-label="Luk">×</button></div>
 <div class="sec-h"><span class="sq">🍽</span><b>MAD</b></div>
@@ -897,13 +902,14 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <section class="ci" id="checkin" hidden><div class="sec-h"><span class="sq">🌙</span><b>AFTENENS CHECK-IN</b><span id="ciWhen"></span></div>
 <div class="ci-card"><b class="ci-q">Hvordan er dagen gået?</b><span class="small">Vælg så mange du vil</span><div class="moods" id="moods"></div>
 <div class="ci-reply" id="ciReply" hidden><span class="mtag">Mentor</span><span id="ciReplyTxt"></span></div><button class="go" id="ciDone" type="button" hidden style="margin-top:12px">Færdig</button></div></section>
-<div class="ainote" id="aiNote" hidden><div class="ainote-h"><b>Meal Mentor AI siger</b><button class="link" id="aiRefresh">Opdatér</button></div><div id="aiNoteTxt"></div></div>
+<div class="ainote" id="aiNote" hidden><div class="ainote-h"><b>Meal Mentor AI siger</b><span><button class="link" type="button" data-src>Kilder</button><button class="link" id="aiRefresh">Opdatér</button></span></div><div id="aiNoteTxt"></div></div>
 <div class="sleepask" id="sleepAsk" hidden><div class="sa-t"><b>Hvordan har du sovet?</b><span>Log nattens søvn med to tryk, så kan Mentoren tage højde for den i dag.</span></div><div class="sa-b"><button type="button" class="go" id="saLog">Log søvn</button><button type="button" class="td-x" id="saX" aria-label="Skjul"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 <div class="lift" id="lift" hidden></div>
 <details class="todo" id="todo" hidden><summary id="todoSum"></summary><ul id="todoList"></ul></details>
 <section class="hero"><div class="left" id="left" aria-live="polite"></div>
 </section>
 <ul class="recs" id="recs" aria-live="polite"></ul>
+<p class="srcline"><button class="link" type="button" data-src>Kilder til råd og udregninger</button></p>
 
 
 
@@ -1005,6 +1011,7 @@ body[data-page=vejleder]{padding-bottom:calc(80px + env(safe-area-inset-bottom))
 <p class="insight" id="sleepLate"></p>
 </section>
 
+<p class="srcline"><button class="link" type="button" data-src>Kilder til råd og udregninger</button></p>
 <section class="anl" id="anlSec" hidden><div class="sec-h"><span class="sq">📊</span><b>ANALYSER</b><span>Sidste 8 uger · tryk for mere</span></div><div class="anl-list" id="anl"></div></section>
 <details class="trust" id="trust" hidden></details>
 </div></main>
@@ -2276,7 +2283,7 @@ $('calcBtn').onclick=()=>{
   if(!o.age||!o.cm||!o.kg){out.innerHTML='<span class="err">Udfyld alder, højde og vægt.</span>';return;}
   if(o.age<18){out.innerHTML='<span class="err">Beregneren er til voksne. Spørg en læge eller diætist.</span>';return;}
   const r=calcEnergy(o);f.elements.act.value=r.pal.toFixed(3);f.elements.kcal.value=r.kcal;f.elements.protein.value=r.protein;
-  let t=`Du forbrænder ca. <b>${nf(r.tdee)} kcal</b> om dagen (hvilestofskifte ${nf(r.bmr)} kcal). Forslag: <b>${nf(r.kcal)} kcal</b> og <b>${r.protein} g protein</b> (${r.lo}–${r.hi} g).`;
+  let t=`Du forbrænder ca. <b>${nf(r.tdee)} kcal</b> om dagen (hvilestofskifte ${nf(r.bmr)} kcal). Forslag: <b>${nf(r.kcal)} kcal</b> og <b>${r.protein} g protein</b> (${r.lo}–${r.hi} g). <button class="link" type="button" data-src>Kilder</button>`;
   if(o.goal==='tab')t+=` Det er ${nf(r.def)} kcal under dit forbrug, ca. ${nf(r.perWeek,2)} kg om ugen.`+(r.real?` Med det tempo når du ${nf(o.tkg,1)} kg på ca. ${r.real} uger.`:'');
   if(r.clip)t+=' <b>Vi har gjort tempoet roligere:</b> spiser du for lidt, bliver du sulten, taber muskler og forbrænder mindre, så vægttabet går i stå.';
   if(o.goal==='ned')t+=' Når du trapper ud, er målet at holde vægten, så spis til dit forbrug og hold proteinen oppe.';
@@ -2566,6 +2573,7 @@ function openMealEdit(m,mode){const add=mode==='add',now=nowT();let f=1;
     D.meals=D.meals.filter(x=>x.id!==m.id);save();el.hidden=true;drawLog();toast('Måltidet er slettet');};}
 }
 function closeSheet(){$('qSheet').hidden=true;$('regBtn').setAttribute('aria-expanded','false');}
+document.addEventListener('click',e=>{if(e.target.closest('[data-src]')){e.preventDefault();const sh=$('srcSheet');sh.hidden=false;document.body.style.overflow='hidden';return;}if(e.target.closest('[data-srcclose]')){$('srcSheet').hidden=true;document.body.style.overflow='';}});
 $('qSheet').addEventListener('click',e=>{if(e.target.closest('[data-hunger]')){closeSheet();setTimeout(()=>window.openHunger&&window.openHunger(),200);return;}const t=e.target.closest('[data-close],[data-scan],[data-f]');if(!t)return;closeSheet();
   if(t.dataset.close){backFrom=null;return;}
   backFrom={hash:location.hash||'#vejleder',sheet:true};
@@ -2708,7 +2716,7 @@ const LEGAL=/claude|usercontent|^$/.test(location.hostname)||location.protocol==
 const PRIV={en:'/en/privacy/',es:'/es/privacidad/'}[document.documentElement.lang]||'/privatliv/';
 const TERMS={en:'/en/terms/',es:'/es/terminos/'}[document.documentElement.lang]||'/vilkaar/';
 $('lnkTerms').href=LEGAL+TERMS;$('lnkPriv').href=LEGAL+PRIV;
-$('legalLinks').innerHTML=`<a href="${LEGAL}${PRIV}" target="_blank" rel="noopener">Privatlivspolitik</a> · <a href="${LEGAL}${TERMS}" target="_blank" rel="noopener">Vilkår</a>`;
+$('legalLinks').innerHTML="<button class=\"link\" type=\"button\" data-src>Kilder</button> · "+`<a href="${LEGAL}${PRIV}" target="_blank" rel="noopener">Privatlivspolitik</a> · <a href="${LEGAL}${TERMS}" target="_blank" rel="noopener">Vilkår</a>`;
 
 
 $('onbOk').addEventListener('change',()=>{if(!$('onb').hidden)drawOnb();});
