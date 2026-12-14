@@ -1468,5 +1468,13 @@
 "Protein og muskler": "Proteína y músculo",
 "Bevægelse og søvn": "Actividad y sueño",
 "Energi og vægttab": "Energía y pérdida de peso",
-"Kilder": "Fuentes"
+"Kilder": "Fuentes",
+"\" role=\"button\" tabindex=\"0\" aria-label=\"Ret eller slet\"": "\" role=\"button\" tabindex=\"0\" aria-label=\"Editar o borrar\"",
+"Skriv træning og minutter.": "Escribe el entrenamiento y los minutos.",
+"Faldt i søvn": "Me dormí",
+"Ret træning": "Editar entrenamiento",
+"Ret søvn": "Editar sueño",
+"Vågnede": "Me desperté",
+"Ret sult": "Editar hambre",
+"Skriv begge tidspunkter.": "Escribe las dos horas."
 }

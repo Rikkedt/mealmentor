@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="e136c61ab1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=fb24e114"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=fb24e114"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="ebd34afd47"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=fb24e114"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=fb24e114"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1869,17 +1869,16 @@ function drawStrip(){
   const el=$('dayList');if(!el||$('dayView').hidden)return;
   const d=day(vKey),isT=vKey===today,nowH=new Date().getHours()+new Date().getMinutes()/60,L=lateH(),rows=[];
   const add=(h,cls,ic,time,title,sub)=>rows.push({h,cls,ic,time,title,sub});
-  if(d.sleep)add(-1,'sl','😴',`${d.sleep.from}–${d.sleep.to}`,`Søvn · ${nf(d.sleepH,1)} timer`,(q=>q?q[0].toUpperCase()+q.slice(1):'')(QUAL[d.sleep.q]||''));
-  (d.wo||[]).forEach(w=>add(hr(w.t),'wo','🏃',w.t.slice(11,16),esc(w.navn||'Træning'),(+w.min||0)+' min'));
+  if(d.sleep)add(-1,'sl','😴',`${d.sleep.from}–${d.sleep.to}`,`Søvn · ${nf(d.sleepH,1)} timer`,(q=>q?q[0].toUpperCase()+q.slice(1):'')(QUAL[d.sleep.q]||''));if(d.sleep&&d.sleep.id)rows.at(-1).eid='sleep:'+d.sleep.id;
   [...d.meals].sort((p,q)=>p.t.localeCompare(q.t)).forEach(m=>{add(hr(m.t),'ml','🍽️',m.t.slice(11,16),esc(m.titel||'Måltid'),[m.kcal!=null?nf(r0(m.kcal))+' kcal':'',m.protein!=null?nf(r0(m.protein))+' g protein':''].filter(Boolean).join(' · '));rows.at(-1).ids=(m.items||[]).map(x=>x.id).filter(Boolean).join(',');});
-  (D.hunger||[]).filter(x=>x.t.startsWith(vKey)).forEach(x=>add(hr(x.t),'hu','😋',x.t.slice(11,16),['Lidt sulten','Sulten','Meget sulten'][x.lvl-1]||'Sulten',(x.why||[]).join(', ')));
-  d.wo.forEach(w=>add(hr(w.t),'wo','🏃',w.t.slice(11,16),esc(w.navn),/min/.test(w.navn)?'Træning':w.min+' min træning'));
+  (D.hunger||[]).filter(x=>x.t.startsWith(vKey)).forEach(x=>{add(hr(x.t),'hu','😋',x.t.slice(11,16),['Lidt sulten','Sulten','Meget sulten'][x.lvl-1]||'Sulten',(x.why||[]).join(', '));rows.at(-1).eid='hunger:'+(x.id||x.t);});
+  (d.wo||[]).forEach(w=>{add(hr(w.t),'wo','🏃',w.t.slice(11,16),esc(w.navn||'Træning'),/min/.test(w.navn||'')?'Træning':(+w.min||0)+' min træning');rows.at(-1).eid='workouts:'+w.id;});
   const lateDone=!isT||nowH>=L;add(L,'lt'+(isT&&nowH<L?' up':''),'🌙',pad(Math.floor(L))+':'+pad(Math.round((L%1)*60)),'Spisepause',isT&&nowH<L?'starter – derefter kun vand og te':'kun vand og te');
   rows.sort((a,b)=>a.h-b.h);
-  el.innerHTML=(d.n?'':'<li class="dtl-empty">Ingen måltider registreret endnu</li>')+rows.map(r=>`<li class="${r.cls}${r.ids?' tap':''}"${r.ids?` data-mids="${r.ids}" role="button" tabindex="0" aria-label="Ret eller slet måltid"`:''}><span class="dtl-t">${r.time}</span><span class="dtl-dot">${r.ic}</span><span class="dtl-b"><b>${r.title}</b>${r.sub?`<small>${r.sub}</small>`:''}</span></li>`).join('');
+  el.innerHTML=(d.n?'':'<li class="dtl-empty">Ingen måltider registreret endnu</li>')+rows.map(r=>`<li class="${r.cls}${r.ids||r.eid?' tap':''}"${r.ids?` data-mids="${r.ids}" role="button" tabindex="0" aria-label="Ret eller slet måltid"`:r.eid?` data-eid="${r.eid}" role="button" tabindex="0" aria-label="Ret eller slet"`:''}><span class="dtl-t">${r.time}</span><span class="dtl-dot">${r.ic}</span><span class="dtl-b"><b>${r.title}</b>${r.sub?`<small>${r.sub}</small>`:''}</span></li>`).join('');
 }
 $('dStat').addEventListener('click',e=>{const b=e.target.closest('[data-df]');if(!b)return;setDayFlag(vKey,b.dataset.df||null);drawLog();});
-$('dayList').addEventListener('click',e=>{const li=e.target.closest('[data-mids]');if(li)openMealPick(li.dataset.mids.split(','));});
+$('dayList').addEventListener('click',e=>{const li=e.target.closest('[data-mids]');if(li)return openMealPick(li.dataset.mids.split(','));const le=e.target.closest('[data-eid]');if(le)openEntEdit(...le.dataset.eid.split(/:(.+)/));});
 $('dayList').addEventListener('keydown',e=>{const li=e.target.closest('[data-mids]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMealPick(li.dataset.mids.split(','));}});
 const stripRO=new ResizeObserver(drawStrip);stripRO.observe($('strip'));
 
@@ -2534,6 +2533,26 @@ function openSheet(){const sh=$('qSheet');$('qDate').textContent=new Date().toLo
 function mealSheet(html){let el=$('mSheet');if(!el){el=document.createElement('div');el.className='sheet';el.id='mSheet';document.body.appendChild(el);}
   el.innerHTML=`<div class="sheet-bg" data-mclose></div><div class="sheet-c" role="dialog" aria-modal="true" aria-labelledby="mH">${html}</div>`;el.hidden=false;
   el.querySelectorAll('[data-mclose]').forEach(b=>b.onclick=()=>el.hidden=true);return el;}
+function openEntEdit(typ,id){const L=D[typ]||[],x=L.find(y=>(y.id||y.t)===id);if(!x)return;
+  const T={workouts:'Ret træning',hunger:'Ret sult',sleep:'Ret søvn'}[typ],tm=x.t?x.t.slice(11,16):'';
+  const body=typ==='workouts'?`<label class="mrow">Træning <input class="t" type="text" id="eNavn" maxlength="60" value="${esc(x.navn||'')}"></label>
+    <label class="mrow">Minutter <input class="t" type="number" inputmode="numeric" min="1" max="600" id="eMin" value="${+x.min||''}"></label>
+    <label class="mrow">Tidspunkt <input class="t" type="time" id="eTime" value="${tm}"></label>`
+   :typ==='hunger'?`<small class="qsub">Hvor sulten?</small><div class="seg" id="eLvl" role="group" aria-label="Hvor sulten?">${['Lidt sulten','Sulten','Meget sulten'].map((l,i)=>`<button type="button" data-l="${i+1}" aria-pressed="${(x.lvl||2)===i+1}">${l}</button>`).join('')}</div>
+    <label class="mrow">Tidspunkt <input class="t" type="time" id="eTime" value="${tm}"></label>`
+   :`<label class="mrow">Faldt i søvn <input class="t" type="time" id="eFrom" value="${x.from||''}"></label>
+    <label class="mrow">Vågnede <input class="t" type="time" id="eTo" value="${x.to||''}"></label>`;
+  const el=mealSheet(`<div class="sheet-h"><b id="mH">${T}</b><button class="close" data-mclose aria-label="Luk">×</button></div>${body}
+    <div class="btns" style="margin-top:14px"><button class="go" id="eSave" type="button">Gem</button><button class="ghost mdel" id="eDel" type="button">Slet</button></div>`);
+  el.querySelectorAll('#eLvl [data-l]').forEach(b=>b.onclick=()=>el.querySelectorAll('#eLvl [data-l]').forEach(c=>c.setAttribute('aria-pressed',c===b)));
+  const day0=x.t?x.t.slice(0,11):'';
+  $('eSave').onclick=()=>{
+    if(typ==='workouts'){const n=$('eNavn').value.trim(),m=+$('eMin').value;if(!n||!(m>0))return toast('Skriv træning og minutter.');x.navn=n;x.min=Math.round(m);}
+    if(typ==='hunger'){const b=el.querySelector('#eLvl [aria-pressed="true"]');if(b)x.lvl=+b.dataset.l;}
+    if(typ==='sleep'){const a=$('eFrom').value,b=$('eTo').value;if(!a||!b)return toast('Skriv begge tidspunkter.');x.from=a;x.to=b;}
+    if(x.t&&$('eTime')&&$('eTime').value)x.t=day0+$('eTime').value;
+    save();el.hidden=true;drawLog();toast('Gemt');};
+  $('eDel').onclick=()=>{D[typ]=L.filter(y=>y!==x);save();el.hidden=true;drawLog();toast('Slettet');};}
 function openPrevFood(){const F=favorites();
   const el=mealSheet(`<div class="sheet-h"><b id="mH">Tidligere mad</b><button class="close" data-mclose aria-label="Luk">×</button></div>
     ${F.length?`<input class="t pf-q" id="pfQ" type="search" placeholder="Søg i tidligere mad" aria-label="Søg i tidligere mad" autocomplete="off"><ul class="pf" id="pfL"></ul>`:'<p class="small">Mad, du har logget før, dukker op her.</p>'}`);
