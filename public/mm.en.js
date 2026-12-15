@@ -159,7 +159,38 @@ function daErr(e){const m=(e&&e.message)||'';let t;
   const swReg = () => navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
   const authH = async () => { const s = await fresh(); if (!s) throw Object.assign(new Error('login'), { code: 'login' }); return { authorization: 'Bearer ' + s.access_token, 'content-type': 'application/json' }; };
   let lastPlan = '';
-  const mmPush = {
+  /* ---------- påmindelser i appen (iPhone/Android): telefonen sender dem selv efter et skema, uden server ---------- */
+  const capN = window.Capacitor, LN = capN && capN.isNativePlatform && capN.isNativePlatform() && capN.isPluginAvailable && capN.isPluginAvailable('LocalNotifications') && capN.Plugins.LocalNotifications;
+  const LNK = 'mm-lpush';
+  const lnLang = (document.documentElement.lang || 'da').slice(0, 2);
+  const LN_TXT = {
+    da: { sleep: ['How did you sleep?', 'Log nattens søvn med to tryk.'], meal: ['Tid til at spise?', 'Tag et billede af maden, så holder mentoren styr på dagen.'], snack: ['Et lille mellemmåltid?', 'Et lille måltid nu gør aftenen lettere.'], pause: ['Spisepausen starter snart', 'Spis det sidste nu, hvis du er sulten. Derefter kun vand og te.'], checkin: ['How did the day go?', 'Tag aftenens check-in. Det tager 10 sekunder.'], work: ['10 minutes of training?', 'A short program now gives better sleep tonight.'], weight: ['Tid til at veje dig?', 'Log vægten, så kan mentoren se ugen.'], dose: ['Husk din dosis', 'Log den i appen, når du har taget den.'], test: ['Meal Mentor AI', 'Sådan ser dine påmindelser ud.'] },
+    en: { sleep: ['How did you sleep?', 'Log last night\'s sleep in two taps.'], meal: ['Time to eat?', 'Snap your meal so your mentor can follow your day.'], snack: ['A small snack?', 'A small meal now makes the evening easier.'], pause: ['Your eating pause starts soon', 'Eat the last bit now if you are hungry. After that only water and tea.'], checkin: ['How did today go?', 'Do the evening check-in. It takes 10 seconds.'], work: ['10 minutes of exercise?', 'A short workout now means better sleep tonight.'], weight: ['Time to weigh in?', 'Log your weight so your mentor can see the week.'], dose: ['Remember your dose', 'Log it in the app once you have taken it.'], test: ['Meal Mentor AI', 'This is how your reminders look.'] },
+    es: { sleep: ['¿Cómo has dormido?', 'Registra el sueño de anoche en dos toques.'], meal: ['¿Hora de comer?', 'Haz una foto de tu comida para que tu mentor siga tu día.'], snack: ['¿Un pequeño tentempié?', 'Comer algo ahora hace la noche más fácil.'], pause: ['Tu pausa de comida empieza pronto', 'Come lo último ahora si tienes hambre. Después solo agua y té.'], checkin: ['¿Qué tal ha ido el día?', 'Haz el check-in de la noche. Son 10 segundos.'], work: ['¿10 minutos de ejercicio?', 'Un entrenamiento corto ahora te ayuda a dormir mejor.'], weight: ['¿Hora de pesarte?', 'Registra tu peso para que tu mentor vea la semana.'], dose: ['Recuerda tu dosis', 'Regístrala en la app cuando la hayas tomado.'], test: ['Meal Mentor AI', 'Así se ven tus recordatorios.'] }
+  }[lnLang] || null;
+  const lnTxt = k => (LN_TXT || {})[k] || (LN_TXT || {}).meal;
+  const lnAt = (dayOffset, h) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + dayOffset); d.setMinutes(Math.round(h * 60)); return d; };
+  const lnOn = () => { try { return localStorage.getItem(LNK) === '1'; } catch (e) { return false; } };
+  async function lnCancelAll() { try { const p = await LN.getPending(); if (p && p.notifications && p.notifications.length) await LN.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) }); } catch (e) {} }
+  async function lnSchedule(plan) {
+    await lnCancelAll();
+    const now = Date.now() + 60e3, list = [];
+    /* i dag: dagens plan med mentorens egne tekster */
+    (plan || []).forEach((p, i) => { const at = lnAt(0, p.h); if (at.getTime() > now) list.push({ id: 1000 + i, title: p.title, body: p.body, schedule: { at, allowWhileIdle: true }, extra: { key: p.key } }); });
+    /* de næste 6 dage: faste tider ud fra dine indstillinger, så beskederne kommer, selv om appen ikke åbnes */
+    const std = (window.mmPushStd && window.mmPushStd()) || [];
+    for (let d = 1; d <= 6; d++) std.forEach((p, i) => { if (p.days && !p.days.includes(lnAt(d, 0).getDay())) return; const [title, body] = lnTxt(p.key); list.push({ id: 1000 + d * 50 + i, title, body, schedule: { at: lnAt(d, p.h), allowWhileIdle: true }, extra: { key: p.key } }); });
+    if (list.length) await LN.schedule({ notifications: list.slice(0, 60) });
+  }
+  if (LN) { try { LN.addListener('localNotificationActionPerformed', a => { const k = a && a.notification && a.notification.extra && a.notification.extra.key; if (k === 'work') location.hash = '#traening'; else if (k === 'checkin' || k === 'sleep') location.hash = '#vejleder'; }); } catch (e) {} }
+  const lnPush = {
+    async state() { try { const p = await LN.checkPermissions(); if (p.display === 'denied') return 'denied'; return p.display === 'granted' && lnOn() ? 'on' : 'off'; } catch (e) { return 'off'; } },
+    async enable(plan) { const p = await LN.requestPermissions(); if (p.display !== 'granted') throw Object.assign(new Error('denied'), { code: 'denied' }); try { localStorage.setItem(LNK, '1'); } catch (e) {} lastPlan = ''; await lnSchedule(plan); },
+    async disable() { try { localStorage.removeItem(LNK); } catch (e) {} await lnCancelAll(); },
+    async sync(plan) { if (!lnOn()) return; const sig = JSON.stringify([plan, new Date().toLocaleDateString('sv-SE'), window.mmPushStd && window.mmPushStd()]); if (sig === lastPlan) return; lastPlan = sig; await lnSchedule(plan); },
+    async test() { const [title, body] = lnTxt('test'); await LN.schedule({ notifications: [{ id: 999, title, body, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] }); return true; }
+  };
+  const mmPush = LN ? lnPush : {
     async state() {
       if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return 'native-soon';
       if (!pushOK()) return isIOS && !standalone ? 'ios-browser' : 'unsupported';

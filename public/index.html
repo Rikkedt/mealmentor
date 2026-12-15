@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="cf3c874845"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=fe6df1b1"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=fe6df1b1"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="bf2cd15077"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=4c1f904e"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=4c1f904e"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2444,6 +2444,11 @@ function pushPlan(){
   if(R.work&&!t.woMin)add(17,'work','10 minutters træning?','Et kort program nu giver bedre søvn i nat.','');
   return out.sort((a,b)=>a.h-b.h);
 }
+/* faste påmindelser til de kommende dage (bruges af appens egne beskeder på iPhone og Android) */
+function pushStd(){const R=reminders(),o=[];if(R.sleep)o.push({h:8,key:'sleep'});if(R.meal){o.push({h:12,key:'meal'});o.push({h:18,key:'meal'});}
+  if(R.work)o.push({h:17,key:'work'});if(R.pause)o.push({h:lateH()-0.5,key:'pause'});if(R.checkin)o.push({h:20.5,key:'checkin'});if(R.weight)o.push({h:7.5,key:'weight',days:[1]});return o;}
+window.mmPushStd=pushStd;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{drawPush();}catch(e){}});setTimeout(()=>{try{drawPush();}catch(e){}},2500);
 function pushKey(p){return `push-${today}-${p.key}`;}
 function showPush(p){
   const b=$('pushBanner');$('pbTitle').textContent=p.title;$('pbBody').textContent=p.body;$('pbTime').textContent=`kl. ${kl(p.h)}`;
