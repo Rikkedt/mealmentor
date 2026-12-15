@@ -519,7 +519,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     if (window.mmAuth.refresh) await window.mmAuth.refresh();
     const u = window.mmAuth.user(); if (!u) return false;
     const m = u.app_metadata || {};
-    return !!(m.owner || m.tester);
+    return !!(m.owner || m.tester || m.lifetime); /* lifetime: livslang gratis adgang, sættes i Supabase (app_metadata) */
   }
   async function gate() {
     if (!provider || !window.mmAuth) return;
