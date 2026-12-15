@@ -4,7 +4,7 @@ import re, json, sys, importlib.util, os
 D = os.path.dirname(os.path.abspath(__file__))
 segs = json.load(open(f'{D}/segs.json'))
 M = {}
-for n in ['en1', 'en2', 'en3', 'en4', 'en5']:
+for n in ['en1', 'en2', 'en3', 'en4', 'en5', 'en6']:
     p = f'{D}/{n}.py'
     if not os.path.exists(p): continue
     spec = importlib.util.spec_from_file_location(n, p); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)

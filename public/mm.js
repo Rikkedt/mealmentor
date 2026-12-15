@@ -179,7 +179,7 @@ function daErr(e){const m=(e&&e.message)||'';let t;
     (plan || []).forEach((p, i) => { const at = lnAt(0, p.h); if (at.getTime() > now) list.push({ id: 1000 + i, title: p.title, body: p.body, schedule: { at, allowWhileIdle: true }, extra: { key: p.key } }); });
     /* de næste 6 dage: faste tider ud fra dine indstillinger, så beskederne kommer, selv om appen ikke åbnes */
     const std = (window.mmPushStd && window.mmPushStd()) || [];
-    for (let d = 1; d <= 6; d++) std.forEach((p, i) => { if (p.days && !p.days.includes(lnAt(d, 0).getDay())) return; const [title, body] = lnTxt(p.key); list.push({ id: 1000 + d * 50 + i, title, body, schedule: { at: lnAt(d, p.h), allowWhileIdle: true }, extra: { key: p.key } }); });
+    for (let d = 1; d <= 6; d++) std.forEach((p, i) => { if (p.days && !p.days.includes(lnAt(d, 0).getDay())) return; const [title, body] = p.title ? [p.title, p.body || ''] : lnTxt(p.key); list.push({ id: 1000 + d * 50 + i, title, body, schedule: { at: lnAt(d, p.h), allowWhileIdle: true }, extra: { key: p.key } }); });
     if (list.length) await LN.schedule({ notifications: list.slice(0, 60) });
   }
   if (LN) { try { LN.addListener('localNotificationActionPerformed', a => { const k = a && a.notification && a.notification.extra && a.notification.extra.key; if (k === 'work') location.hash = '#traening'; else if (k === 'checkin' || k === 'sleep') location.hash = '#vejleder'; }); } catch (e) {} }
