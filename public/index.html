@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="ecc5099d7b"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=1b1f7fd5"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="35fed579ca"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.js?v=1b1f7fd5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2957,7 +2957,7 @@ $('exDays').onclick=e=>{const b=e.target.closest('[data-exd]');if(!b)return;cons
 $('exTime').onchange=()=>{D.settings={...S(),exTime:+$('exTime').value||17};save();};
 function isExDay(k){return (S().exDays||[1,3,5]).includes(new Date(k+'T12:00').getDay());}
 
-/* --- dagens vurdering 1–5: mad 40 %, søvn 25 %, motion 20 % (kun motionsdage, eller hvis man har trænet), spisepause 15 % --- */
+/* --- dagens vurdering 1–5: mad vægter mest og afgør, om dagen kan blive god (4–5); derefter søvn, motion (kun motionsdage, eller hvis man har trænet) og spisepause --- */
 function dayScore(k){const d=day(k);if(!d.n||d.flag)return null;
   const isT=k===today,nowH=isT?new Date().getHours()+new Date().getMinutes()/60:24,t=target(),pt=protTarget(),pat=mealPattern(),bulk=S().goal==='bulk',L=lateH();
   const due=isT?Math.max(1,pat.slots.filter(h=>h<nowH-0.5).length):Math.max(2,pat.typ),share=isT?Math.min(1,pat.slots.filter(h=>h<nowH-0.5).reduce((a,h,i)=>a+pat.shares.at(i),0)||0.3):1;
@@ -2966,8 +2966,10 @@ function dayScore(k){const d=day(k);if(!d.n||d.flag)return null;
   const mOK=Math.min(1,d.n/due),pOK=pt?Math.min(1,d.protein/(pt*share)/0.9):null;
   let kOK=null;if(t){const ratio=d.kcal/t.v;if(bulk)kOK=isT?1:Math.min(1,ratio/0.95);else{kOK=ratio<=1.1?(isT?(ratio>=1&&nowH<17?0.3:1):ratio>=0.85?1:0.75):Math.max(0,1-(ratio-1.1)*4);}}
   const qOK=d.qN?d.qGood/d.qN:null;
-  const food=[[mOK,.3],[pOK,.25],[kOK,.25],[qOK,.2]].filter(x=>x[0]!=null),fv=food.reduce((a,x)=>a+x[0]*x[1],0)/food.reduce((a,x)=>a+x[1],0);
-  F.push({key:'mad',lab:'Mad',w:.4,v:fv,txt:`${d.n} ${d.n===1?'måltid':'måltider'}${pt?` · protein ${nf(d.protein)} af ${nf(pt)} g`:''}${d.qN?` · ${d.qGood} af ${d.qN} gode måltider`:''}${t&&kOK!=null&&kOK<1&&d.kcal>t.v?` · ${nf(d.kcal-t.v)} kcal over målet`:''}`});
+  const food=[[mOK,.25],[pOK,.3],[kOK,.2],[qOK,.25]].filter(x=>x[0]!=null);let fv=food.reduce((a,x)=>a+x[0]*x[1],0)/food.reduce((a,x)=>a+x[1],0);
+  /* ingen gode måltider, eller langt fra proteinmålet: maden kan ikke kaldes god */
+  if(d.qN>=2&&d.qGood===0)fv=Math.min(fv,0.5);if(pOK!=null&&pOK<0.6)fv=Math.min(fv,0.55);
+  F.push({key:'mad',lab:'Mad',w:.5,v:fv,txt:`${d.n} ${d.n===1?'måltid':'måltider'}${pt?` · protein ${nf(d.protein)} af ${nf(pt)} g`:''}${d.qN?` · ${d.qGood} af ${d.qN} gode måltider`:''}${t&&kOK!=null&&kOK<1&&d.kcal>t.v?` · ${nf(d.kcal-t.v)} kcal over målet`:''}`});
   /* søvn */
   if(showOn('sleep')&&d.sleepH!=null){const h=d.sleepH;F.push({key:'sleep',lab:'Søvn',w:.25,v:h>=7?1:h>=6?0.6:0.25,txt:`${Math.floor(h)} t ${pad(Math.round((h%1)*60))} min`});}
   /* motion */
@@ -2976,7 +2978,9 @@ function dayScore(k){const d=day(k);if(!d.n||d.flag)return null;
   else if(exd&&(!isT||nowH>et+3))F.push({key:'motion',lab:'Motion',w:.2,v:d.woMin?0.5:0,txt:d.woMin?`${nf(d.woMin)} min på en motionsdag`:'Ingen motion på en motionsdag'});
   /* spisepause */
   if(!isT||nowH>=L)F.push({key:'pause',lab:'Spisepause',w:.15,v:d.lateKcal===0?1:d.lateKcal<150?0.7:0.3,txt:d.lateKcal===0?`Ingen mad efter kl. ${kl(L)}`:`${nf(d.lateKcal)} kcal efter kl. ${kl(L)}`});
-  const x=F.reduce((a,f)=>a+f.v*f.w,0)/F.reduce((a,f)=>a+f.w,0),sc=Math.max(1,Math.min(5,1+Math.round(x*4)));
+  const x=F.reduce((a,f)=>a+f.v*f.w,0)/F.reduce((a,f)=>a+f.w,0);
+  /* maden er det vigtigste: dagen kan ikke blive god (4–5), hvis maden ikke er god */
+  const cap=fv>=0.85?5:fv>=0.45?3:2,sc=Math.max(1,Math.min(cap,1+Math.round(x*4)));
   const good=F.filter(f=>f.v>=0.85).map(f=>lc1(f.lab)),bad=F.filter(f=>f.v<0.6).map(f=>lc1(f.lab));
   let why=good.length?`Det gik godt med ${andList(good)}.`:'';if(bad.length)why+=(why?' ':'')+`Det, der trak ned: ${andList(bad)}.`;
   return {k,sc,x,F,why,partial:isT&&nowH<L};}
@@ -2997,7 +3001,7 @@ function openScore(k){const s=dayScore(k),w=weekInfo();if(!s)return;
   <div class="mm2-sc"><div class="mm2-scn"><b>${s.sc}</b><span>af 5</span></div><div class="mm2-scbar" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=s.sc?'on':''}"></i>`).join('')}</div>
   <b class="mm2-sct">${SC_TXT[s.sc]}</b><p>${esc(s.why)}${s.partial?' Dagen er ikke slut endnu.':''}</p></div>
   <ul class="mm2-fac">${s.F.map(f=>`<li>${ic(f.v)}<span><b>${f.lab}</b><small>${esc(f.txt)}</small></span></li>`).join('')}</ul>
-  <div class="mm2-goal"><svg width="58" height="58" viewBox="0 0 58 58" role="img" aria-label="Ugens mål: ${w.good} af ${w.goal} gode dage"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#e0586f" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${w.good}/${w.goal}</text></svg>
+  <div class="mm2-goal"><svg width="58" height="58" viewBox="0 0 58 58" role="img" aria-label="Ugens mål: ${w.good} af ${w.goal} gode dage"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7"/>${dash>0?`<circle cx="29" cy="29" r="${R}" fill="none" stroke="#e0586f" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C}" transform="rotate(-90 29 29)"/>`:''}<text x="29" y="34" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${w.good}/${w.goal}</text></svg>
   <div><b>${left?`${left} ${left===1?'god dag':'gode dage'} mere i denne uge`:'Ugens mål er nået'}</b><small>${left?'Så låser du op for ugens rapport fra mentoren. En god dag er 4 eller 5.':'Ugens rapport fra mentoren er låst op.'}</small>${left?'':`<button type="button" class="go mm2-rep" data-report>Se ugens rapport</button>`}</div></div>
   <div class="mm2-streak"><span><b>Stime: ${w.streak} ${w.streak===1?'god dag':'gode dage'}</b></span><span class="small">${w.free?'1 fridag i reserve':'Fridagen er brugt'}</span></div>
   <div class="mm2-week">${w.days.map((d,i)=>{const x=w.sc[i];return `<span class="${x&&x.sc>=4?'g':''}${d===today?' t':''}"><b>${x?x.sc:'–'}</b><small>${d===today?'i dag':wdShort(d)}</small></span>`;}).join('')}</div>
