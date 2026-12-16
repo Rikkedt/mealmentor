@@ -78,6 +78,10 @@
 	<string>Meal Mentor AI bruger dine billeder, så du kan vælge et billede af din mad.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Meal Mentor AI kan gemme billeder af din mad.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Meal Mentor AI bruger mikrofonen, så du kan tale til din mentor i stedet for at skrive.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Meal Mentor AI laver det, du siger, om til tekst, så du kan tale til din mentor.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleURLTypes</key>

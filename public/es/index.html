@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Meal Mentor AI</title><meta name="mm-version" content="35fed579ca"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=1b1f7fd5"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="01e5156cc1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.es.js?v=1b1f7fd5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1942,7 +1942,7 @@ function drawLeft(){
   <p class="lstatus">${parts.map(esc).join(' · ')}</p>
   ${mm2Slots(r,next)}
   ${(()=>{const tm=D.meals.filter(m=>m.t.slice(0,10)===today).sort((a,b)=>a.t.localeCompare(b.t));const dq=day(today).qs;return (dq.length?`<div class="mq"><small>${MQT.today}: <b>${dq.filter(q=>q.good).length} de ${dq.length}</b></small>${dq.map(q=>`<span class="mqc${q.good?' ok':''}">${q.t.slice(11,16)} ${q.good?MQT.goodS:MQT.missS+' '+andList(q.miss.map(x=>x.toLowerCase()))}</span>`).join('')}</div>`:'')+(tm.length?`<details class="more eaten"><summary>Comido hoy (${tm.length}) · toca para editar</summary><ul class="eatl">${tm.map(m=>`<li><button type="button" class="ghost" data-medit="${m.id}"><span>${m.t.slice(11,16)} ${esc(m.titel)}</span><small>${nf(r0(m.kcal))} kcal ✎</small></button></li>`).join('')}</ul></details>`:'');})()}
-  ${mm2Supp()}${over?mm2Plan(r,bulk,light):r.capped&&next&&!bulk?`<p class="ltip">Hoy has comido poco. Reparte lo que te queda entre la cena y un tentempié, para que ninguna comida sea demasiado grande.</p>`:''}${light?mm2Card(light,'Cena ligera',r):''}
+  ${mm2Supp()}${over?mm2Plan(r,bulk,light):r.capped&&next&&!bulk?`<p class="ltip">${r.d.kcal>0?'Hoy has comido poco. Reparte lo que te queda entre la cena y un tentempié, para que ninguna comida sea demasiado grande.':'Todavía no has comido hoy. Reparte la comida del día en varias comidas, también la cena y quizá un tentempié, para que ninguna sea demasiado grande.'}</p>`:''}${light?mm2Card(light,'Cena ligera',r):''}
   ${next?`<div class="sec-h spis-h"><b>COME</b><span>${r.d.n} de ${r.pat.typ}</span></div><div class="lnext"><button class="lswap" id="lSwap" type="button" aria-label="Cambiar sugerencia" title="Cambiar sugerencia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg></button><small>Próxima comida · ${next.late?'lo antes posible':`sobre las ${kl(next.h)}`}</small><b>${next.name}: ${foodFor(next.name,next.kcal)}</b><div class="lbar"><i style="width:${kp}%"></i></div><div class="lrow"><span><b>${nf(Math.round(next.kcal/10)*10)} kcal</b>${pTxt(next)}</span><span class="lact">${showOn('recipe')?`<button type="button" class="mm2-rec" data-rec="${esc(foodFor(next.name,next.kcal))}" data-slot="${esc(next.name)}" data-k="${Math.round(next.kcal/10)*10}" data-p="${Math.round(next.prot||0)}">Ver receta</button>`:''}<button class="lcheck" id="lCheck" aria-label="Log ${next.name.toLowerCase()}">✓</button></span></div>${r.slots.length>1?`<span class="lthen">Después: ${r.slots.slice(1).map(x=>`${x.name.toLowerCase()} sobre las ${kl(x.h)}, ${nf(Math.round(x.kcal/10)*10)} kcal`).join(' · ')}</span>`:''}</div>`:''}
   ${r.missed&&r.missed.length&&!over?r.missed.map(m=>`<div class="lmiss"><span>¿Comiste ${m.name.toLowerCase()}?</span><span class="lmiss-b"><button type="button" class="ghost" data-mlog="${m.name}" data-mh="${m.h}">Sí, registrarlo</button><button type="button" class="ghost" data-mskip="${m.name}">Me lo salté</button></span></div>`).join(''):''}
 `;
@@ -2512,7 +2512,7 @@ async function botAsk(q){
   finally{bot.busy=false;botRender();store.set('bot-'+today,bot.msgs);}
 }
 function openBot(){if(!bot.busy){bot.msgs=[];store.set('bot-'+today,[]);$('botChips').hidden=false;}$('bot').hidden=false;$('botFab').setAttribute('aria-expanded','true');$('botFab').hidden=true;botRender();setTimeout(()=>$('botQ').focus({preventScroll:true}),50);}
-function closeBot(){$('bot').hidden=true;$('botFab').setAttribute('aria-expanded','false');$('botFab').hidden=false;}
+function closeBot(){window.mmMicStop&&window.mmMicStop();$('bot').hidden=true;$('botFab').setAttribute('aria-expanded','false');$('botFab').hidden=false;}
 $('botFab').onclick=openBot;$('botClose').onclick=closeBot;
 $('botForm').onsubmit=e=>{e.preventDefault();const q=$('botQ').value;$('botQ').value='';botAsk(q);};
 $('botChips').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>botAsk(b.dataset.q));
@@ -3083,14 +3083,35 @@ function drawInd2(){const el=$('ind2');if(!el)return;const L7=range(7),sc=L7.map
 $('botChips').addEventListener('click',e=>{if(e.target.closest('[data-hunger]')){closeBot();setTimeout(()=>window.openHunger&&window.openHunger(),150);}
   else if(e.target.closest('[data-fridge]')){const q=$('botQ');q.value='Esto es lo que tengo en la nevera: ';q.focus();try{q.setSelectionRange(q.value.length,q.value.length);}catch(x){}}});
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-  $('botMic').onclick=()=>{const q=$('botQ');
-    if(!SR){q.focus();toast('Toca el micrófono del teclado para hablar.');return;}
+  const cap=window.Capacitor,nat=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+  const NSR=nat&&cap.isPluginAvailable&&cap.isPluginAvailable('SpeechRecognition')&&cap.Plugins.SpeechRecognition;
+  const mic=$('botMic');let nOn=false,nTimer=null,nL=[];
+  function micOff(){mic.classList.remove('on');mic.setAttribute('aria-label','Habla con tu mentor');}
+  function micOn(){mic.classList.add('on');mic.setAttribute('aria-label','Detener y enviar');}
+  async function nStop(send){if(!nOn)return;nOn=false;clearTimeout(nTimer);micOff();
+    try{await NSR.stop();}catch(x){}nL.forEach(h=>{try{h.remove();}catch(x){}});nL=[];
+    const q=$('botQ');if(send&&q.value.trim())$('botForm').requestSubmit();}
+  async function nStart(){const q=$('botQ');
+    try{let p=await NSR.checkPermissions();if(p.speechRecognition!=='granted')p=await NSR.requestPermissions();
+      if(p.speechRecognition!=='granted'){toast('Da acceso a la app al micrófono y al reconocimiento de voz en Ajustes.');return;}}
+    catch(x){}
+    q.value='';nOn=true;micOn();
+    const arm=()=>{clearTimeout(nTimer);nTimer=setTimeout(()=>nStop(true),q.value.trim()?1800:8000);};
+    nL.push(await NSR.addListener('partialResults',d=>{const t=d&&d.matches&&d.matches[0];if(t&&nOn){q.value=t;arm();}}));
+    nL.push(await NSR.addListener('listeningState',d=>{if(d&&d.status==='stopped'&&nOn)nStop(true);}));
+    arm();
+    try{await NSR.start({language:LOC,maxResults:1,partialResults:true,popup:false});}
+    catch(x){nStop(false);q.focus();toast('No se pudo iniciar el micrófono. Inténtalo de nuevo o usa el micrófono del teclado.');}}
+  mic.onclick=()=>{const q=$('botQ');
+    if(NSR){if(nOn)nStop(true);else nStart();return;}
+    if(!SR){q.focus();toast(nat?'Actualiza la app para hablar con tu mentor. Mientras tanto, puedes usar el micrófono del teclado.':'Toca el micrófono del teclado para hablar.');return;}
     if(rec){rec.stop();return;}
-    rec=new SR();rec.lang=LOC;rec.interimResults=true;rec.continuous=false;$('botMic').classList.add('on');
+    rec=new SR();rec.lang=LOC;rec.interimResults=true;rec.continuous=false;micOn();
     rec.onresult=ev=>{q.value=[...ev.results].map(x=>x[0].transcript).join('');};
-    rec.onend=()=>{$('botMic').classList.remove('on');rec=null;if(q.value.trim())$('botForm').requestSubmit();};
-    rec.onerror=()=>{$('botMic').classList.remove('on');rec=null;q.focus();toast('Toca el micrófono del teclado para hablar.');};
-    try{rec.start();}catch(x){rec=null;$('botMic').classList.remove('on');q.focus();}};}
+    rec.onend=()=>{micOff();rec=null;if(q.value.trim())$('botForm').requestSubmit();};
+    rec.onerror=()=>{micOff();rec=null;q.focus();toast('Toca el micrófono del teclado para hablar.');};
+    try{rec.start();}catch(x){rec=null;micOff();q.focus();}};
+  window.mmMicStop=()=>{if(nOn)nStop(false);if(rec){try{rec.abort();}catch(x){}rec=null;micOff();}};}
 function speak(t){if(!window.speechSynthesis)return toast('La lectura en voz alta no funciona en este dispositivo.');speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(String(t).replace(/[#*_>`]/g,'').replace(/\n+/g,'. '));u.lang=LOC;speechSynthesis.speak(u);}
 $('botLog').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;const m=bot.msgs[+b.dataset.say];if(m)speak(m.content);});
