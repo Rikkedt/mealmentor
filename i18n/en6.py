@@ -177,3 +177,5 @@ X = {
 }
 
 X.update({'Du har ikke spist endnu i dag. Fordel dagens mad på flere måltider, også aftensmad og evt. et mellemmåltid, så ét måltid ikke bliver for stort.': "You haven't eaten yet today. Spread today's food over several meals, including dinner and maybe a snack, so no single meal gets too big.", 'Opdater appen for at tale til mentoren. Indtil da kan du bruge mikrofonen på tastaturet.': 'Update the app to talk to your mentor. Until then, you can use the microphone on the keyboard.', 'Mikrofonen kunne ikke starte. Prøv igen, eller brug mikrofonen på tastaturet.': "The microphone couldn't start. Try again, or use the microphone on the keyboard.", 'Giv appen adgang til mikrofon og talegenkendelse under Indstillinger.': 'Give the app access to the microphone and speech recognition in Settings.', 'Stop og send': 'Stop and send'})
+
+X.update({'Så ved mentoren, om tallene er hele dagen.': 'So your mentor knows whether the numbers cover the whole day.'})
