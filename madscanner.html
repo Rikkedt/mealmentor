@@ -2003,7 +2003,7 @@ function drawDay(){
   const isT=vKey===today;
   $('dTiles').innerHTML=(isT?'':tile('Kalorier',nf(d.kcal),t?`af ${nf(t.v)}`:'')+tile('Protein',nf(d.protein)+' g',pt?`af ${nf(pt)} g`:''))+tile('Måltider',d.n,d.first!=null?`${fmtH(d.first)}–${fmtH(d.last)}`:'')
     +tile('Søvn',d.sleepH!=null?nf(d.sleepH,1)+' t':'–',d.sleep?QUAL[d.sleep.q]:'')+tile('Træning',d.woMin?d.woMin+' min':'–')+tile('Vægt',d.weight!=null?nf(d.weight,1):'–',d.weight!=null?'kg':'');
-  $('dStat').innerHTML=`<small>Er dagen logget?</small><p class="dsub">Så ved mentoren, om tallene er hele dagen.</p><div class="dseg">`+[['','Alt logget'],['part','Kun delvist'],['none','Ikke logget']].map(([v,l])=>`<button type="button" data-df="${v}" aria-pressed="${(d.flag||'')===v}">${l}</button>`).join('')+`</div>`+(d.flag?`<p>Dagen tælles ikke med i dine gennemsnit, mønstre og mentorens råd.</p>`:'');
+  $('dStat').innerHTML=`<small>Har du skrevet al din mad ind?</small><p class="dsub">Mangler der noget, så vælg Kun delvist eller Ikke logget. Så tæller dagen ikke med i dine gennemsnit og analyser.</p><div class="dseg">`+[['','Alt logget'],['part','Kun delvist'],['none','Ikke logget']].map(([v,l])=>`<button type="button" data-df="${v}" aria-pressed="${(d.flag||'')===v}">${l}</button>`).join('')+`</div>`+(d.flag?`<p>Dagen tælles ikke med i dine gennemsnit, mønstre og mentorens råd.</p>`:'');
   $('dFlags').hidden=isT||!!d.flag;$('dFlags').innerHTML=isT||d.flag?'':flagsFor(d).map(([c,s])=>`<li class="${c}">${s}</li>`).join('');
   drawStrip();
 }

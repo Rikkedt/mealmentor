@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <script>try{var t=(JSON.parse(localStorage.getItem("mob-data"))||{}).settings;t=t&&t.theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
-<title>Meal Mentor AI</title><meta name="mm-version" content="151008a09f"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=1b1f7fd5"></script>
+<title>Meal Mentor AI</title><meta name="mm-version" content="a6e36dad23"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#F1F1F4"><link rel="stylesheet" href="/mm.css?v=1b1f7fd5"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/mm.en.js?v=1b1f7fd5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2003,7 +2003,7 @@ function drawDay(){
   const isT=vKey===today;
   $('dTiles').innerHTML=(isT?'':tile('Calories',nf(d.kcal),t?`of ${nf(t.v)}`:'')+tile('Protein',nf(d.protein)+' g',pt?`of ${nf(pt)} g`:''))+tile('Meals',d.n,d.first!=null?`${fmtH(d.first)}–${fmtH(d.last)}`:'')
     +tile('Sleep',d.sleepH!=null?nf(d.sleepH,1)+' t':'–',d.sleep?QUAL[d.sleep.q]:'')+tile('Training',d.woMin?d.woMin+' min':'–')+tile('Weight',d.weight!=null?nf(d.weight,1):'–',d.weight!=null?'kg':'');
-  $('dStat').innerHTML=`<small>Is the day logged?</small><p class="dsub">So your mentor knows whether the numbers cover the whole day.</p><div class="dseg">`+[['','All logged'],['part','Only partly'],['none','Not logged']].map(([v,l])=>`<button type="button" data-df="${v}" aria-pressed="${(d.flag||'')===v}">${l}</button>`).join('')+`</div>`+(d.flag?`<p>The day is not counted in your averages, patterns or the mentor's advice.</p>`:'');
+  $('dStat').innerHTML=`<small>Have you logged all your food?</small><p class="dsub">If something is missing, choose Only partly or Not logged. Then the day won't count in your averages and analyses.</p><div class="dseg">`+[['','All logged'],['part','Only partly'],['none','Not logged']].map(([v,l])=>`<button type="button" data-df="${v}" aria-pressed="${(d.flag||'')===v}">${l}</button>`).join('')+`</div>`+(d.flag?`<p>The day is not counted in your averages, patterns or the mentor's advice.</p>`:'');
   $('dFlags').hidden=isT||!!d.flag;$('dFlags').innerHTML=isT||d.flag?'':flagsFor(d).map(([c,s])=>`<li class="${c}">${s}</li>`).join('');
   drawStrip();
 }

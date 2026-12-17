@@ -1688,5 +1688,7 @@
  "Mikrofonen kunne ikke starte. Prøv igen, eller brug mikrofonen på tastaturet.": "No se pudo iniciar el micrófono. Inténtalo de nuevo o usa el micrófono del teclado.",
  "Giv appen adgang til mikrofon og talegenkendelse under Indstillinger.": "Da acceso a la app al micrófono y al reconocimiento de voz en Ajustes.",
  "Stop og send": "Detener y enviar",
- "Så ved mentoren, om tallene er hele dagen.": "Así tu mentor sabe si los datos cubren todo el día."
+ "Så ved mentoren, om tallene er hele dagen.": "Así tu mentor sabe si los datos cubren todo el día.",
+ "Har du skrevet al din mad ind?": "¿Has registrado toda tu comida?",
+ "Mangler der noget, så vælg Kun delvist eller Ikke logget. Så tæller dagen ikke med i dine gennemsnit og analyser.": "Si falta algo, elige Solo en parte o No registrado. Así el día no cuenta en tus promedios ni análisis."
 }
