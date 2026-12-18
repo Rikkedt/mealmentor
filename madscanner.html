@@ -763,6 +763,8 @@ body:not([data-page="vejleder"]) .ptitle{display:block}
 .badge2.b-pat,.badge2.b-rel{background:light-dark(#FFF1D6,#3A2F1A)!important;color:light-dark(#8A5A00,#F3C56B)!important}
 /* scan: skjul tom resultat-boks */
 #result:has(> .empty){display:none}
+.loading{display:grid;place-items:center;gap:10px;text-align:center;min-height:200px;color:var(--ink)}.loading .spin{margin:0}.loading small{color:var(--mute)}.loading .prog{width:70%;max-width:260px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.loading .prog i{display:block;height:100%;width:3%;background:var(--wine,#8C1D2F);border-radius:99px;transition:width .4s linear}
+.go.busy{display:inline-flex;align-items:center;justify-content:center;gap:8px}.bspin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:s 1s linear infinite;flex:none}@media(prefers-reduced-motion:reduce){.bspin{animation-duration:2.5s}}
 /* fokus-ring kun ved tastatur */
 button:focus:not(:focus-visible),a:focus:not(:focus-visible),.qt:focus:not(:focus-visible){outline:none!important;box-shadow:none}
 
@@ -1312,21 +1314,24 @@ Svar KUN med JSON: {"titel":"produktnavn på dansk","pr100":{"kcal":0,"protein":
 const prompt=extra=>`Du er ernæringsekspert. Analysér maden på billedet og estimér næringsindholdet så præcist som muligt.
 Brug danske fødevarenavne og typiske danske portionsstørrelser. Medregn sandsynligt skjult fedt (olie, smør, dressing).
 ${extra?'Brugerens ekstra info: '+extra:''}
-Svar KUN med JSON i dette format:
-{"titel":"kort dansk navn på måltidet","emner":[{"navn":"...","gram":0,"kcal":0,"protein":0,"fedt":0,"umaettet_fedt":0,"maettet_fedt":0,"kulhydrat":0,"sukker":0,"fiber":0,"salt":0,"frugt_groent":0,"vit_d":0,"b12":0,"folat":0,"jern":0,"calcium":0,"vit_c":0}],"sikkerhed":"lav|middel|høj","note":"én kort sætning om usikkerhed eller antagelser"}
-Værdierne pr. emne gælder for den angivne mængde i gram. "fiber" er kostfibre i gram. "umaettet_fedt" er den del af fedtet, der er umættet (sundt fedt fra fx olivenolie, rapsolie, nødder, frø, fed fisk og avocado); mættet fedt fra smør, fløde, ost og fedt kød tæller ikke med. "maettet_fedt" er mættet fedt, "sukker" er sukkerarter (både naturligt og tilsat), "salt" er salt i gram, og "frugt_groent" er hvor mange af emnets gram der er frugt, grøntsager, bælgfrugter eller nødder. "vit_d" (µg), "b12" (µg), "folat" (µg), "jern" (mg), "calcium" (mg) og "vit_c" (mg) er dit bedste skøn for emnets indhold ud fra almindelige fødevaretabeller. Hvis der ikke er mad på billedet, returnér {"titel":"Ingen mad fundet","emner":[],"sikkerhed":"lav","note":"..."}.`;
+Svar KUN med kompakt JSON i dette format (ingen mellemrum eller linjeskift):
+{"titel":"kort dansk navn på måltidet","e":[["navn",gram,kcal,protein,fedt,umaettet_fedt,maettet_fedt,kulhydrat,sukker,fiber,salt,frugt_groent,vit_d,b12,folat,jern,calcium,vit_c]],"sikkerhed":"lav|middel|høj","note":"én kort sætning"}
+Hvert emne er én liste med præcis de 18 værdier i den rækkefølge. Tal uden enheder, højst 1 decimal. Værdierne gælder for den angivne mængde i gram. "fiber" er kostfibre i gram. "umaettet_fedt" er den del af fedtet, der er umættet (sundt fedt fra fx olivenolie, rapsolie, nødder, frø, fed fisk og avocado); mættet fedt fra smør, fløde, ost og fedt kød tæller ikke med. "maettet_fedt" er mættet fedt, "sukker" er sukkerarter (både naturligt og tilsat), "salt" er salt i gram, og "frugt_groent" er hvor mange af emnets gram der er frugt, grøntsager, bælgfrugter eller nødder. "vit_d" (µg), "b12" (µg), "folat" (µg), "jern" (mg), "calcium" (mg) og "vit_c" (mg) er dit bedste skøn ud fra almindelige fødevaretabeller. Hvis der ikke er mad på billedet, returnér {"titel":"Ingen mad fundet","e":[],"sikkerhed":"lav","note":"..."}.`;
 go.onclick=async()=>{
-  if(!blob||!sample)return;go.disabled=true;
-  res.innerHTML=`<div class="empty"><div><div class="spin"></div>${scanMode==='label'?'Aflæser deklarationen …':'Kigger på din tallerken …'}</div></div>`;
+  if(!blob||!sample)return;go.disabled=true;const goTxt=go.textContent;go.classList.add('busy');go.innerHTML='<span class="bspin" aria-hidden="true"></span>Beregner …';
+  const steps=scanMode==='label'?['Aflæser deklarationen …','Regner tallene ud …','Næsten færdig …']:['Kigger på din tallerken …','Finder ud af hvad der er på …','Regner næringen ud …','Næsten færdig …'];
+  res.innerHTML=`<div class="loading"><div class="spin"></div><b id="scanStep">${steps[0]}</b><div class="prog"><i id="scanProg"></i></div><small>Det tager typisk 10–20 sekunder.</small></div>`;
+  res.scrollIntoView({behavior:'smooth',block:'center'});
+  const t0=Date.now(),tick=setInterval(()=>{const sec=(Date.now()-t0)/1000,el=$('scanStep'),pr=$('scanProg');if(!el){clearInterval(tick);return;}el.textContent=steps[Math.min(steps.length-1,Math.floor(sec/5))];if(pr)pr.style.width=Math.min(95,Math.round(100*(1-Math.exp(-sec/9))))+'%';},400);
   try{if(scanMode==='label'){const L=await sample.json(labelPrompt($('extra').value.trim()),{images:[blob],modelTier:'quick'}),q=L.pr100||{};
       current={titel:L.titel||'Produkt',sikkerhed:L.sikkerhed||'middel',note:(L.note?L.note+' ':'')+'Tallene er pr. 100 g fra deklarationen. Skriv hvor mange gram du spiste.',
         emner:[{navn:L.titel||'Produkt',gram:+L.portion_g||100,base:100,kcal:+q.kcal||0,protein:+q.protein||0,fedt:+q.fedt||0,kulhydrat:+q.kulhydrat||0,fiber:+q.fiber||0,ufedt:Math.max(0,(+q.fedt||0)-(+q.maettet_fedt||0)),...nsFields({maettet_fedt:q.maettet_fedt,sukker:q.sukker,salt:q.salt,frugt_groent:(+L.frugt_groent_pct||0)}),...vitFields(q)}]};render();return;}
     const data=await sample.json(prompt($('extra').value.trim()),{images:[blob],modelTier:'default'});
     current={titel:data.titel||'Måltid',sikkerhed:data.sikkerhed||'middel',note:data.note||'',
-      emner:(data.emner||[]).map(e=>({navn:e.navn,gram:+e.gram||0,base:+e.gram||1,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0,fiber:+e.fiber||0,ufedt:Math.min(+e.fedt||0,+e.umaettet_fedt||0),...nsFields(e),...vitFields(e)}))};
+      emner:(Array.isArray(data.e)?data.e.map(r=>Array.isArray(r)?{navn:r[0],gram:r[1],kcal:r[2],protein:r[3],fedt:r[4],umaettet_fedt:r[5],maettet_fedt:r[6],kulhydrat:r[7],sukker:r[8],fiber:r[9],salt:r[10],frugt_groent:r[11],vit_d:r[12],b12:r[13],folat:r[14],jern:r[15],calcium:r[16],vit_c:r[17]}:r):(data.emner||[])).map(e=>({navn:e.navn,gram:+e.gram||0,base:+e.gram||1,kcal:+e.kcal||0,protein:+e.protein||0,fedt:+e.fedt||0,kulhydrat:+e.kulhydrat||0,fiber:+e.fiber||0,ufedt:Math.min(+e.fedt||0,+e.umaettet_fedt||0),...nsFields(e),...vitFields(e)}))};
     render();
   }catch(e){res.innerHTML=`<div class="empty"><div><p class="err">Det gik ikke.</p><p>${e&&['login','daily_limit','photo_limit','rate_limited'].includes(e.code)?aiErr(e):e&&e.code==='not_granted'?'AI-adgang blev ikke givet.':'Prøv igen med et tydeligere billede.'}</p></div></div>`;}
-  finally{go.disabled=!blob;}
+  finally{clearInterval(tick);go.classList.remove('busy');go.textContent=goTxt;go.disabled=!blob;}
 };
 function sums(list){return list.reduce((a,e)=>{const f=e.base?e.gram/e.base:0;a.kcal+=e.kcal*f;a.protein+=e.protein*f;a.fedt+=e.fedt*f;a.kulhydrat+=e.kulhydrat*f;a.fiber+=(+e.fiber||0)*f;a.ufedt+=(+e.ufedt||0)*f;a.mf+=(+e.mf||0)*f;a.suk+=(+e.suk||0)*f;a.salt+=(+e.salt||0)*f;a.fgv+=(+e.fgv||0)*f;a.ns=a.ns&&e.mf!=null;a.gram+=e.gram;if(e.vd!=null){a.vit=a.vit||{d:0,b12:0,fol:0,jern:0,ca:0,c:0};a.vit.d+=e.vd*f;a.vit.b12+=e.b12*f;a.vit.fol+=e.fol*f;a.vit.jern+=e.jern*f;a.vit.ca+=e.ca*f;a.vit.c+=e.c*f;}return a;},{kcal:0,protein:0,fedt:0,kulhydrat:0,fiber:0,ufedt:0,mf:0,suk:0,salt:0,fgv:0,ns:true,gram:0,vit:null});}
 const vitR=v=>v?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,Math.round(x*10)/10])):null;
